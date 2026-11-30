@@ -137,17 +137,10 @@ const budgetSlice = createSlice({
 
 const budgetSelectors = budgetsAdapter.getSelectors((state) => state.budget);
 
-export const {
-  selectAll: selectAllBudgets,
-  selectById: selectBudgetById,
-  selectTotal: selectBudgetCount,
-} = budgetSelectors;
+export const { selectAll: selectAllBudgets } = budgetSelectors;
 
 export const selectBudgetStatus = (state) => state.budget?.status ?? "idle";
-export const selectBudgetError = (state) => state.budget?.error ?? null;
 export const selectBudgetPlan = (state) => state.budget?.plan ?? null;
-export const selectBudgetPlanStatus = (state) =>
-  state.budget?.planStatus ?? "idle";
 
 /** Budget rows joined with the spend recorded against their category. */
 export const selectBudgetSummary = createSelector(

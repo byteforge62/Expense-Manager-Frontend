@@ -270,5 +270,3 @@ export const MoneyFlow = ({
     </Box>
   );
 };
-
-export default MoneyFlow;

@@ -153,5 +153,3 @@ export const CategoryMixCard = ({ categoryBreakdown }) => {
     </CardShell>
   );
 };
-
-export default MonthlyTrendCard;

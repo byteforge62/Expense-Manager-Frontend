@@ -112,11 +112,13 @@ const CheckLine = ({ children }) => (
 
 const ChapterLayout = ({
   children,
+  id,
   reverse = false,
   bg = "var(--pub-surface)",
 }) => (
   <Box
     component="section"
+    id={id}
     sx={{
       bgcolor: bg,
       px: "var(--pub-gutter)",
@@ -271,7 +273,7 @@ const ExpenseVisual = () => (
 );
 
 const ExpenseChapter = () => (
-  <ChapterLayout bg="var(--pub-surface)">
+  <ChapterLayout id="expense-tracking" bg="var(--pub-surface)">
     <Box>
       <Eyebrow>01 / Expense tracking</Eyebrow>
 
@@ -443,7 +445,7 @@ const BudgetVisual = () => (
 );
 
 const BudgetChapter = () => (
-  <ChapterLayout reverse bg="var(--pub-lavender-soft)">
+  <ChapterLayout id="budget-limits" reverse bg="var(--pub-lavender-soft)">
     <Box>
       <Eyebrow>02 / Budgets</Eyebrow>
 
@@ -572,7 +574,7 @@ const ForecastVisual = () => (
 );
 
 const ForecastChapter = () => (
-  <ChapterLayout bg="var(--pub-surface)">
+  <ChapterLayout id="forecasting" bg="var(--pub-surface)">
     <Box>
       <Eyebrow>03 / Forecasting & intelligence</Eyebrow>
 
@@ -626,6 +628,7 @@ const REPORT_LINES = [
 const RecordsChapter = () => (
   <Box
     component="section"
+    id="records"
     sx={{
       bgcolor: "var(--pub-bg)",
       px: "var(--pub-gutter)",

@@ -366,5 +366,3 @@ export const LedgerStatement = ({
     </Box>
   );
 };
-
-export default LedgerStatement;

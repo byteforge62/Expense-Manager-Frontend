@@ -9,8 +9,11 @@ const COLUMNS = [
   {
     heading: "Product",
     links: [
+      { label: "Modules", href: "#modules" },
+      { label: "Product tour", href: "#tour" },
       { label: "How it works", href: "#how" },
       { label: "Feature tour", href: "#features" },
+      { label: "Under the hood", href: "#stack" },
       { label: "Questions", href: "#questions" },
       { label: "Get started", href: "#start" },
     ],

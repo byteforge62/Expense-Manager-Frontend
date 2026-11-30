@@ -120,7 +120,7 @@ const parseQuantity = (value) => {
 };
 
 /** Normalises ISO, DD/MM/YYYY and free-form dates to `YYYY-MM-DD`. */
-export const parseOrderDate = (value) => {
+const parseOrderDate = (value) => {
   const text = String(value || "").trim();
   if (!text) return "";
 

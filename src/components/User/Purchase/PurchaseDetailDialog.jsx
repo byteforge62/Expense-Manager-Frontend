@@ -186,5 +186,3 @@ export const PurchaseDetailDialog = ({ purchase, open, onClose, onEdit, onDelete
     </Dialog>
   );
 };
-
-export default PurchaseDetailDialog;

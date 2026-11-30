@@ -31,7 +31,7 @@ const EXPENSE_FILTER_KEYS = [
 ];
 
 /** Stable signature of the active filter set, used to de-duplicate requests. */
-export const filterSignature = (filters = {}) =>
+const filterSignature = (filters = {}) =>
   EXPENSE_FILTER_KEYS.map((key) => `${key}:${filters[key] ?? ""}`).join("|");
 
 const buildParams = (filters = {}) =>
@@ -218,21 +218,13 @@ const recentSelectors = recentAdapter.getSelectors(
   (state) => state.expenses.recent,
 );
 
-export const {
-  selectAll: selectAllExpenses,
-  selectById: selectExpenseById,
-  selectIds: selectExpenseIds,
-  selectTotal: selectExpenseCount,
-  selectEntities: selectExpenseEntities,
-} = expenseSelectors;
+export const { selectAll: selectAllExpenses } = expenseSelectors;
+const { selectTotal: selectExpenseCount } = expenseSelectors;
 
 export const { selectAll: selectRecentExpenses } = recentSelectors;
 
 /** Primitive selectors: they re-render only when this exact value changes. */
 export const selectExpensesStatus = (state) => state.expenses?.status ?? "idle";
-export const selectExpensesError = (state) => state.expenses?.error ?? null;
-export const selectRecentExpensesStatus = (state) =>
-  state.expenses?.recent?.status ?? "idle";
 
 /* Derived values. Each is memoized on the entities it reads, so typing in a
    filter box (local state) never re-runs these. */

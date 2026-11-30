@@ -112,10 +112,10 @@ const requestRefresh = async () => {
  * One refresh request for however many requests received a 401 at once.
  * Every caller awaits the same promise, so token rotation cannot race.
  */
-export const refreshAccessToken = createSingleFlight(requestRefresh);
+const refreshAccessToken = createSingleFlight(requestRefresh);
 
 /** Retries a request once the shared refresh has produced a new token. */
-export const retryAfterRefresh = async (config) => {
+const retryAfterRefresh = async (config) => {
   await refreshAccessToken();
   return axiosInstance(config);
 };

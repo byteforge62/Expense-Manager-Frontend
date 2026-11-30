@@ -21,16 +21,6 @@ export const addCategory = createAsyncThunk(
   },
 );
 
-/* Delete */
-
-export const deleteCategory = createAsyncThunk(
-  "category/deleteCategory",
-  async (id) => {
-    await axiosInstance.delete(`/categories/${id}`);
-    return id;
-  },
-);
-
 /* Update */
 
 export const updateCategory = createAsyncThunk(
@@ -75,12 +65,6 @@ const categorySlice = createSlice({
 
       .addCase(fetchCategories.rejected, (state) => {
         state.loading = false;
-      })
-
-      .addCase(deleteCategory.fulfilled, (state, action) => {
-        state.categories = state.categories.filter(
-          (c) => c._id !== action.payload,
-        );
       })
 
       .addCase(updateCategory.fulfilled, (state, action) => {

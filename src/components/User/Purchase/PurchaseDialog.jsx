@@ -447,5 +447,3 @@ export const PurchaseDialog = ({
     </Dialog>
   );
 };
-
-export default PurchaseDialog;

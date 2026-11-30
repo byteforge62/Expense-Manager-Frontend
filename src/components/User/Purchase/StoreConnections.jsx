@@ -789,5 +789,3 @@ export const StoreConnections = ({ onRecordsChanged }) => {
     </section>
   );
 };
-
-export default StoreConnections;

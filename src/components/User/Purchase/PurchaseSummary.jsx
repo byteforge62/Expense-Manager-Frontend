@@ -181,5 +181,3 @@ export const PurchaseSummary = ({ summary, isLoading }) => {
     </div>
   );
 };
-
-export default PurchaseSummary;

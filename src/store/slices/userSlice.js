@@ -1,7 +1,6 @@
 import {
   createAsyncThunk,
   createEntityAdapter,
-  createSelector,
   createSlice,
 } from "@reduxjs/toolkit";
 import axiosInstance from "../../components/Utils/axiosInstance";
@@ -71,25 +70,8 @@ const userSlice = createSlice({
 
 const userSelectors = usersAdapter.getSelectors((state) => state.user);
 
-export const {
-  selectAll: selectAllUsers,
-  selectById: selectUserById,
-  selectTotal: selectUserCount,
-} = userSelectors;
+export const { selectAll: selectAllUsers } = userSelectors;
 
 export const selectUsersStatus = (state) => state.user?.status ?? "idle";
-export const selectUsersError = (state) => state.user?.error ?? null;
-
-/** Role tallies for the admin dashboard, memoized on the user list. */
-export const selectUserRoleCounts = createSelector([selectAllUsers], (users) =>
-  users.reduce(
-    (counts, user) => {
-      const role = user.role || "Unassigned";
-      counts[role] = (counts[role] || 0) + 1;
-      return counts;
-    },
-    {},
-  ),
-);
 
 export default userSlice.reducer;

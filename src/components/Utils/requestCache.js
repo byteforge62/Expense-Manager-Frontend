@@ -158,5 +158,3 @@ export const requestCache = createRequestCache({
       ? configuredTtl
       : DEFAULT_TTL_MS,
 });
-
-export { DEFAULT_TTL_MS, MAX_ENTRIES };

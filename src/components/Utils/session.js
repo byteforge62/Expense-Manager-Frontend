@@ -6,7 +6,7 @@
  */
 
 /** Keys written by the legacy auth context / older builds. */
-export const LEGACY_AUTH_KEYS = ["id", "role", "token", "user"];
+const LEGACY_AUTH_KEYS = ["id", "role", "token", "user"];
 
 export const clearLegacyAuthStorage = () => {
   try {

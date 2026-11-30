@@ -179,5 +179,3 @@ export const WelcomeNotice = ({ onSeeded }) => {
     </Paper>
   );
 };
-
-export default WelcomeNotice;

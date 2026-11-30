@@ -36,6 +36,7 @@ import {
   formatPercent,
   recordTransaction,
   searchMarketAssets,
+  updateHolding,
 } from "./investmentsApi";
 
 /**
@@ -76,6 +77,21 @@ const KindBadge = ({ kind }) => (
   </span>
 );
 
+/**
+ * Why a holding has no rupee price. The API distinguishes a stored symbol that
+ * is not an Indian listing (never sent upstream, correctable) from a supported
+ * listing the provider could not quote in rupees (nothing to correct).
+ */
+const unpricedLabel = (holding) =>
+  holding.priceUnavailableReason === "FOREIGN_SYMBOL"
+    ? "Symbol is not an NSE/BSE listing or fund code · cost basis"
+    : "No rupee quote available right now · cost basis";
+
+const symbolHint = (kind) =>
+  kind === "FUND"
+    ? "Mutual funds are priced by their numeric MFAPI scheme code, for example 118989."
+    : "Stocks and ETFs are priced by an Indian listing: the ticker ending in .NS (NSE) or .BO (BSE), for example RELIANCE.NS.";
+
 const emptyForm = {
   kind: "STOCK",
   symbol: "",
@@ -109,6 +125,11 @@ export const InvestmentPortfolio = () => {
   const [selected, setSelected] = useState(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
+
+  // Correcting the symbol of an existing holding: only the identifier and its
+  // display name change, never the units or the cost basis.
+  const [symbolFix, setSymbolFix] = useState(null);
+  const [symbolSaving, setSymbolSaving] = useState(false);
 
   const [planInput, setPlanInput] = useState({
     targetAmount: 1000000,
@@ -272,6 +293,54 @@ export const InvestmentPortfolio = () => {
       await load(true);
     } catch (removeError) {
       setError(errorText(removeError));
+    }
+  };
+
+  const openSymbolFix = (holding) => {
+    setSymbolFix({
+      holding,
+      symbol: holding.symbol || "",
+      name: holding.name || "",
+      error: "",
+    });
+  };
+
+  const closeSymbolFix = () => {
+    if (symbolSaving) return;
+    setSymbolFix(null);
+  };
+
+  const saveSymbolFix = async () => {
+    if (!symbolFix) return;
+
+    const symbol = symbolFix.symbol.trim();
+    const name = symbolFix.name.trim();
+
+    if (!symbol) {
+      setSymbolFix({ ...symbolFix, error: "Enter the symbol to store." });
+      return;
+    }
+
+    setSymbolSaving(true);
+    setSymbolFix({ ...symbolFix, error: "" });
+
+    try {
+      // Only the identifier (and a stale display name) can change here: sending
+      // units or average cost for a holding with trades is refused by the API.
+      await updateHolding(symbolFix.holding._id, {
+        symbol,
+        ...(name && name !== symbolFix.holding.name ? { name } : {}),
+      });
+
+      setSymbolFix(null);
+      setNotice(`${name || symbolFix.holding.name} now uses ${symbol}.`);
+      await load(true);
+    } catch (updateError) {
+      setSymbolFix((current) =>
+        current ? { ...current, error: errorText(updateError) } : current,
+      );
+    } finally {
+      setSymbolSaving(false);
     }
   };
 
@@ -597,9 +666,19 @@ export const InvestmentPortfolio = () => {
                           : formatMoney(holding.currentValue)}
                       </p>
                       {holding.priceUnavailable ? (
-                        <p className="text-[10.5px] text-[var(--text-muted)]">
-                          Price unavailable · cost basis
-                        </p>
+                        <div>
+                          <p className="max-w-56 text-[10.5px] text-[var(--text-muted)]">
+                            {unpricedLabel(holding)}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => openSymbolFix(holding)}
+                            aria-label={`Fix the stored symbol for ${holding.name}`}
+                            className="mt-0.5 text-[10.5px] font-semibold text-[var(--accent-electric)] hover:underline"
+                          >
+                            Fix symbol
+                          </button>
+                        </div>
                       ) : (
                         <p
                           className={`text-[11px] font-semibold tabular-nums ${
@@ -978,6 +1057,71 @@ export const InvestmentPortfolio = () => {
             sx={{ textTransform: "none" }}
           >
             Close
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* ── Fix a stored symbol ── */}
+      <Dialog
+        open={Boolean(symbolFix)}
+        onClose={closeSymbolFix}
+        fullWidth
+        maxWidth="xs"
+      >
+        <DialogTitle sx={{ fontWeight: 600, pb: 1 }}>
+          Fix the stored symbol
+        </DialogTitle>
+        <DialogContent dividers>
+          <Stack spacing={2}>
+            {symbolFix?.error && <Alert severity="error">{symbolFix.error}</Alert>}
+
+            <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
+              {symbolFix?.holding.symbol} could not be priced.{" "}
+              {symbolHint(symbolFix?.holding.kind)}
+            </Typography>
+
+            <TextField
+              label="Stored symbol"
+              size="small"
+              value={symbolFix?.symbol ?? ""}
+              onChange={(event) =>
+                setSymbolFix((current) =>
+                  current ? { ...current, symbol: event.target.value } : current,
+                )
+              }
+              autoFocus
+            />
+            <TextField
+              label="Display name"
+              size="small"
+              value={symbolFix?.name ?? ""}
+              onChange={(event) =>
+                setSymbolFix((current) =>
+                  current ? { ...current, name: event.target.value } : current,
+                )
+              }
+            />
+
+            <Typography sx={{ fontSize: 11, color: "text.secondary" }}>
+              Units, average cost and trade history stay exactly as they are.
+            </Typography>
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, py: 2 }}>
+          <Button
+            onClick={closeSymbolFix}
+            disabled={symbolSaving}
+            sx={{ textTransform: "none" }}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            onClick={saveSymbolFix}
+            disabled={symbolSaving}
+            sx={{ textTransform: "none", fontWeight: 600 }}
+          >
+            {symbolSaving ? "Saving…" : "Save symbol"}
           </Button>
         </DialogActions>
       </Dialog>

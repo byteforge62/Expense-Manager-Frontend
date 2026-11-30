@@ -18,7 +18,7 @@ const toneByStatus = {
   "not-evaluated": { color: "#64748b", background: "rgba(148,163,184,0.12)" },
 };
 
-export function IconContainer({ icon: Icon, size = 38, children }) {
+function IconContainer({ icon: Icon, size = 38, children }) {
   return (
     <Avatar
       sx={{

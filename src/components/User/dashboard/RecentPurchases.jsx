@@ -257,5 +257,3 @@ export const RecentPurchases = ({
     </Box>
   );
 };
-
-export default RecentPurchases;

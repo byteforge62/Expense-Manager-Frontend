@@ -142,5 +142,3 @@ export const InsightsPanel = ({
     </Box>
   </Box>
 );
-
-export default InsightsPanel;

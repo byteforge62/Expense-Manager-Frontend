@@ -15,8 +15,9 @@ import { useTheme } from "../../context/ThemeContext";
 import fintrackMark from "../../assets/brand/fintrack-mark.svg";
 
 const links = [
+  { label: "Modules", id: "modules" },
+  { label: "Product tour", id: "tour" },
   { label: "How it works", id: "how" },
-  { label: "Features", id: "features" },
   { label: "Questions", id: "questions" },
 ];
 

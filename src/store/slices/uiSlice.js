@@ -32,18 +32,10 @@ const uiSlice = createSlice({
         state.loadingText = "Processing request...";
       }
     },
-
-    // Forcefully set the loading state (useful for resets)
-    setLoading: (state, action) => {
-      state.isLoading = action.payload;
-      if (!action.payload) {
-        state.loadingCount = 0;
-      }
-    },
   },
 });
 
-export const { startLoading, stopLoading, setLoading } = uiSlice.actions;
+export const { startLoading, stopLoading } = uiSlice.actions;
 
 /* Primitives only: a loader that reads a boolean and a string re-renders when
    those change, not when an unrelated counter moves. */

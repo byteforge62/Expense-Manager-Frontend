@@ -92,10 +92,7 @@ const transactionSlice = createSlice({
 /** Admin-wide ledger (all users). */
 const adminSelectors = adminAdapter.getSelectors((state) => state.transaction);
 
-export const {
-  selectAll: selectAdminTransactions,
-  selectTotal: selectAdminTransactionCount,
-} = adminSelectors;
+export const { selectAll: selectAdminTransactions } = adminSelectors;
 
 export const selectAdminTransactionsStatus = (state) =>
   state.transaction?.adminStatus ?? "idle";
@@ -155,37 +152,12 @@ export const selectTransactions = createSelector(
   },
 );
 
-export const selectTransactionSummary = createSelector(
-  [selectAllExpenses, selectAllIncomes],
-  (expenses, incomes) => {
-    const totalIncome = incomes.reduce(
-      (sum, income) => sum + Number(income.amount || 0),
-      0,
-    );
-    const totalExpense = expenses.reduce(
-      (sum, expense) => sum + Number(expense.amount || 0),
-      0,
-    );
-
-    return {
-      totalIncome,
-      totalExpense,
-      balance: totalIncome - totalExpense,
-    };
-  },
-);
-
 /** Both source slices start "idle"; the ledger is loading until it has data. */
 export const selectTransactionsLoading = createSelector(
   [selectExpensesStatus, selectIncomeStatus],
   (expensesStatus, incomeStatus) =>
     ["idle", "loading"].includes(expensesStatus) ||
     ["idle", "loading"].includes(incomeStatus),
-);
-
-export const selectTransactionsCount = createSelector(
-  [selectTransactions],
-  (transactions) => transactions.length,
 );
 
 export default transactionSlice.reducer;

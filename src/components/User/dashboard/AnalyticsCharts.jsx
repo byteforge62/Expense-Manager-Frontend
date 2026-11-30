@@ -397,5 +397,3 @@ export const AnalysisSheet = ({
     </Box>
   );
 };
-
-export default AnalysisSheet;

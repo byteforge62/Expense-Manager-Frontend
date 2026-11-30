@@ -58,8 +58,4 @@ const demoSlice = createSlice({
   },
 });
 
-export const selectDemoSeedStatus = (state) => state.demo?.status ?? "idle";
-export const selectDemoSeedError = (state) => state.demo?.error ?? null;
-export const selectDemoSeedResult = (state) => state.demo?.lastResult ?? null;
-
 export default demoSlice.reducer;

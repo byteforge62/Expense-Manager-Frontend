@@ -131,6 +131,3 @@ const LOGOS = STORE_CATALOG.reduce((map, store) => {
 
 /** The bundled logo path for a store key, or "" when there is no artwork. */
 export const storeLogo = (key) => LOGOS[key] || "";
-
-export const findStore = (key) =>
-  STORE_CATALOG.find((store) => store.key === key);

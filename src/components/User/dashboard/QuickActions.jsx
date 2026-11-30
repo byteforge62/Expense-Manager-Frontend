@@ -88,5 +88,3 @@ export const QuickActions = () => (
     ))}
   </Box>
 );
-
-export default QuickActions;

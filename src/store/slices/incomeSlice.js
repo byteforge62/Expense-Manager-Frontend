@@ -117,16 +117,11 @@ const recurringSelectors = recurringAdapter.getSelectors(
   (state) => state.income.recurring,
 );
 
-export const {
-  selectAll: selectAllIncomes,
-  selectById: selectIncomeById,
-  selectTotal: selectIncomeCount,
-} = incomeSelectors;
+export const { selectAll: selectAllIncomes } = incomeSelectors;
 
 export const { selectAll: selectAllRecurring } = recurringSelectors;
 
 export const selectIncomeStatus = (state) => state.income?.status ?? "idle";
-export const selectIncomeError = (state) => state.income?.error ?? null;
 export const selectRecurringStatus = (state) =>
   state.income?.recurring?.status ?? "idle";
 

@@ -252,9 +252,15 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Sticky public navigation must not cover the section it jumps to. */
+  /* Sticky navigation plus the quick-link bar must not cover the target. */
   .public-layout [id] {
-    scroll-margin-top: 86px;
+    scroll-margin-top: 148px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:has(.public-layout) {
+      scroll-behavior: smooth;
+    }
   }
 
   .user-layout main h1,
@@ -663,4 +669,70 @@
 .user-layout main :is(.shadow-sm, .shadow, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl),
 .admin-layout main :is(.shadow-sm, .shadow, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl) {
   box-shadow: var(--shadow-panel) !important;
+}
+
+/* ============================================================
+   PUBLIC SITE — ATMOSPHERE & MOTION
+   The SVG backdrops drift; a couple of live-state dots pulse.
+   All of it is decoration, so it all stops for reduced motion.
+   ============================================================ */
+@keyframes pub-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-3%, 4%, 0) scale(1.06);
+  }
+}
+
+@keyframes pub-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes pub-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.78);
+  }
+}
+
+.pub-decor {
+  pointer-events: none;
+  will-change: transform;
+}
+
+.pub-drift {
+  animation: pub-drift 20s ease-in-out infinite;
+}
+
+.pub-float {
+  animation: pub-float 7s ease-in-out infinite;
+}
+
+.pub-dot {
+  animation: pub-dot 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pub-drift,
+  .pub-float,
+  .pub-dot {
+    animation: none;
+  }
+
+  .public-layout * {
+    scroll-behavior: auto !important;
+  }
 }

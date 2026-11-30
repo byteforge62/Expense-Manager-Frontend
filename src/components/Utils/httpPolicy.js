@@ -33,7 +33,7 @@ const AUTH_EXEMPT_PATHS = [
   "/refresh-token",
 ];
 
-export const normalizeMethod = (method) =>
+const normalizeMethod = (method) =>
   String(method || "get").toLowerCase();
 
 /**
@@ -48,7 +48,7 @@ export const isMutatingMethod = (method) =>
   MUTATING_METHODS.has(normalizeMethod(method));
 
 /** Strips the origin, the `/api` prefix and any query string. */
-export const normalizePath = (url) => {
+const normalizePath = (url) => {
   const path = String(url || "").split("?")[0].replace(/^https?:\/\/[^/]+/, "");
   return path.startsWith("/api/") ? path.slice(4) : path;
 };

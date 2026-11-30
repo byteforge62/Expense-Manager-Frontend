@@ -1,14 +1,6 @@
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { createSlice } from "@reduxjs/toolkit";
 import axiosInstance from "../../components/Utils/axiosInstance";
 import { resetRedirectGuard } from "../../components/Utils/session";
-
-/**
- * --- ASYNC ACTIONS ---
- */
-export const logoutUser = createAsyncThunk("auth/logout", async () => {
-  // Let the backend know we're logging out (clears cookies, etc.)
-  await axiosInstance.post("/user/logout");
-});
 
 /**
  * --- SESSION PERSISTENCE ---
@@ -33,7 +25,6 @@ const initialState = {
   role: savedRole && savedRole !== "undefined" ? savedRole : null,
   token: savedToken && savedToken !== "undefined" ? savedToken : null,
   isAuthenticated: !!savedUser,
-  loading: false,
 };
 
 /**
@@ -77,7 +68,6 @@ const authSlice = createSlice({
       state.role = role || null;
       state.token = token || null;
       state.isAuthenticated = !!user;
-      state.loading = false;
       resetRedirectGuard();
 
       // Persist to local storage so session survives refresh
@@ -110,24 +100,9 @@ const authSlice = createSlice({
       localStorage.removeItem("role");
       localStorage.removeItem("token");
     },
-    setLoading: (state, action) => {
-      state.loading = action.payload;
-    },
-  },
-  extraReducers: (builder) => {
-    // Handle the cleanup after the logout async thunk finishes
-    builder.addCase(logoutUser.fulfilled, (state) => {
-      state.user = null;
-      state.role = null;
-      state.token = null;
-      state.isAuthenticated = false;
-      localStorage.removeItem("user");
-      localStorage.removeItem("role");
-      localStorage.removeItem("token");
-    });
   },
 });
-export const { loginSuccess, logout, setLoading, updateToken, updateUser } =
+export const { loginSuccess, logout, updateToken, updateUser } =
   authSlice.actions;
 
 /* Granular selectors. Components subscribe to the field they render, so a
@@ -135,6 +110,5 @@ export const { loginSuccess, logout, setLoading, updateToken, updateUser } =
 export const selectCurrentUser = (state) => state.auth?.user ?? null;
 export const selectUserId = (state) => state.auth?.user?._id ?? null;
 export const selectAuthToken = (state) => state.auth?.token ?? null;
-export const selectIsAuthenticated = (state) => Boolean(state.auth?.user);
 
 export default authSlice.reducer;
