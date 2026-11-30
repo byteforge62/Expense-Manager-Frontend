@@ -120,11 +120,13 @@ npm install
 
 ### 3. Environment Configuration
 
-Create a `.env` file in the root directory:
+No API URL is needed for local development: the Vite dev server proxies `/api`
+to `http://localhost:3001`, keeping auth cookies first-party. If the backend
+runs elsewhere, set `VITE_DEV_API_TARGET` in `.env`; see `.env.example`.
 
-```env
-VITE_API_BASE_URL=your_backend_api_url
-```
+On Vercel, set `BACKEND_URL` to the backend origin (no trailing slash, no
+`/api`) so `vercel.json` can proxy `/api` through the frontend origin. Do not
+set `VITE_API_BASE_URL` there — an absolute value bypasses the proxy.
 
 ### 4. Launch Development Server
 

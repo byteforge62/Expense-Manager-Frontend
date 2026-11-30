@@ -29,12 +29,15 @@ export const injectStore = (_store) => {
   store = _store;
 };
 
-const DEFAULT_API_BASE_URL = "http://localhost:3001/api";
+// Same-origin by default: Vercel proxies /api to the backend (vercel.json) and
+// the Vite dev server proxies it to localhost:3001 (vite.config.js). That keeps
+// auth cookies first-party, so Safari accepts them.
+const DEFAULT_API_BASE_URL = "/api";
 
 /**
- * Vite inlines `VITE_*` variables at build time, so a deployment sets one in
- * the Vercel dashboard and redeploys. `VITE_API_URL` is accepted as an alias
- * because that is the name most hosting guides use; `VITE_API_BASE_URL` wins.
+ * `VITE_API_BASE_URL` is only an optional override for a deployment where the
+ * browser must call the backend directly. Leave it unset to use the `/api`
+ * proxy. `VITE_API_URL` is accepted as an alias; `VITE_API_BASE_URL` wins.
  */
 const readConfiguredBaseUrl = () =>
   import.meta.env.VITE_API_BASE_URL ||

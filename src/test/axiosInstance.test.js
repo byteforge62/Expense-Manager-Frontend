@@ -7,6 +7,11 @@ describe("axiosInstance configuration", () => {
     expect(axiosInstance.defaults.withCredentials).toBe(true);
   });
 
+  test("falls back to the same-origin /api path", () => {
+    expect(resolveApiBaseUrl("")).toBe("/api");
+    expect(resolveApiBaseUrl("/api")).toBe("/api");
+  });
+
   test("normalizes trailing slashes in the backend base URL", () => {
     expect(resolveApiBaseUrl("https://api.example.com/")).toBe("https://api.example.com/api");
   });
