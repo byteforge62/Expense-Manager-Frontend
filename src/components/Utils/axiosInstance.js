@@ -29,8 +29,25 @@ export const injectStore = (_store) => {
   store = _store;
 };
 
-export const resolveApiBaseUrl = (baseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:3001/api") => {
-  const rawBaseUrl = String(baseUrl || "http://localhost:3001/api").trim();
+const DEFAULT_API_BASE_URL = "http://localhost:3001/api";
+
+/**
+ * Vite inlines `VITE_*` variables at build time, so a deployment sets one in
+ * the Vercel dashboard and redeploys. `VITE_API_URL` is accepted as an alias
+ * because that is the name most hosting guides use; `VITE_API_BASE_URL` wins.
+ */
+const readConfiguredBaseUrl = () =>
+  import.meta.env.VITE_API_BASE_URL ||
+  import.meta.env.VITE_API_URL ||
+  DEFAULT_API_BASE_URL;
+
+/**
+ * Normalises the configured host into `<origin>/api`: trailing slashes are
+ * dropped and the `/api` suffix is appended only when missing, so joining a
+ * base with an endpoint can never produce `//api` or `/api/api`.
+ */
+export const resolveApiBaseUrl = (baseUrl = readConfiguredBaseUrl()) => {
+  const rawBaseUrl = String(baseUrl || DEFAULT_API_BASE_URL).trim();
   const cleanedBaseUrl = rawBaseUrl.replace(/\/+$/, "");
   return cleanedBaseUrl.endsWith("/api") ? cleanedBaseUrl : `${cleanedBaseUrl}/api`;
 };

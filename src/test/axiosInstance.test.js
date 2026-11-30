@@ -10,4 +10,10 @@ describe("axiosInstance configuration", () => {
   test("normalizes trailing slashes in the backend base URL", () => {
     expect(resolveApiBaseUrl("https://api.example.com/")).toBe("https://api.example.com/api");
   });
+
+  test("never duplicates the /api segment", () => {
+    expect(resolveApiBaseUrl("https://api.example.com/api")).toBe("https://api.example.com/api");
+    expect(resolveApiBaseUrl("https://api.example.com/api/")).toBe("https://api.example.com/api");
+    expect(resolveApiBaseUrl("https://api.example.com/v1/")).toBe("https://api.example.com/v1/api");
+  });
 });
