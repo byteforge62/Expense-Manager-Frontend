@@ -6,41 +6,118 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
-  frontend-ci-cd:
+  test:
+    name: Test
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
-      #  Checkout repository
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      #  Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          # Matches local development; Vite 6 and Vitest 4 both support it.
+          node-version: 22
+          cache: npm
 
-      #  Install dependencies
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
-      #  Build project
+      - name: Lint
+        run: npm run lint
+
+      # BACKEND_URL is only read by the deployed /api proxy at runtime, but the
+      # build bakes it into the bundle for the direct-upload path, so pass the
+      # same production backend here.
       - name: Build project
         run: npm run build
+        env:
+          BACKEND_URL: ${{ vars.BACKEND_URL || 'https://expense-manager-backend-cxbo.onrender.com' }}
 
-      #  Run tests
-      - name: Run tests
-        run: npm test
-
-      #  Run tests with coverage
       - name: Run tests with coverage
         run: npm run test:coverage
 
-      #  Deploy to Vercel (ONLY on push to main)
-      - name: Deploy to Vercel
-        if: github.event_name == 'push'
-        run: npx vercel deploy --prod --yes --token=${{ secrets.VERCEL_TOKEN }}
+  deploy:
+    name: Deploy to Vercel
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # The previous pipeline failed here in 13 seconds because the Vercel
+      # credentials were missing or rejected, which published nothing. Report
+      # exactly which value is wrong instead of a bare exit code.
+      - name: Validate Vercel credentials
         env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          missing=""
+          for name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            if [ -z "${!name}" ]; then
+              missing="$missing $name"
+            fi
+          done
+
+          if [ -n "$missing" ]; then
+            echo "::error::Missing Vercel credentials:$missing. Add VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID under Settings -> Secrets and variables -> Actions, or connect this repository to Vercel so pushes deploy automatically."
+            exit 1
+          fi
+
+          status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            --header "Authorization: Bearer $VERCEL_TOKEN" \
+            https://api.vercel.com/v2/user)"
+
+          if [ "$status" != "200" ]; then
+            echo "::error::VERCEL_TOKEN was rejected by Vercel (HTTP $status). Create a new token at https://vercel.com/account/tokens and update the secret."
+            exit 1
+          fi
+
+      # The /api function reads BACKEND_URL at request time; without it every
+      # API call would answer 503. Verify it exists on the project before
+      # publishing. If the API cannot be reached, warn and let the deploy run
+      # rather than blocking on a permissions quirk.
+      - name: Verify BACKEND_URL is configured
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          status="$(curl --silent --output /tmp/vercel-env.json --write-out '%{http_code}' \
+            --header "Authorization: Bearer $VERCEL_TOKEN" \
+            "https://api.vercel.com/v9/projects/$VERCEL_PROJECT_ID/env?teamId=$VERCEL_ORG_ID")"
+
+          if [ "$status" = "200" ]; then
+            if ! grep -q '"key":"BACKEND_URL"' /tmp/vercel-env.json; then
+              echo "::error::BACKEND_URL is not set on the Vercel project. Add it for Production and Preview (the backend origin, no /api, no trailing slash) before deploying."
+              exit 1
+            fi
+            echo "BACKEND_URL is configured."
+          else
+            echo "::warning::Could not read the Vercel project environment (HTTP $status); continuing without this check."
+          fi
+
+      # Vercel builds this deploy with the project's environment variables, so
+      # BACKEND_URL must exist in the Vercel project (Production) too.
+      - name: Deploy to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"

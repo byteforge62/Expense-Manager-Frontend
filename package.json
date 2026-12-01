@@ -7,7 +7,7 @@
     "dev": "vite",
     "test": "vitest --run",
     "test:run": "vitest run",
-    "test:coverage": "vitest --coverage",
+    "test:coverage": "vitest run --coverage --maxWorkers=2",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
