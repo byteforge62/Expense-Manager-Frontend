@@ -1,4 +1,4 @@
-import axiosInstance from "../../Utils/axiosInstance";
+import axiosInstance, { uploadMultipart } from "../../Utils/axiosInstance";
 
 /**
  * Purchase records API + presentation helpers.
@@ -174,8 +174,10 @@ export const deletePurchase = async (id) => {
 export const uploadPurchaseImage = async (file) => {
   const body = new FormData();
   body.append("image", file);
-  const response = await axiosInstance.post("/purchases/upload-image", body, {
-    headers: { "Content-Type": "multipart/form-data" },
+  // Above the deployed proxy's 4.5 MB body cap, uploadMultipart sends the file
+  // straight to the API (which accepts 5 MB) with the same Bearer token.
+  const response = await uploadMultipart("/purchases/upload-image", body, {
+    size: file.size,
   });
   return response.data.data?.url;
 };

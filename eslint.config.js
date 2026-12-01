@@ -25,6 +25,8 @@ export default [
         beforeEach: "readonly",
         afterEach: "readonly",
         global: "readonly",
+        // Replaced at build time by vite.config.js `define`.
+        __API_DIRECT_ORIGIN__: "readonly",
       },
 
       parserOptions: {

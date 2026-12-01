@@ -125,8 +125,9 @@ to `http://localhost:3001`, keeping auth cookies first-party. If the backend
 runs elsewhere, set `VITE_DEV_API_TARGET` in `.env`; see `.env.example`.
 
 On Vercel, set `BACKEND_URL` to the backend origin (no trailing slash, no
-`/api`) so `vercel.json` can proxy `/api` through the frontend origin. Do not
-set `VITE_API_BASE_URL` there — an absolute value bypasses the proxy.
+`/api`) for Production and Preview: the `api/[...path].js` function proxies
+`/api` through the frontend origin, and the build fails without it. Do not set
+`VITE_API_BASE_URL` there — an absolute value bypasses the proxy.
 
 ### 4. Launch Development Server
 

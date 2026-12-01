@@ -105,6 +105,55 @@ const axiosInstance = axios.create({
   },
 });
 
+/**
+ * The backend origin baked in at build time from Vercel's `BACKEND_URL`
+ * (vite.config.js `define`). Empty in development and in builds without it,
+ * where every upload can use the same-origin `/api` proxy.
+ */
+const readDirectApiOrigin = () =>
+  typeof __API_DIRECT_ORIGIN__ === "string" ? __API_DIRECT_ORIGIN__.trim() : "";
+
+export const resolveDirectApiBaseUrl = (origin) => {
+  const cleaned = String(origin || "").trim().replace(/\/+$/, "");
+
+  if (!cleaned) {
+    return "";
+  }
+
+  return cleaned.endsWith("/api") ? cleaned : `${cleaned}/api`;
+};
+
+export const DIRECT_API_BASE_URL = resolveDirectApiBaseUrl(readDirectApiOrigin());
+
+/**
+ * Vercel caps request bodies sent to a function at 4.5 MB. Uploads at or below
+ * that stay on the proxy; anything larger goes straight to the backend, which
+ * accepts up to 5 MB. The direct request authenticates with the same Bearer
+ * token, so it needs neither the proxy nor a cookie. A 413 from the proxy takes
+ * the same path, which also covers multipart overhead.
+ */
+export const PROXY_UPLOAD_LIMIT_BYTES = 4.5 * 1000 * 1000;
+
+export const uploadMultipart = async (
+  url,
+  body,
+  { size = 0, client = axiosInstance, directBaseUrl = DIRECT_API_BASE_URL } = {},
+) => {
+  if (directBaseUrl && Number(size) > PROXY_UPLOAD_LIMIT_BYTES) {
+    return client.post(url, body, { baseURL: directBaseUrl });
+  }
+
+  try {
+    return await client.post(url, body);
+  } catch (error) {
+    if (error.response?.status !== 413 || !directBaseUrl) {
+      throw error;
+    }
+
+    return client.post(url, body, { baseURL: directBaseUrl });
+  }
+};
+
 const readAccessToken = (response) =>
   response?.data?.data?.token || response?.data?.token;
 

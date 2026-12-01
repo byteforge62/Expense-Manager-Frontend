@@ -20,7 +20,7 @@ import {
   FiUser,
 } from "react-icons/fi";
 
-import axiosInstance from "../Utils/axiosInstance";
+import axiosInstance, { uploadMultipart } from "../Utils/axiosInstance";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 import { updateUser as updateAuthUser } from "../../store/slices/authSlice";
@@ -289,9 +289,13 @@ export const UserSettings = () => {
     try {
       const body = new FormData();
       body.append("profilePic", file);
-      const response = await axiosInstance.post(`/user/upload-profile/${accountId}`, body, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      // Same cap as purchases: larger avatars bypass the proxy's 4.5 MB body
+      // limit and go directly to the API, which accepts 5 MB.
+      const response = await uploadMultipart(
+        `/user/upload-profile/${accountId}`,
+        body,
+        { size: file.size },
+      );
 
       const updated = response.data.data;
       setProfile((current) => ({ ...current, profilePic: updated.profilePic }));

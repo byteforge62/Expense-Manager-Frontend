@@ -7,20 +7,64 @@ const LOOPBACK_API_BASE_URL =
 
 /**
  * Production requests go to /api on the frontend origin and are proxied to the
- * backend, so no build-time API URL is required. An explicit VITE_API_BASE_URL
- * still wins, but on Vercel it must not point at a developer machine, and it
- * bypasses the proxy (and with it first-party cookies), so it is called out.
+ * backend by api/[...path].js, so no build-time API URL is required. That
+ * function reads BACKEND_URL at request time; a Vercel build without it would
+ * publish a site whose every API call returns 503, so the build fails instead.
+ *
+ * An explicit VITE_API_BASE_URL still wins, but on Vercel it must not point at
+ * a developer machine, and it bypasses the proxy (and with it first-party
+ * cookies), so it is called out.
  *
  * `apply: "build"` keeps `vite` (dev) and `vitest` unaffected.
  */
+const assertBackendUrl = (value) => {
+  const configured = String(value || "").trim();
+
+  if (!configured) {
+    throw new Error(
+      "BACKEND_URL is not set. The deployed site proxies /api through " +
+        "api/[...path].js, which reads BACKEND_URL at runtime, so set it in the " +
+        "Vercel project (Production and Preview) to the backend origin, for example " +
+        "https://your-backend.onrender.com (no trailing slash, no /api), then redeploy.",
+    );
+  }
+
+  let parsed;
+
+  try {
+    parsed = new URL(configured);
+  } catch {
+    throw new Error(
+      `BACKEND_URL must be an absolute http(s) URL, received "${configured}".`,
+    );
+  }
+
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error("BACKEND_URL must use http or https.");
+  }
+
+  if (LOOPBACK_API_BASE_URL.test(configured)) {
+    throw new Error(
+      `BACKEND_URL points at ${configured}, which a deployed site cannot reach. ` +
+        "Use the public backend origin.",
+    );
+  }
+};
+
 const checkApiBaseUrlForBuild = () => ({
   name: "check-api-base-url",
   apply: "build",
   configResolved(config) {
+    if (!process.env.VERCEL) {
+      return;
+    }
+
+    assertBackendUrl(process.env.BACKEND_URL);
+
     const env = loadEnv(config.mode, config.envDir, "");
     const configured = (env.VITE_API_BASE_URL || env.VITE_API_URL || "").trim();
 
-    if (!configured || !process.env.VERCEL) {
+    if (!configured) {
       return;
     }
 
@@ -40,10 +84,21 @@ const checkApiBaseUrlForBuild = () => ({
 });
 
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), "");
 
+  // Baked into the bundle so an upload that is too large for the Vercel
+  // function's 4.5 MB body cap can go straight to the backend. Empty in
+  // development, where the Vite proxy has no such cap.
+  const directApiOrigin =
+    command === "build"
+      ? String(process.env.BACKEND_URL || "").trim().replace(/\/+$/, "")
+      : "";
+
   return {
+    define: {
+      __API_DIRECT_ORIGIN__: JSON.stringify(directApiOrigin),
+    },
     plugins: [tailwindcss(), react(), checkApiBaseUrlForBuild()],
     server: {
       // Local development keeps the same /api paths the deployed app uses, so
