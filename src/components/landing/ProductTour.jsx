@@ -396,12 +396,7 @@ const PANELS = {
   reports: ReportsPanel,
 };
 
-/**
- * --- PRODUCT TOUR ---
- * Four real surfaces, one at a time. Tabs swap content through AnimatePresence
- * so the two states cross-fade instead of snapping, and the marker itself
- * slides with a shared layout id.
- */
+// Four real surfaces, one at a time. Tabs swap content through AnimatePresence
 export const ProductTour = () => {
   const [active, setActive] = useState("dashboard");
   const reduceMotion = useReducedMotion();

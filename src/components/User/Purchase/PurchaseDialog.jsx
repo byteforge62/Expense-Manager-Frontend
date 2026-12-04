@@ -54,11 +54,7 @@ const formFromPurchase = (purchase) => ({
   status: purchase.status || "DELIVERED",
 });
 
-/**
- * Record or edit a purchase. The product image is uploaded first and only its
- * stored URL is sent with the record, so a failed upload never leaves a
- * half-saved purchase.
- */
+// Record or edit a purchase. The product image is uploaded first and only its
 export const PurchaseDialog = ({
   open,
   purchase,

@@ -9,10 +9,7 @@ import {
 } from "recharts";
 import { formatCompactMoney, formatMonth, formatMoney } from "./purchasesApi";
 
-/**
- * Purchase analytics. Values arrive from `/purchases/summary`; nothing here is
- * recalculated, so the page cannot disagree with the API about a total.
- */
+// Purchase analytics. Values arrive from /purchases/summary; nothing here is
 
 const Figure = ({ label, value, detail }) => (
   <div className="min-w-0 px-4 py-4 first:pl-0 last:pr-0">

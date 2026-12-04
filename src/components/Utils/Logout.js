@@ -2,15 +2,7 @@ import { store } from "../../store/store";
 import { logoutSession } from "../../store/slices/authSlice";
 import { clearLegacyAuthStorage, redirectToLogin } from "./session";
 
-/**
- * The one logout implementation.
- *
- * Order matters: local session state is cleared synchronously (so private
- * routes stop rendering and no stale bearer token can be attached to a later
- * request), then the backend revokes the refresh-token session, then the
- * browser is sent to the login screen. A failed revoke can never leave the SPA
- * authenticated, and repeated clicks share one revoke request.
- */
+// The one logout implementation
 export const logout = () => {
   clearLegacyAuthStorage();
 

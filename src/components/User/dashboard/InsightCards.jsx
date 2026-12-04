@@ -12,14 +12,7 @@ import {
 import { LoadingSpinner } from "../../Common/Loaders";
 import { AIResult } from "./AICard";
 
-/**
- * --- INSIGHT DESK ---
- *
- * The four text insights and the spending-risk note are set as entries in a
- * ruled list, not as identical cards. Each entry keeps one action, shows its
- * result as an indented reading block, and never competes with the statement
- * for visual weight.
- */
+// The four text insights and the spending-risk note are set as entries in a
 
 const riskTone = {
   High: { color: "error.main", soft: "rgba(239,68,68,0.08)" },

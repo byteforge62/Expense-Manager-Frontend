@@ -11,12 +11,7 @@ import IconButton from "@mui/material/IconButton";
 import axiosInstance from "../../Utils/axiosInstance";
 import { AICard } from "./AICard";
 
-/**
- * --- FINANCIAL ASSISTANT ---
- * A correspondence column rather than a chat toy: the question is set like a
- * note, the answer as an indented reply. The conversation, composer and
- * auto-scroll live here; nothing outside this panel reads them.
- */
+// A correspondence column rather than a chat toy: the question is set like a
 
 export const AssistantChatCard = () => {
   const chatEndRef = useRef(null);

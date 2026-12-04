@@ -13,11 +13,7 @@ import {
 
 import { AITextInsightCard, SpendingRiskCard } from "./InsightCards";
 
-/**
- * Compact insight desk for the dashboard overview. The full workspace lives at
- * /private/financial-intelligence; this panel keeps the five checks one click
- * away without turning the overview into a second long page.
- */
+// Compact insight desk for the dashboard overview. The full workspace lives at
 export const InsightsPanel = ({
   riskData,
   loadingRisk,

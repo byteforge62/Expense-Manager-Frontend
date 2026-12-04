@@ -5,14 +5,7 @@ import Skeleton from "@mui/material/Skeleton";
 import { Link as RouterLink } from "react-router-dom";
 import { FiArrowUpRight, FiImage } from "react-icons/fi";
 
-/**
- * --- RECENT PURCHASES & THEIR IMPACT ---
- *
- * The latest recorded purchases, beside what they did to this month's money:
- * how much was spent, how much of the month's income that is, and the single
- * largest buy. Every number comes from `/purchases/summary` (month to date)
- * and the already-loaded income rows; nothing is recalculated locally.
- */
+// The latest recorded purchases, beside what they did to this month's money:
 
 const formatDate = (value) => {
   const date = new Date(value);

@@ -29,15 +29,7 @@ import {
   savePurchasePreferences,
 } from "./Purchase/purchasesApi";
 
-/**
- * Settings — the single place where account, appearance, notification and
- * security preferences are changed.
- *
- * Every control on this page maps to a real endpoint or a real persisted
- * client preference. Nothing here is a decorative toggle: currency is not
- * offered because the ledger is INR-only, and the only appearance preference
- * is the theme the application already applies everywhere.
- */
+// Settings — the single place where account, appearance, notification and
 
 const TABS = [
   { id: "profile", label: "Profile" },

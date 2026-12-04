@@ -39,10 +39,7 @@ import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 
-/**
- * --- NAVIGATION CONFIGURATION ---
- * Shared labels and paths for the desktop rail and the mobile drawer.
- */
+// Shared labels and paths for the desktop rail and the mobile drawer
 const navTabs = [
   { label: "Overview", section: "Workspace", path: "/private/userdashboard", icon: <FiBarChart2 size={17} /> },
   { label: "Income", section: "Money", path: "/private/income", icon: <FiTrendingUp size={17} /> },
@@ -61,11 +58,7 @@ const navTabs = [
 
 const RAIL_WIDTH = 244;
 
-/**
- * --- USER WORKSPACE SHELL ---
- * A light rail with grouped navigation on a warm canvas, and a paper
- * workspace. Permanent from `md` up, a drawer below it.
- */
+// A light rail with grouped navigation on a warm canvas, and a paper
 export const UserDashboardLayout = () => {
   const { logout, user } = useAuth();
   const location = useLocation();

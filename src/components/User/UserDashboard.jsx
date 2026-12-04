@@ -36,16 +36,7 @@ import { QuickActions } from "./dashboard/QuickActions";
 import { MoneyFlow } from "./dashboard/MoneyFlow";
 import { RecentPurchases } from "./dashboard/RecentPurchases";
 
-/**
- * --- INTELLIGENCE HUB (USER DASHBOARD) ---
- * The central nervous system of the application.
- * Combines traditional financial metrics with AI-driven insights,
- * real-time forecasting, and a cognitive chat assistant.
- *
- * This component owns orchestration only: Redux selectors, section state, the
- * AI fetchers and the derived totals. Each visual section lives in ./dashboard
- * and receives just the data and callbacks it needs.
- */
+// The central nervous system of the application
 
 export const UserDashboard = () => {
   const dispatch = useAppDispatch();
@@ -80,8 +71,6 @@ export const UserDashboard = () => {
   const [recentPurchases, setRecentPurchases] = useState([]);
   const [loadingPlanning, setLoadingPlanning] = useState(true);
 
-  // --- AI MODULES: DATA FETCHING ---
-
   const fetchUpcomingRecurring = async () => {
     setloadingSecondary(true);
     try {
@@ -94,11 +83,7 @@ export const UserDashboard = () => {
     }
   };
 
-  /**
-   * Pending bills, this month's purchase summary and the latest purchases.
-   * All are real reads; a failure in any leaves its card in an empty state
-   * rather than blocking the rest of the dashboard.
-   */
+  // Pending bills, this month's purchase summary and the latest purchases
   const fetchPlanningSnapshot = async () => {
     setLoadingPlanning(true);
     const now = new Date();
@@ -220,8 +205,6 @@ export const UserDashboard = () => {
     }
   };
 
-  // --- LIFECYCLE & INITIALIZATION ---
-
   useEffect(() => {
     if (!userId) return;
     Promise.all([
@@ -258,8 +241,6 @@ export const UserDashboard = () => {
         : sum;
     }, 0);
   }, [income]);
-
-  // --- ANALYTICS DATA PROCESSING ---
 
   // Calculate 30-day trend
 

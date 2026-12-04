@@ -1,18 +1,10 @@
-/**
- * HTTP policy used by the shared Axios instance.
- *
- * Kept as pure functions so the retry and idempotency rules can be unit-tested
- * without a network stack, and so the interceptor stays readable.
- */
+// HTTP policy used by the shared Axios instance
 
 const SAFE_RETRY_METHODS = new Set(["get", "head"]);
 
 const MUTATING_METHODS = new Set(["post", "put", "patch", "delete"]);
 
-/**
- * Financial record collections. A mutation touching one of these creates or
- * changes money records, so it may only be retried with an idempotency key.
- */
+// Financial record collections. A mutation touching one of these creates or
 const FINANCIAL_COLLECTIONS = [
   "expense",
   "income",
@@ -36,11 +28,7 @@ const AUTH_EXEMPT_PATHS = [
 const normalizeMethod = (method) =>
   String(method || "get").toLowerCase();
 
-/**
- * Only idempotent-by-specification methods are retried automatically after a
- * timeout or network failure. A lost response on a write could otherwise mean
- * the write happened and the retry creates a second record.
- */
+// Only idempotent-by-specification methods are retried automatically after a
 export const shouldRetryMethod = (method) =>
   SAFE_RETRY_METHODS.has(normalizeMethod(method));
 
@@ -135,13 +123,7 @@ const writeHeader = (config, name, value) => {
   config.headers[name] = value;
 };
 
-/**
- * Attaches an idempotency key to a financial mutation exactly once.
- *
- * The key lives on the request config, so every retry of the same logical call
- * (network retry or post-refresh retry) re-sends the identical key and the
- * backend can replay its stored response instead of writing a second record.
- */
+// Attaches an idempotency key to a financial mutation exactly once
 export const ensureIdempotencyKey = (config, generate = createIdempotencyKey) => {
   const existing = readHeader(config?.headers, "Idempotency-Key");
 
@@ -159,12 +141,7 @@ export const ensureIdempotencyKey = (config, generate = createIdempotencyKey) =>
   return key;
 };
 
-/**
- * Collapses concurrent calls into one in-flight promise.
- *
- * Used for token refresh: five parallel 401 responses produce a single
- * `/user/refresh-token` request, and every caller awaits the same result.
- */
+// Collapses concurrent calls into one in-flight promise
 export const createSingleFlight = (operation) => {
   let inFlight = null;
 

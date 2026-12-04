@@ -27,13 +27,8 @@ import RecordsTab from "./income/RecordsTab";
 import RecurringTab from "./income/RecurringTab";
 import AddIncomeDialog from "./income/AddIncomeDialog";
 
-/**
- * --- INCOME CENTER ---
- * A single-page overview of incoming liquidity, revenue trends, the income
- * ledger and recurring automation. Every section is visible at once.
- */
+// A single-page overview of incoming liquidity, revenue trends, the income
 
-// --- MAIN COMPONENT ---
 export const UserIncome = () => {
   const dispatch = useAppDispatch();
   const userId = useAppSelector((state) => state.auth.user?._id);
@@ -52,7 +47,6 @@ export const UserIncome = () => {
   const expensesLoading = useAppSelector(selectExpensesStatus) === "loading";
   const loading = incomeLoading || expensesLoading;
 
-  // --- UI STATE ---
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -83,8 +77,6 @@ export const UserIncome = () => {
     category: "",
   });
   const [recurringLoading, setRecurringLoading] = useState(false);
-
-  // --- ACTIONS & HANDLERS ---
 
   // Handle addition of a new income stream
   const onSubmitIncome = async (data) => {
@@ -158,7 +150,6 @@ export const UserIncome = () => {
     }
   };
 
-  // --- LIFECYCLE ---
   useEffect(() => {
     if (!userId) return;
     dispatch(fetchIncomes(userId));

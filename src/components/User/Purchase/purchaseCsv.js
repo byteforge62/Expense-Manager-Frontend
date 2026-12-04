@@ -1,12 +1,4 @@
-/**
- * Order-export parser.
- *
- * Store order exports are CSV or tab-separated files with different column
- * names (Amazon says "Title" and "Purchase Price Per Unit", Flipkart says
- * "Product Name" and "Price"). The parser maps the common aliases and drops
- * rows that cannot become a purchase, reporting how many were skipped instead
- * of importing half-formed records.
- */
+// Order-export parser
 
 const ORDER_ID_ALIASES = [
   "order id",

@@ -9,13 +9,7 @@ import {
   FiShoppingBag,
 } from "react-icons/fi";
 
-/**
- * --- MONEY FLOW ---
- *
- * Bills and purchases share one section, split by a single vertical rule. Bills
- * read as a dated rail (day in the margin), purchases as a receipt: total,
- * count, and the stores that account for it. No separate KPI cards.
- */
+// Bills and purchases share one section, split by a single vertical rule. Bills
 const MONTHS = [
   "Jan",
   "Feb",

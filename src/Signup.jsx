@@ -31,10 +31,7 @@ import {
 } from "react-icons/fi";
 import fintrackMark from "./assets/brand/fintrack-mark.svg";
 
-/**
- * --- SIGNUP ---
- * Creates a standard user account; administrative roles are never issued here.
- */
+// Creates a standard user account; administrative roles are never issued here
 export const Signup = () => {
   const isLoading = useAppSelector(selectIsLoading);
   const {

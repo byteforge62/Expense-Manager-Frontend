@@ -7,15 +7,7 @@ import {
 } from "../store/slices/authSlice";
 import { logout } from "../components/Utils/Logout";
 
-/**
- * --- AUTH COMPATIBILITY LAYER ---
- * Redux (`state.auth`) is the single source of truth for the session: the
- * Axios instance reads its token, and `PrivateRoutes` reads its user.
- *
- * This context remains only so existing consumers can keep calling `useAuth()`.
- * It owns no state of its own, which means a login updates every consumer
- * immediately and a logout cannot leave a stale user behind.
- */
+// Redux (state.auth) is the single source of truth for the session: the
 
 const AuthContext = createContext(null);
 

@@ -39,14 +39,7 @@ import {
   updateHolding,
 } from "./investmentsApi";
 
-/**
- * Investments: a paper portfolio and a goal planner.
- *
- * FinTrack does not place orders. A holding is what the user already owns;
- * the API values it with cached public quotes (Yahoo Finance / MFAPI). Advice
- * is arithmetic on the user's ledger and a stated expected return, so nothing
- * here pretends to be a forecast.
- */
+// Investments: a paper portfolio and a goal planner
 
 const CARD =
   "rounded-xl border border-[var(--border)] bg-[var(--surface-primary)] p-4";
@@ -77,11 +70,7 @@ const KindBadge = ({ kind }) => (
   </span>
 );
 
-/**
- * Why a holding has no rupee price. The API distinguishes a stored symbol that
- * is not an Indian listing (never sent upstream, correctable) from a supported
- * listing the provider could not quote in rupees (nothing to correct).
- */
+// Why a holding has no rupee price. The API distinguishes a stored symbol that
 const unpricedLabel = (holding) =>
   holding.priceUnavailableReason === "FOREIGN_SYMBOL"
     ? "Symbol is not an NSE/BSE listing or fund code · cost basis"

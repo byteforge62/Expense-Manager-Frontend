@@ -12,17 +12,7 @@ import {
 } from "./expensesSlice";
 import { selectAllIncomes, selectIncomeStatus } from "./incomeSlice";
 
-/**
- * --- TRANSACTION LEDGER ---
- * Two different reads share this slice:
- *
- * 1. The signed-in user's ledger. There is no request for it: it is derived
- *    from the expenses, incomes and budgets that are already normalized in
- *    their own slices. Visiting /private/transactions used to fire three
- *    duplicate reads and then merge them in a thunk on every visit.
- * 2. The admin-wide ledger, which is a genuinely different endpoint pair
- *    (`/expenses` and `/incomes` across all users) and keeps its own adapter.
- */
+// Two different reads share this slice:
 
 const adminAdapter = createEntityAdapter({
   selectId: (transaction) =>
@@ -114,11 +104,7 @@ export const selectAdminTransactionSummary = createSelector(
     ),
 );
 
-/**
- * The signed-in user's ledger, merged from the normalized slices. `hasBudget`
- * marks an expense whose category has a budget, which drives the "plan a
- * budget" affordance.
- */
+// The signed-in user's ledger, merged from the normalized slices. hasBudget
 export const selectTransactions = createSelector(
   [selectAllExpenses, selectAllIncomes, selectAllBudgets],
   (expenses, incomes, budgets) => {

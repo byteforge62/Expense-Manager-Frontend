@@ -1,9 +1,4 @@
-/**
- * Session helpers shared by the logout flow and the Axios interceptor.
- *
- * Deliberately dependency-free: both callers import this module, so it must not
- * import the store or the Axios instance (that would create a require cycle).
- */
+// Session helpers shared by the logout flow and the Axios interceptor
 
 /** Keys written by the legacy auth context / older builds. */
 const LEGACY_AUTH_KEYS = ["id", "role", "token", "user"];
@@ -19,12 +14,7 @@ export const clearLegacyAuthStorage = () => {
 
 let redirecting = false;
 
-/**
- * Sends the browser to the login screen at most once per session.
- *
- * Guards against redirect loops when several failed requests try to end the
- * session simultaneously. `resetRedirectGuard` runs when a new session starts.
- */
+// Sends the browser to the login screen at most once per session
 export const redirectToLogin = () => {
   if (typeof window === "undefined" || redirecting) {
     return false;

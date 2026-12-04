@@ -17,19 +17,13 @@ import {
 } from "react-icons/fi";
 import reportPreview from "../../assets/illustrations/report-preview.svg";
 
-/**
- * --- INTELLIGENCE REPORTS ---
- * Handles the generation and download of financial documentation.
- * Converts historical telemetry into a structured, human-readable PDF.
- */
+// Handles the generation and download of financial documentation
 
 export const Reports = () => {
-  // --- STATE ---
   const [loading, setLoading] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
   const [error, setError] = useState("");
 
-  // --- ACTIONS & LOGIC ---
 
   const downloadReport = async () => {
     try {
@@ -61,7 +55,6 @@ export const Reports = () => {
     }
   };
 
-  // --- CONFIG: DATA MATRIX MODULES ---
   const reportSections = [
     {
       icon: <FiTrendingUp size={16} />,

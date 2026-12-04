@@ -7,18 +7,7 @@ import {
 import axiosInstance from "../../components/Utils/axiosInstance";
 import { selectAllExpenses } from "./expensesSlice";
 
-/**
- * --- INCOME + RECURRING SCHEDULES ---
- * Same pattern as `expensesSlice`. Incomes and recurring schedules are two
- * normalized collections; every figure the income page shows (totals, monthly
- * series, average, coaching tips) is derived by a memoized selector from
- * incomes + the shared expenses slice.
- *
- * The page used to hold five pieces of derived data in `useState`, filled by
- * an effect that ran on every list change. That duplicated store data into
- * local state and re-rendered the tree twice per fetch. The selectors below
- * replaced all of it.
- */
+// Same pattern as expensesSlice. Incomes and recurring schedules are two
 
 const incomesAdapter = createEntityAdapter({
   selectId: (income) => income._id,

@@ -7,13 +7,7 @@ import CssBaseline from "@mui/material/CssBaseline";
 
 const ThemeContext = createContext();
 
-/**
- * --- STAMPED PAPER THEME ---
- * One token set drives MUI and the Tailwind variables in App.css.
- * Uncoated paper, an ink-black text colour, one authorisation violet
- * and a semantic oxblood for money leaving the account. Surfaces are
- * separated by hairlines, not shadows.
- */
+// One token set drives MUI and the Tailwind variables in App.css
 
 const palette = {
   light: {

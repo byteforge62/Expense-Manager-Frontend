@@ -5,7 +5,6 @@ import { toast, ToastContainer, Bounce } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { motion } from "framer-motion";
 
-// ================ Material UI Components ================
 import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
@@ -17,10 +16,7 @@ import Stack from "@mui/material/Stack";
 import Link from "@mui/material/Link";
 import { Link as RouterLink } from "react-router-dom";
 
-/**
- * The wording is deliberately the same whether or not the address belongs to an
- * account, so the UI cannot be used to discover registered emails.
- */
+// The wording is deliberately the same whether or not the address belongs to an
 const GENERIC_CONFIRMATION =
   "If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder.";
 

@@ -1,9 +1,7 @@
-// ================ Imports ================
 import { useEffect, useState } from "react";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { motion } from "framer-motion";
 
-// ================ Material UI Components ================
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -19,11 +17,9 @@ import CircularProgress from "@mui/material/CircularProgress";
 import InputAdornment from "@mui/material/InputAdornment";
 import Pagination from "@mui/material/Pagination";
 
-// ================ Icons ================
 import { FaSearch } from "react-icons/fa";
 import { FiShield } from "react-icons/fi";
 
-// ================ Redux Actions ================
 import {
   fetchUsers,
   deleteUser,
@@ -34,22 +30,18 @@ import {
 export const AccessControl = () => {
   const dispatch = useAppDispatch();
 
-  // ================= Redux State ======================
   const users = useAppSelector(selectAllUsers);
   const loading = useAppSelector(selectUsersStatus) === "loading";
 
-  // =================== Local State ========================
   const [searchTerm, setSearchTerm] = useState("");
   const [filterRole, setFilterRole] = useState("All");
   const [currentPage, setCurrentPage] = useState(1);
   const rowsPerPage = 6;
 
-  // ========================= Effects =========================
   useEffect(() => {
     dispatch(fetchUsers());
   }, [dispatch]);
 
-  // ========================= Derived Data =========================
   const filteredUsers = users.filter((user) => {
     const matchesSearch =
       user.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -65,7 +57,6 @@ export const AccessControl = () => {
     currentPage * rowsPerPage,
   );
 
-  // ========================= Handlers =========================
   const handleDelete = async (userId) => {
     if (!window.confirm("Delete this user?")) return;
     try {
@@ -75,7 +66,6 @@ export const AccessControl = () => {
     }
   };
 
-  // ========================= Loading State =========================
   if (loading) {
     return (
       <Box 
@@ -105,7 +95,6 @@ export const AccessControl = () => {
     );
   }
 
-  // ========================= Render =========================
   return (
     <Box sx={{ pb: 5 }}>
       {/* ======= Header ======= */}

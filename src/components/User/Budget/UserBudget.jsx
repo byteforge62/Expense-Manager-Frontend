@@ -29,13 +29,8 @@ import ManageTab from "./budget/ManageTab";
 import AddBudgetDialog from "./budget/AddBudgetDialog";
 import ConfirmDeleteDialog from "./budget/ConfirmDeleteDialog";
 
-/**
- * --- BUDGET CENTER ---
- * The central command for financial planning and allocation.
- * Features: Overview, AI-driven Planning, Analytics, and Budget Management.
- */
+// The central command for financial planning and allocation
 
-// --- MAIN COMPONENT ---
 export const UserBudget = () => {
   const dispatch = useAppDispatch();
   const userId = useAppSelector((state) => state.auth.user?._id ?? null);
@@ -57,7 +52,6 @@ export const UserBudget = () => {
     setSearchParams(next, { replace: true });
   }, [searchParams, setSearchParams]);
 
-  // --- UI STATE ---
   const [activeTab, setActiveTab] = useState("overview");
   const [loadingPlan, setLoadingPlan] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -70,8 +64,6 @@ export const UserBudget = () => {
     amount: "",
     description: "",
   });
-
-  // --- ACTIONS & HANDLERS ---
 
   // Generate an AI-optimized budget plan based on historical data
   const handleGeneratePlan = async () => {
@@ -123,7 +115,6 @@ export const UserBudget = () => {
     }
   };
 
-  // --- LIFECYCLE ---
   // Budgets and expenses are separate reads with one owner each; the summary
   // is derived from both, so neither page stores its own copy of expenses.
   useEffect(() => {
@@ -133,7 +124,6 @@ export const UserBudget = () => {
     dispatch(fetchExpenses({ userId }));
   }, [dispatch, userId]);
 
-  // --- ANALYTICS DERIVATION ---
   // One memoized pass in the store; nothing is recomputed per render.
   const totalAllocated = totals.allocated;
   const totalSpent = totals.spent;
@@ -155,7 +145,6 @@ export const UserBudget = () => {
   const handleChangeBudgetField = (field, value) =>
     setNewBudget({ ...newBudget, [field]: value });
 
-  // --- INITIAL LOADING STATE ---
   if (!userId) {
     return (
       <div className="space-y-6">

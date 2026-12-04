@@ -1,6 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
 
-// =============== REDUCER IMPORTS ===============
 // Domain specific slices
 import authReducer from "./slices/authSlice";
 import expensesReducer from "./slices/expensesSlice";
@@ -16,20 +15,7 @@ import demoReducer from "./slices/demoSlice";
 // Global UI state (loading, modals, etc.)
 import uiReducer from "./slices/uiSlice";
 
-/**
- * --- CENTRAL REDUX STORE ---
- * This is the "single source of truth" for the entire frontend.
- * Every piece of global state is managed through these reducers.
- *
- * Structure:
- *   store.js        -> configureStore + slice registration
- *   hooks.js        -> useAppDispatch / useAppSelector
- *   slices/         -> one file per feature
- *
- * This project is JavaScript, so the RootState/AppDispatch types are declared
- * as JSDoc typedefs. They give editors the same completion and checking that
- * the TypeScript equivalents would, without adding a build step.
- */
+// This is the "single source of truth" for the entire frontend
 export const store = configureStore({
   reducer: {
     auth: authReducer,

@@ -11,7 +11,6 @@ import {
   selectUsersStatus,
 } from "../../store/slices/userSlice";
 
-// ================ Material UI Components ================
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Grid from "@mui/material/Grid";
@@ -31,7 +30,6 @@ import Avatar from "@mui/material/Avatar";
 import Pagination from "@mui/material/Pagination";
 import PaginationItem from "@mui/material/PaginationItem";
 
-// ================ Icons ================
 import { FaTrash, FaEye } from "react-icons/fa";
 import { IoSearch } from "react-icons/io5";
 import { FiUsers, FiFilter, FiActivity } from "react-icons/fi";

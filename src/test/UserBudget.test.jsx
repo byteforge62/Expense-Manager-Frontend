@@ -104,10 +104,7 @@ const callsTo = (url) => get.mock.calls.filter(([requested]) => requested === ur
 
 const inr = (value) => `₹${value.toLocaleString("en-IN")}`;
 
-/**
- * Default fixture: Groceries 1000 allocated / 550 spent, Rent 200 allocated / 0 spent.
- * Totals: 1200 allocated, 550 spent, 650 remaining, 0 over budget.
- */
+// Default fixture: Groceries 1000 allocated / 550 spent, Rent 200 allocated / 0 spent
 const mockHappyPath = () =>
   mockApi({
     budgetList: [

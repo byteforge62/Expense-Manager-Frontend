@@ -147,10 +147,7 @@ const ChapterLayout = ({
   </Box>
 );
 
-/* ---------------------------------------------------------
-   01 — EXPENSE TRACKING
-   Editorial ledger / no individual cards
---------------------------------------------------------- */
+// Editorial ledger / no individual cards
 
 const ExpenseVisual = () => (
   <Box sx={{ position: "relative", pl: { xs: 0, sm: 1 } }}>
@@ -298,10 +295,7 @@ const ExpenseChapter = () => (
   </ChapterLayout>
 );
 
-/* ---------------------------------------------------------
-   02 — BUDGETS
-   Continuous visual budget scale / no budget cards
---------------------------------------------------------- */
+// Continuous visual budget scale / no budget cards
 
 const BudgetVisual = () => (
   <Box sx={{ py: { xs: 1, sm: 2 } }}>
@@ -468,10 +462,7 @@ const BudgetChapter = () => (
   </ChapterLayout>
 );
 
-/* ---------------------------------------------------------
-   03 — FORECAST
-   Large graph / editorial annotations
---------------------------------------------------------- */
+// Large graph / editorial annotations
 
 const FORECAST_INPUTS = [
   {
@@ -599,10 +590,7 @@ const ForecastChapter = () => (
   </ChapterLayout>
 );
 
-/* ---------------------------------------------------------
-   04 — REPORTS
-   Editorial index / icons integrated into rows
---------------------------------------------------------- */
+// Editorial index / icons integrated into rows
 
 const REPORT_LINES = [
   {

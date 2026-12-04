@@ -1,15 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axiosInstance from "../../components/Utils/axiosInstance";
 
-/**
- * --- DEMO WORKSPACE ---
- *
- * One explicit action: fill the signed-in account with sample records so a
- * brand-new user can see what the application looks like with real data.
- *
- * The backend refuses to seed an account that already has expenses, so this
- * can never overwrite or mix with genuine records.
- */
+// One explicit action: fill the signed-in account with sample records so a
 
 export const seedDemoData = createAsyncThunk(
   "demo/seed",

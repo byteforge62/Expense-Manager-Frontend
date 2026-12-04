@@ -2,11 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import axiosInstance from "../../components/Utils/axiosInstance";
 import { resetRedirectGuard } from "../../components/Utils/session";
 
-/**
- * --- SESSION PERSISTENCE ---
- * We check localStorage on startup so the user doesn't have 
- * to log in again after a page refresh.
- */
+// We check localStorage on startup so the user doesn't have
 const getStoredUser = () => {
   try {
     const user = localStorage.getItem("user");
@@ -27,18 +23,8 @@ const initialState = {
   isAuthenticated: !!savedUser,
 };
 
-/**
- * --- AUTH SLICE ---
- */
-/**
- * --- SINGLE LOGOUT PATH ---
- * Clears the local session immediately (so private routes stop rendering
- * and the interceptor stops attaching a token), then revokes the refresh
- * token server-side using the httpOnly cookie.
- *
- * The revoke call is shared: repeated clicks reuse one in-flight request
- * instead of firing duplicate logout calls.
- */
+
+// Clears the local session immediately (so private routes stop rendering
 let revokePromise = null;
 
 export const logoutSession = () => (dispatch) => {

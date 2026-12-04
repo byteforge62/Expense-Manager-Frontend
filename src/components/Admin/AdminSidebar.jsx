@@ -33,11 +33,7 @@ const activeColor = "#0f172a";
 const mutedColor = "#5b5b69";
 const markColor = "#6366f1";
 
-/**
- * --- ADMIN RAIL ---
- * The same light rail as the user workspace: white surface, violet active
- * pill, and a collapsed icon rail on desktop.
- */
+// The same light rail as the user workspace: white surface, violet active
 export const AdminSidebar = ({ isOpen, toggleSidebar }) => {
   const { user } = useAuth();
   const userId = user?._id || user?.id || "unknown";

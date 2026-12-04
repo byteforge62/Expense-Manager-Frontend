@@ -31,23 +31,9 @@ import {
   unlinkStoreAccount,
 } from "./purchasesApi";
 
-/**
- * Connected stores.
- *
- * The store picker is the entry point: click a logo, link the account label you
- * shop with, then import that store's order export. Imported orders become
- * ordinary purchase records (so the log, analytics and expense links all work),
- * and the store's order id keeps a repeat import from double-counting.
- *
- * No store password or card is ever collected — only the label, which is shown
- * back to the user so they know which account is linked.
- */
+// Connected stores
 
-/**
- * The store's own app icon, bundled with the app so the picker renders the real
- * mark without a network round trip. A missing or unreadable image falls back
- * to the store's initials on its brand colour instead of a broken icon.
- */
+// The store's own app icon, bundled with the app so the picker renders the real
 const StoreLogo = ({ store, size = 32 }) => {
   const [failed, setFailed] = useState(false);
   const source = store.logo || storeLogo(store.key);

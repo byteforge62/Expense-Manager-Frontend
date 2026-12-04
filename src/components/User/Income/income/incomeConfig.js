@@ -1,4 +1,3 @@
-// --- CONFIG & UTILS ---
 const sourceConfig = {
   Salary: {
     color: "text-emerald-500",

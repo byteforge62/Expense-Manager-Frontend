@@ -21,12 +21,7 @@ const scrollToSection = (id) => {
   window.history.replaceState(null, "", `#${id}`);
 };
 
-/**
- * --- QUICK LINKS ---
- * A sticky index to the page. It keeps the current section in view with an
- * IntersectionObserver and slides a single violet marker between items, so
- * moving through the document is one continuous state, not a highlight jump.
- */
+// A sticky index to the page. It keeps the current section in view with an
 export const QuickLinks = () => {
   const [active, setActive] = useState("overview");
 

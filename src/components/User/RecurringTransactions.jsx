@@ -24,12 +24,8 @@ import {
   FiActivity,
 } from "react-icons/fi";
 
-/**
- * --- AUTOMATED FLOWS (RECURRING TRANSACTIONS) ---
- * Manages scheduled expense entries, including status and frequency updates.
- */
+// Manages scheduled expense entries, including status and frequency updates
 
-// --- ATOMIC UI & STYLING ---
 const Shimmer = ({ className = "" }) => (
   <div
     className={`relative overflow-hidden bg-[var(--surface-tertiary)] rounded-xl ${className}`}
@@ -75,14 +71,12 @@ const freqConfig = {
   },
 };
 
-// --- MAIN COMPONENT ---
 export const RecurringTransactions = () => {
   const dispatch = useAppDispatch();
   const userId = useAppSelector(selectUserId);
   const recurringList = useAppSelector(selectAllRecurring);
   const loading = useAppSelector(selectRecurringStatus) === "loading";
   
-  // --- STATE ---
   const [submitting, setSubmitting] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState({
@@ -92,8 +86,6 @@ export const RecurringTransactions = () => {
     frequency: "monthly",
     nextDate: "",
   });
-
-  // --- ACTIONS & LOGIC ---
 
   const fetchRecurringList = () => {
     if (userId) dispatch(fetchRecurring(userId));
@@ -166,12 +158,10 @@ export const RecurringTransactions = () => {
     setEditingId(null);
   };
 
-  // --- LIFECYCLE ---
   useEffect(() => {
     fetchRecurringList();
   }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // --- ANALYTICS DERIVATION ---
   const activeCount = recurringList.filter((r) => r.isActive !== false).length;
   const pausedCount = recurringList.filter((r) => r.isActive === false).length;
   

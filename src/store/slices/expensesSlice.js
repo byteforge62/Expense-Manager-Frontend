@@ -6,19 +6,7 @@ import {
 } from "@reduxjs/toolkit";
 import axiosInstance from "../../components/Utils/axiosInstance";
 
-/**
- * --- EXPENSES (REFERENCE SLICE) ---
- * The pattern every other feature slice should follow:
- *
- * 1. Lists live in `createEntityAdapter` state ({ ids, entities }) so a single
- *    edited or deleted record is a targeted update instead of a full array
- *    rebuild, and lookups by id are O(1).
- * 2. Every request is a `createAsyncThunk`, so loading / success / error are
- *    handled in one place instead of per component.
- * 3. Every derived figure (totals, averages, breakdowns, charts) is a
- *    `createSelector` computation, so it is memoized on the data it reads and
- *    is not recomputed when unrelated state (or local UI state) changes.
- */
+// The pattern every other feature slice should follow:
 
 // The only query parameters the API accepts for a ledger read, in the order
 // the backend has always received them.
@@ -41,9 +29,7 @@ const buildParams = (filters = {}) =>
     ).map((key) => [key, filters[key]]),
   );
 
-/* Two adapters: the ledger and the "recent" strip are separate reads with
-   different shapes (`/expenses/recent` returns unpopulated categories), and
-   merging them would let one overwrite the other's category names. */
+// Two adapters: the ledger and the "recent" strip are separate reads with
 const expensesAdapter = createEntityAdapter({
   selectId: (expense) => expense._id,
   sortComparer: (a, b) => new Date(b.date) - new Date(a.date),
@@ -56,11 +42,7 @@ const recentAdapter = createEntityAdapter({
 
 /* ─────────────────────────── ASYNC THUNKS ─────────────────────────── */
 
-/**
- * Full ledger read. `force` bypasses the in-flight guard after a mutation.
- * Same-filter requests already on the wire are not repeated (a dashboard and
- * the expenses page mounting together used to race two identical reads).
- */
+// Full ledger read. force bypasses the in-flight guard after a mutation
 export const fetchExpenses = createAsyncThunk(
   "expenses/fetchList",
   async ({ filters = {} } = {}, { rejectWithValue }) => {

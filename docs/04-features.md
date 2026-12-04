@@ -1,0 +1,172 @@
+# Features
+
+A page-by-page reference. Each entry names the component, its parts and the backend area
+it talks to. Route paths are the browser URLs; API paths are relative to `/api`.
+
+## Public area
+
+| Page | Component | Behaviour |
+| --- | --- | --- |
+| `/` | `Common/Content.jsx` + `landing/*` | Marketing page: hero, capability strip, feature sections, how-it-works, module grid, product tour, stack section, notes and a closing CTA. Scroll reveals are handled by `landing/Reveal.jsx`. |
+| `/login` | `Login.jsx` | Email/password form via `react-hook-form`; dispatches `loginSuccess`; disables the submit button with `selectIsLoading`. |
+| `/signup` | `Signup.jsx` | Account creation, then the same session bootstrap as login. |
+| `/forgot-password` | `ForgotPassword.jsx` | Sends a reset request. The confirmation text is identical whether or not the address exists. In development the API may return a one-time `devResetUrl`, which is shown as a fallback button. |
+| `/reset-password/:token` | `ResetPassword.jsx` | Sets a new password with the token from the URL. |
+
+Auth endpoints: `POST /user`, `/user/login`, `/user/refresh-token`, `/user/logout`,
+`/user/forgotpassword`, `/user/resetpassword`.
+
+## Private area (user)
+
+All routes below render inside `UserDashboardLayout` and require a session.
+
+### Overview — `/private/userdashboard`
+
+`UserDashboard.jsx` is the fan-in point. It loads budget status, income and expenses from
+Redux and then fetches insights, forecast, savings, health, risk, history and planning
+with `skipGlobalLoader` so a single card failure never blanks the page.
+
+| Part | Purpose |
+| --- | --- |
+| `DashboardHeader` | Greeting, month context, quick actions |
+| `LedgerStatement` | Month-to-date income vs spending |
+| `MoneyFlow` | Bills and purchases contribution with their own skeletons |
+| `AnalyticsCharts` | Category/trend charts |
+| `InsightCards` | AI-derived cards with per-card loading states |
+| `InsightsPanel` / `InsightsHistoryCard` | Current insight and its history |
+| `RecentPurchases` | Latest imported/manual purchases |
+| `RecurringOperationsCard` | Next recurring occurrences |
+| `AssistantChatCard` | Ask-the-assistant entry point (`POST /ai/ask`) |
+| `AICard` | Shared shell with refresh action |
+| `WelcomeNotice` | First-login guidance |
+| `DashboardSkeleton` | Full-page placeholder while initial data arrives |
+
+### Expenses — `/private/expenses`
+
+`Expense/UserExpenses.jsx` with tabs: records, analytics, quick add.
+
+- `AddExpenseDialog` — amount, category, date, description (`POST /expense`).
+- `ExpenseRecordsTab` — paginated list from `GET /expenses/me`, edit and delete.
+- `ExpenseAnalyticsTab` — breakdown by category and month.
+- `ExpenseStatCards`, `RecentExpensesPanel`, `ExpenseHeader` — summary chrome.
+- `expenseConfig.js` / `expenseUi.jsx` — static options and shared presentational bits.
+
+### Income — `/private/income`
+
+`Income/UserIncome.jsx` with summary, records, recurring and analytics tabs.
+
+- `AddIncomeDialog` — `POST /income`.
+- `RecordsTab` — `GET /incomes/me`, delete by id.
+- `RecurringTab` — recurring income schedules rendered from the recurring endpoints.
+- `AnalyticsTab`, `SummaryTab`, `IncomeHeader`, `IncomeStatCards` equivalents.
+
+### Transactions — `/private/transactions`
+
+`Transaction.jsx` shows the unified ledger (income + expenses) with filters and a row
+skeleton while loading. It uses the `transaction` slice and `GET /transactions/me`.
+
+### Recurring — `/private/recurring`
+
+`RecurringTransactions.jsx` manages schedules: create (`POST /recurring`), list
+(`GET /recurring/me`), edit (`PUT /recurring/:id`), delete, toggle
+(`PATCH /recurring/toggle/:id`) and the upcoming list (`GET /recurring/upcoming`).
+
+### Budgets — `/private/budget`
+
+`Budget/UserBudget.jsx` with overview, manage, analytics and AI-planner tabs.
+
+- `AddBudgetDialog` / `ConfirmDeleteDialog` — create and delete (`POST /budget`,
+  `DELETE /budget/:id`).
+- `ManageTab` — list and edit budgets (`GET /budgets/me`).
+- `OverviewTab`, `BudgetStatCards` — spend against limit (`GET /budgets/utilization`).
+- `AnalyticsTab` — historical comparison.
+- `AIPlannerTab` — suggested plan (`GET /ai/budget-plan`).
+
+### Bills — `/private/bills`
+
+`Bills.jsx` lists bills (`GET /bills/me`), creates them, and settles a bill
+(`PATCH /bill/:id/settle`), which records the matching expense.
+
+### Reports — `/private/reports`
+
+`Reports.jsx` requests a report (`GET /reports/me`) for a period and offers the generated
+file for download.
+
+### Forecast — `/private/forecast`
+
+`FinancialForecast.jsx` posts parameters to `/financial-forecast` and renders projected
+balances and the assumptions behind them.
+
+### Investments — `/private/investments`
+
+`Investments/InvestmentPortfolio.jsx` + `investmentsApi.js`.
+
+- Portfolio valuation (`GET /investments`).
+- Market overview, asset search and quotes (`/investments/market/*`, rate-limited).
+- Holdings create/update/delete and per-holding transactions.
+- Goal planner (`POST /investments/plan`).
+- Skeleton rows while the portfolio or a holding ledger loads.
+
+### Purchases — `/private/purchases`
+
+`Purchase/UserPurchases.jsx` combines manual purchases and store imports.
+
+| Part | Purpose |
+| --- | --- |
+| `PurchaseDialog` | Manual purchase entry and edit |
+| `PurchaseDetailDialog` | Line items and receipt image |
+| `PurchaseSummary` | Analytics summary (`GET /purchases/summary`) |
+| `StoreConnections` | Link a store, trigger import/fetch (`/store-connections`) |
+| `purchasesApi.js` | Purchase endpoints, CSV import, image upload |
+| `purchaseCsv.js` | CSV parsing/validation before upload |
+| `storeCatalog.js` | Supported store metadata shared with the connection dialog |
+
+Signed image links are served by `GET /purchases/images/:file`; the client never
+constructs image URLs itself.
+
+### Purchase intelligence — `/private/purchases` (watchlist panel)
+
+`PurchaseIntelligence.jsx` tracks products (`/purchase-intelligence`), resolves a product
+URL, and asks for an affordability analysis (`POST /purchase-intelligence/:id/analyze`).
+
+### Financial intelligence — `/private/financial-intelligence`
+
+`FinancialIntelligencePage.jsx` renders the overview from
+`GET /financial-intelligence/overview`: health score, metrics, anomalies, behavioural
+patterns and recommendations. `FinancialIntelligenceComponents.jsx` holds the section
+components; the adapter and formatting helpers live in `components/Utils/`.
+
+### Settings — `/private/settings` and `/private/account/:userId`
+
+`UserSettings.jsx` covers profile (name, email, bio), profile picture upload
+(`POST /user/upload-profile/:id`), notification preferences
+(`GET/PUT /notifications/preferences`), purchase preferences
+(`GET/PUT /purchases/preferences`) and password change (`PUT /user/:id/password`).
+Admins can open the same page for another account through `/admin/account/:userId`.
+
+## Admin area
+
+Routes under `/admin` render inside `AdminDashboardLayout` with `AdminSidebar`.
+
+| Page | Component | Purpose |
+| --- | --- | --- |
+| `/admin/admindashboard` | `AdminDashboard.jsx` | Platform totals, category distribution, most active user (`GET /adminreport`) |
+| `/admin/accesscontrol` | `AccessControl.jsx` | Role/access overview |
+| `/admin/manageusers` | `ManageUsers.jsx` | User list, activation state (`GET /users`, `DELETE /user/:id`) |
+| `/admin/user/:userId` | `UserDetails.jsx` | Single user record and activity |
+| `/admin/managecategories` | `ManageCategories.jsx` | Create/update/delete categories (`/categories`, `/category/:id`) |
+| `/admin/reportadmins` | `ReportAdmins.jsx` | Admin report view |
+| `/admin/systemlogs` | `Systemlog.jsx` | `GET /logs` with the `log` slice |
+| `/admin/account/:userId` | `UserSettings.jsx` | Account settings for any user |
+
+All admin endpoints are guarded server-side by `requireRole("Admin")`; the client does
+not treat the layout as a security boundary.
+
+## Cross-page behaviours
+
+- **Notifications** — in-app notification list, unread count, mark-read and preferences
+  are consumed through `/notifications`; live updates arrive over the SSE stream.
+- **Demo workspace** — `demoSlice` seeds sample data through `POST /demo/seed`, used in
+  development builds.
+- **Theme** — the toggle in the user rail and admin bar persists light/dark across pages.
+- **Toasts** — `sonner` for app actions, `react-toastify` inside the auth screens.

@@ -16,11 +16,7 @@ import {
   requestCacheKey,
 } from "./requestCache";
 
-/**
- * --- AXIOS GLOBAL CONFIGURATION ---
- * We use a custom instance to handle common logic like headers,
- * auth tokens, and automatic error handling.
- */
+// We use a custom instance to handle common logic like headers
 
 let store;
 
@@ -34,11 +30,7 @@ export const injectStore = (_store) => {
 // auth cookies first-party, so Safari accepts them.
 const DEFAULT_API_BASE_URL = "/api";
 
-/**
- * `VITE_API_BASE_URL` is only an optional override for a deployment where the
- * browser must call the backend directly. Leave it unset to use the `/api`
- * proxy. `VITE_API_URL` is accepted as an alias; `VITE_API_BASE_URL` wins.
- */
+// VITE_API_BASE_URL is only an optional override for a deployment where the
 const readConfiguredBaseUrl = () =>
   import.meta.env.VITE_API_BASE_URL ||
   import.meta.env.VITE_API_URL ||
@@ -60,10 +52,7 @@ const API_BASE_URL = resolveApiBaseUrl();
 // A lost response is retried once, and only for methods that are safe to repeat.
 const NETWORK_RETRY_DELAY_MS = 2000;
 
-/**
- * Resolved on first use: tests stub `axios` without the adapter registry, and
- * importing this module must stay side-effect free for them.
- */
+// Resolved on first use: tests stub axios without the adapter registry, and
 let resolvedDefaultAdapter;
 
 const getDefaultAdapter = () => {
@@ -77,11 +66,7 @@ const getDefaultAdapter = () => {
   return resolvedDefaultAdapter;
 };
 
-/**
- * Reads go through the per-user response cache: a repeated read inside the
- * TTL is answered from memory, and two components asking for the same read at
- * the same time share one request. Writes bypass it (no cache key).
- */
+// Reads go through the per-user response cache: a repeated read inside the
 const cachedAdapter = async (config) => {
   if (!config._cacheKey) {
     return getDefaultAdapter()(config);
@@ -105,11 +90,7 @@ const axiosInstance = axios.create({
   },
 });
 
-/**
- * The backend origin baked in at build time from Vercel's `BACKEND_URL`
- * (vite.config.js `define`). Empty in development and in builds without it,
- * where every upload can use the same-origin `/api` proxy.
- */
+// The backend origin baked in at build time from Vercel's BACKEND_URL
 const readDirectApiOrigin = () =>
   typeof __API_DIRECT_ORIGIN__ === "string" ? __API_DIRECT_ORIGIN__.trim() : "";
 
@@ -125,13 +106,7 @@ export const resolveDirectApiBaseUrl = (origin) => {
 
 export const DIRECT_API_BASE_URL = resolveDirectApiBaseUrl(readDirectApiOrigin());
 
-/**
- * Vercel caps request bodies sent to a function at 4.5 MB. Uploads at or below
- * that stay on the proxy; anything larger goes straight to the backend, which
- * accepts up to 5 MB. The direct request authenticates with the same Bearer
- * token, so it needs neither the proxy nor a cookie. A 413 from the proxy takes
- * the same path, which also covers multipart overhead.
- */
+// Vercel caps request bodies sent to a function at 4.5 MB. Uploads at or below
 export const PROXY_UPLOAD_LIMIT_BYTES = 4.5 * 1000 * 1000;
 
 export const uploadMultipart = async (
@@ -177,10 +152,7 @@ const requestRefresh = async () => {
   return token;
 };
 
-/**
- * One refresh request for however many requests received a 401 at once.
- * Every caller awaits the same promise, so token rotation cannot race.
- */
+// One refresh request for however many requests received a 401 at once
 const refreshAccessToken = createSingleFlight(requestRefresh);
 
 /** Retries a request once the shared refresh has produced a new token. */
@@ -196,10 +168,7 @@ const releaseGlobalLoader = (config) => {
   }
 };
 
-/**
- * Ends the client session: Redux first (private routes stop rendering and the
- * request interceptor stops attaching a token), then storage and redirect.
- */
+// Ends the client session: Redux first (private routes stop rendering and the
 const endSession = () => {
   requestCache.clear();
   store?.dispatch(logout());
@@ -207,7 +176,6 @@ const endSession = () => {
   redirectToLogin();
 };
 
-// --- REQUEST INTERCEPTOR ---
 // Runs before every single request we make
 axiosInstance.interceptors.request.use(
   (config) => {
@@ -256,7 +224,6 @@ axiosInstance.interceptors.request.use(
   },
 );
 
-// --- RESPONSE INTERCEPTOR ---
 // Runs after every response or error from the server
 axiosInstance.interceptors.response.use(
   (response) => {
@@ -279,7 +246,6 @@ axiosInstance.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    // --- CASE 1: TOKEN EXPIRED (401) ---
     // One shared refresh, then a single retry. Auth endpoints are excluded so
     // a bad password can never trigger a refresh/redirect loop.
     if (response?.status === 401 && !config._retry && !isAuthExemptRequest(config)) {
@@ -295,7 +261,6 @@ axiosInstance.interceptors.response.use(
       }
     }
 
-    // --- CASE 2: NETWORK/TIMEOUT ERRORS ---
     // Retried only for safe methods. A write whose response was lost may have
     // already been applied, so it is surfaced to the caller instead.
     if (

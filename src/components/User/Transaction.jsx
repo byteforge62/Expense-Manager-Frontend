@@ -68,16 +68,8 @@ const FlowTooltip = ({ active, payload, label }) => {
   );
 };
 
-/**
- * --- TRANSACTION LEDGER ---
- * The historical record of all financial movements (inflow against outflow),
- * read as one dated timeline with the balance sheet beside it. The tab strip is
- * gone: the three units are a filter on the ledger, and every figure is visible
- * without switching views. A date range scopes the ledger, the totals and the
- * cash-flow analytics together.
- */
+// The historical record of all financial movements (inflow against outflow)
 
-// --- ATOMIC UI: LOADING STATES ---
 const Shimmer = ({ className = "" }) => (
   <div
     className={`relative overflow-hidden bg-[var(--surface-tertiary)] rounded-lg ${className}`}
@@ -104,7 +96,6 @@ const TransactionSkeleton = () => (
   </div>
 );
 
-// --- ATOMIC UI: SUMMARY CELL ---
 const SummaryCell = ({ label, note, value, color, icon }) => (
   <div className="flex items-center gap-2 px-3 py-2">
     <span
@@ -126,7 +117,6 @@ const SummaryCell = ({ label, note, value, color, icon }) => (
   </div>
 );
 
-// --- ATOMIC UI: ANALYTIC FIGURE ---
 const InsightCell = ({ label, value, tone }) => (
   <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-2 py-1">
     <dt className="truncate text-[9px] font-medium text-[var(--text-muted)]">
@@ -142,7 +132,6 @@ const InsightCell = ({ label, value, tone }) => (
   </div>
 );
 
-// --- MAIN COMPONENT ---
 export const Transaction = () => {
   const dispatch = useAppDispatch();
   const userId = useAppSelector((state) => state.auth.user?._id);
@@ -152,7 +141,6 @@ export const Transaction = () => {
   const transactions = useAppSelector(selectTransactions);
   const loading = useAppSelector(selectTransactionsLoading);
 
-  // --- STATE & CONFIG ---
   // A filter over one list, not a set of tab panels.
   const [activeTab, setActiveTab] = useState("All");
   // Date range: a preset, or a hand-picked `from`/`to` which clears the preset.
@@ -181,7 +169,6 @@ export const Transaction = () => {
     }
   };
 
-  // --- LIFECYCLE ---
   // Make sure the three source slices are populated on a direct visit. Each
   // thunk is a no-op while its own request is already in flight.
   useEffect(() => {
@@ -190,8 +177,6 @@ export const Transaction = () => {
     dispatch(fetchIncomes(userId));
     dispatch(fetchBudgets(userId));
   }, [dispatch, userId]);
-
-  // --- DATA PROCESSING ---
 
   // Everything inside the chosen date range. Totals and analytics read from
   // this, so the figures always agree with the ledger being shown.

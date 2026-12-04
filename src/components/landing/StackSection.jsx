@@ -42,11 +42,7 @@ const LIMITS = [
   "No paid market feed — quotes are cached public data, not a trading terminal.",
 ];
 
-/**
- * --- UNDER THE HOOD ---
- * The information a developer or a cautious visitor actually wants: what it is
- * built from, and the three things it deliberately does not do.
- */
+// The information a developer or a cautious visitor actually wants: what it is
 export const StackSection = () => (
   <Box
     component="section"

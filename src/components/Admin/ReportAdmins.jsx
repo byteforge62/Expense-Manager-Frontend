@@ -7,7 +7,6 @@ import {
   selectAdminStats,
 } from "../../store/slices/adminReportSlice";
 
-// ================ Material UI Components ================
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Grid from "@mui/material/Grid";
@@ -17,7 +16,6 @@ import Chip from "@mui/material/Chip";
 import CircularProgress from "@mui/material/CircularProgress";
 import Avatar from "@mui/material/Avatar";
 
-// ================ Chart Engine ================
 import {
   BarChart,
   Bar,
@@ -30,7 +28,6 @@ import {
   Cell,
 } from "recharts";
 
-// ================ Icons ================
 import {
   FiActivity,
   FiPieChart,

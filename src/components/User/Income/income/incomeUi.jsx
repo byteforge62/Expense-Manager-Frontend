@@ -1,4 +1,3 @@
-// --- ATOMIC UI & SHARED COMPONENTS ---
 
 const Shimmer = ({ className = "" }) => (
   <div

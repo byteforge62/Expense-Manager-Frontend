@@ -8,14 +8,7 @@ import {
   FiTarget,
 } from "react-icons/fi";
 
-/**
- * --- THE STATEMENT ---
- *
- * The dashboard opens with one account-statement sheet instead of a row of KPI
- * cards: the net position is set large, a single flow rule divides income from
- * spending, and the three supporting figures sit in the statement's right-hand
- * column like ledger totals.
- */
+// The dashboard opens with one account-statement sheet instead of a row of KPI
 export const LedgerStatement = ({
   hasActivity,
   netSavings,

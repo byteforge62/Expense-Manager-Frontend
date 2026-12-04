@@ -1,14 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axiosInstance from "../../components/Utils/axiosInstance";
 
-/**
- * Extracts the audit-log array from the API envelope.
- *
- * The backend answers with `{ success, message, data: [...] }`. Accepting a
- * bare array as well keeps this resilient if a proxy or older build returns
- * the payload unwrapped, and guarantees the reducer always holds an array so
- * the table can never call `.filter` on an object.
- */
+// Extracts the audit-log array from the API envelope
 export const extractLogs = (response) => {
   const payload = response?.data?.data ?? response?.data;
 

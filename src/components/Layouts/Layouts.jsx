@@ -5,10 +5,7 @@ import { motion } from "framer-motion";
 import Box from "@mui/material/Box";
 import { Navbar } from "../Common/Navbar";
 
-/**
- * --- ROUTE LAYOUTS ---
- * The authenticated guard and the public shell.
- */
+// The authenticated guard and the public shell
 
 export const PrivateRoutes = () => {
   const user = useAppSelector(selectCurrentUser);

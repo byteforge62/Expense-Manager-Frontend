@@ -1,10 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-/**
- * Drives the real Axios instance through its interceptors with a stubbed
- * transport, so the refresh/retry coordination is tested where it actually
- * runs rather than through a re-implementation.
- */
+// Drives the real Axios instance through its interceptors with a stubbed
 const { axiosPost, instanceMock, handlers } = vi.hoisted(() => {
   const handlers = {};
 

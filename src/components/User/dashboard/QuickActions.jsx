@@ -9,11 +9,7 @@ import {
   FiTrendingUp,
 } from "react-icons/fi";
 
-/**
- * A single compact strip of the workflows used most. The page header already
- * owns the two primary create actions; these are the secondary ones, kept on
- * one line instead of a multi-row index.
- */
+// A single compact strip of the workflows used most. The page header already
 const ACTIONS = [
   {
     label: "Record expense",

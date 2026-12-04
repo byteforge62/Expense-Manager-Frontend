@@ -29,19 +29,7 @@ import { MonthlyTrendCard, CategoryMixCard } from "./expense/ExpenseAnalyticsTab
 import ExpenseRecordsTab from "./expense/ExpenseRecordsTab";
 import AddExpenseDialog from "./expense/AddExpenseDialog";
 
-/**
- * --- EXPENSE CENTER ---
- * One screen: the spend statement, the trend, the category mix, recent
- * activity and the filterable ledger all render together. There is no tab
- * switching and no duplicated summary — the ledger is the only full list.
- *
- * State split (important for render cost):
- * - Redux owns the ledger, the recent list, status flags and every derived
- *   figure. Those selectors are memoized, so unrelated updates do not
- *   recompute totals or charts.
- * - Local state owns only what this screen cares about: the dialog, the submit
- *   lock and the filter inputs.
- */
+// One screen: the spend statement, the trend, the category mix, recent
 
 const EMPTY_FILTERS = {
   startDate: "",
@@ -52,7 +40,6 @@ const EMPTY_FILTERS = {
   datePreset: "all",
 };
 
-// --- MAIN COMPONENT ---
 export const UserExpenses = () => {
   const dispatch = useAppDispatch();
 
@@ -71,7 +58,6 @@ export const UserExpenses = () => {
   const chartData = useAppSelector(selectMonthlyTrend);
   const categoryBreakdown = useAppSelector(selectCategoryBreakdown);
 
-  // --- UI STATE ---
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
@@ -95,8 +81,6 @@ export const UserExpenses = () => {
     reset,
     setValue,
   } = useForm();
-
-  // --- ACTIONS & HANDLERS ---
 
   // Handle dynamic filtering for the expense ledger
   const handleFilterChange = (e) => {
@@ -166,7 +150,6 @@ export const UserExpenses = () => {
     }
   };
 
-  // --- LIFECYCLE ---
   // Reference data loads once per user; it does not depend on the filters.
   useEffect(() => {
     if (!userId) return;

@@ -26,10 +26,7 @@ import Divider from "@mui/material/Divider";
 import { FiMail, FiLock, FiEye, FiEyeOff, FiArrowRight } from "react-icons/fi";
 import fintrackMark from "./assets/brand/fintrack-mark.svg";
 
-/**
- * --- LOGIN ---
- * Authenticates the user and routes them to the right dashboard.
- */
+// Authenticates the user and routes them to the right dashboard
 export const Login = () => {
   const dispatch = useAppDispatch();
   const isLoading = useAppSelector(selectIsLoading);

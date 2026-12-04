@@ -21,13 +21,7 @@ import { fetchIncomes } from "../../../store/slices/incomeSlice";
 import { fetchBudgets } from "../../../store/slices/budgetSlice";
 import { seedDemoData } from "../../../store/slices/demoSlice";
 
-/**
- * --- WELCOME NOTE ---
- * A first-visit note set into the page's left margin, not a dashboard card.
- * It only appears after the expense read has succeeded and come back empty, so
- * a returning account never sees it. Two useful next steps: add a real
- * expense, or fill the account with demo data and look around first.
- */
+// A first-visit note set into the page's left margin, not a dashboard card
 export const WelcomeNotice = ({ onSeeded }) => {
   const dispatch = useAppDispatch();
   const user = useAppSelector(selectCurrentUser);

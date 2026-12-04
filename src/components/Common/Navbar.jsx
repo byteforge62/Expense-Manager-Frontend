@@ -21,11 +21,7 @@ const links = [
   { label: "Questions", id: "questions" },
 ];
 
-/**
- * --- PUBLIC NAVIGATION ---
- * White bar, brand left, product links centred, a borderless log in and a
- * dark pill next to it. On mobile the same links open as a full sheet.
- */
+// White bar, brand left, product links centred, a borderless log in and a
 export const Navbar = () => {
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();

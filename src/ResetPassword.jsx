@@ -6,7 +6,6 @@ import { ToastContainer, Bounce } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { motion } from "framer-motion";
 
-// ================ Material UI Components ================
 import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
@@ -21,10 +20,7 @@ import { Link as RouterLink } from "react-router-dom";
 const INVALID_LINK_MESSAGE =
   "This password reset link is invalid or has expired. Request a new link to continue.";
 
-/**
- * The raw token lives only in the URL and in this component's props. It is
- * never written to localStorage, Redux or any other persistent browser store.
- */
+// The raw token lives only in the URL and in this component's props. It is
 export const ResetPassword = () => {
   const {
     register,

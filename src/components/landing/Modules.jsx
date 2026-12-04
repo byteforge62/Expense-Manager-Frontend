@@ -74,11 +74,7 @@ const MODULES = [
   },
 ];
 
-/**
- * --- MODULES ---
- * The plain answer to "what is in it": nine surfaces, each with the detail a
- * visitor needs before signing up. Cards lift on hover and reveal in sequence.
- */
+// The plain answer to "what is in it": nine surfaces, each with the detail a
 export const Modules = () => (
   <Box
     component="section"

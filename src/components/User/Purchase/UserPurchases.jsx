@@ -60,12 +60,7 @@ const ProductThumb = ({ purchase, size = 56 }) => (
   </div>
 );
 
-/**
- * Purchase log — the user-facing home of the purchase record module.
- *
- * Tabs keep the existing price-watchlist workflow reachable without mixing it
- * into the purchase ledger.
- */
+// Purchase log — the user-facing home of the purchase record module
 export const UserPurchases = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [tab, setTab] = useState("log");

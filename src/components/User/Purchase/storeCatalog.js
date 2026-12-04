@@ -1,14 +1,4 @@
-/**
- * Fallback store catalog.
- *
- * The server sends the authoritative list (`/store-connections`), including the
- * order-history URL and import hint. This copy keeps the picker usable while
- * that request is in flight or if it fails, so linking never depends on a
- * second round trip.
- *
- * `logo` points at the store's own app icon, bundled under
- * `public/logos/stores` so the picker renders the real mark offline.
- */
+// Fallback store catalog
 export const STORE_CATALOG = [
   {
     key: "amazon",

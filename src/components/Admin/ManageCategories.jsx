@@ -13,7 +13,6 @@ import {
   // deleteCategory as deleteCategoryAction 
 } from "../../store/slices/categorySlice";
 
-// ================ Material UI Components ================
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Grid from "@mui/material/Grid";
@@ -34,7 +33,6 @@ import IconButton from "@mui/material/IconButton";
 import CircularProgress from "@mui/material/CircularProgress";
 import Avatar from "@mui/material/Avatar";
 
-// ================ Icons ================
 import { FiGrid, FiActivity, FiFileText, FiSearch, FiX, FiCheck, FiEdit2, FiTrash2 } from "react-icons/fi";
 
 export const ManageCategories = () => {

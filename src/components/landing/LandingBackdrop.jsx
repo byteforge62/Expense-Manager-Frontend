@@ -1,17 +1,7 @@
 import { useId } from "react";
 import Box from "@mui/material/Box";
 
-/**
- * --- PUBLIC SITE ATMOSPHERE ---
- * Hand-drawn SVG planes instead of bitmap imagery: a masked grid, a few
- * concentric arcs and two slow colour fields. Everything reads from the
- * public tokens, so it follows the light and dark themes without a second
- * asset set.
- *
- * variant: "hero"  — grid, arcs and drifting colour fields
- *          "grid"  — a quiet grid fading out to the right
- *          "arcs"  — line work only, for narrow bands
- */
+// Hand-drawn SVG planes instead of bitmap imagery: a masked grid, a few
 export const LandingBackdrop = ({ variant = "grid", sx }) => {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const isHero = variant === "hero";

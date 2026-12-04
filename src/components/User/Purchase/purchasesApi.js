@@ -1,12 +1,6 @@
 import axiosInstance, { uploadMultipart } from "../../Utils/axiosInstance";
 
-/**
- * Purchase records API + presentation helpers.
- *
- * Every number rendered by the purchase screens comes from the server
- * (`/purchases/summary`), so page totals, the dashboard card and reports use
- * one calculation.
- */
+// Purchase records API + presentation helpers
 
 export const PURCHASE_STATUSES = [
   "ORDERED",
@@ -139,12 +133,7 @@ export const fetchPurchaseSummary = async (params) => {
   return response.data.data;
 };
 
-/**
- * Saved account preference: when `linkedStoresOnly` is true the API returns
- * only purchases imported from linked stores (manual records are kept, just
- * not delivered). Enforcement lives on the server, so this only reads/saves
- * the choice.
- */
+// Saved account preference: when linkedStoresOnly is true the API returns
 export const fetchPurchasePreferences = async () => {
   const response = await axiosInstance.get("/purchases/preferences", {
     skipGlobalLoader: true,
@@ -182,10 +171,7 @@ export const uploadPurchaseImage = async (file) => {
   return response.data.data?.url;
 };
 
-/**
- * Store connections: the shops a user has linked and their order imports.
- * The server owns the catalog, so a store added there appears here too.
- */
+// Store connections: the shops a user has linked and their order imports
 export const fetchStoreConnections = async () => {
   const response = await axiosInstance.get("/store-connections");
   const payload = response.data?.data;
@@ -210,11 +196,7 @@ export const unlinkStoreAccount = async (id) => {
   await axiosInstance.delete(`/store-connections/${id}`);
 };
 
-/**
- * Reads the store's order history through the local helper the API runs and
- * returns what it found. The request waits for a Chrome window the user may
- * need to sign in to, so it has no client timeout.
- */
+// Reads the store's order history through the local helper the API runs and
 export const fetchStoreOrdersNow = async (id) => {
   const response = await axiosInstance.post(
     `/store-connections/${id}/fetch`,

@@ -1,12 +1,6 @@
 import axiosInstance from "../../Utils/axiosInstance";
 
-/**
- * Investment tracking API.
- *
- * Quotes come from the API's cached public market data (Yahoo Finance for
- * stocks/ETFs, MFAPI for mutual funds). The page never calls a market provider
- * directly, so no key or third-party origin is exposed to the browser.
- */
+// Investment tracking API
 
 export const fetchPortfolio = async () => {
   const response = await axiosInstance.get("/investments", {

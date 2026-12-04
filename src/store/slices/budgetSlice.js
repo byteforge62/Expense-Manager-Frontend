@@ -7,18 +7,7 @@ import {
 import axiosInstance from "../../components/Utils/axiosInstance";
 import { selectAllExpenses } from "./expensesSlice";
 
-/**
- * --- BUDGETS ---
- * Follows the reference pattern in `expensesSlice`:
- * - one entity adapter for the budget rows,
- * - one thunk per read/write,
- * - every derived figure is a memoized selector.
- *
- * The budget summary used to be calculated inside a thunk that also fetched
- * `/expenses/me`. That meant two copies of the same expenses in the store and
- * a second network read on every budget page mount. The summary is now derived
- * from the single normalized expenses slice instead.
- */
+// Follows the reference pattern in expensesSlice:
 
 const budgetsAdapter = createEntityAdapter({
   selectId: (budget) => budget._id,
