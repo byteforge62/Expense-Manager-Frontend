@@ -232,7 +232,7 @@ axiosInstance.interceptors.request.use(
     // 1. Show the global loading spinner unless told otherwise
     if (store && !config.skipGlobalLoader) {
       config._globalLoading = true;
-      store.dispatch(startLoading(config.loadingText));
+      store.dispatch(startLoading());
     }
 
     // 2. Attach the JWT token if we have one in state
