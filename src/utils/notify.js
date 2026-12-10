@@ -7,7 +7,7 @@ import { toast } from "sonner";
 const DEFAULT_DURATION = 4200;
 const OFFLINE_TOAST_ID = "fintrack-offline";
 
-export const isOffline = () =>
+const isOffline = () =>
   typeof navigator !== "undefined" && navigator.onLine === false;
 
 const readServerMessage = (error) =>
@@ -178,5 +178,3 @@ export const notify = {
 
   dismiss: (id) => toast.dismiss(id),
 };
-
-export default notify;

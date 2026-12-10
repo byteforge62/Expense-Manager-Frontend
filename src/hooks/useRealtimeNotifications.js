@@ -147,5 +147,3 @@ export const useRealtimeNotifications = ({ enabled = true } = {}) => {
     };
   }, [dispatch, enabled]);
 };
-
-export default useRealtimeNotifications;

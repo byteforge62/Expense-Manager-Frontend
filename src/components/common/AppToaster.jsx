@@ -75,5 +75,3 @@ export const AppToaster = () => {
     />
   );
 };
-
-export default AppToaster;

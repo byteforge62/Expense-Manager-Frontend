@@ -14,18 +14,7 @@ import Tabs from "@mui/material/Tabs";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 
-import {
-  FiAlertTriangle,
-  FiBell,
-  FiCalendar,
-  FiCheck,
-  FiInfo,
-  FiRepeat,
-  FiShield,
-  FiTarget,
-  FiUpload,
-  FiZap,
-} from "react-icons/fi";
+import { FiBell, FiCheck } from "react-icons/fi";
 
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import {
@@ -41,95 +30,49 @@ import {
 } from "../../store/slices/notificationSlice";
 import { useRealtimeNotifications } from "../../hooks/useRealtimeNotifications";
 import { notify } from "../../utils/notify";
+import { NotificationRow } from "./NotificationRow";
+import { FILTERS, groupByDay, metaFor } from "./notificationMeta";
 
 // Bell popover: grouped alerts, filters, one-click read and deep links.
 
-const CATEGORY_META = {
-  budget: { icon: FiTarget, label: "Budget", path: "/private/budget" },
-  bill: { icon: FiCalendar, label: "Bill", path: "/private/bills" },
-  recurring: { icon: FiRepeat, label: "Recurring", path: "/private/recurring" },
-  anomaly: { icon: FiAlertTriangle, label: "Anomaly", path: "/private/transactions" },
-  recommendation: { icon: FiZap, label: "Insight", path: "/private/financial-intelligence" },
-  statement: { icon: FiUpload, label: "Statement", path: "/private/import" },
-  security: { icon: FiShield, label: "Security", path: "/private/settings" },
-  system: { icon: FiInfo, label: "System", path: "/private/settings" },
-};
+const PULSE_MS = 2400;
 
-const TYPE_PREFIX = {
-  budget: "budget",
-  bill: "bill",
-  recurring: "recurring",
-  statement: "statement",
-  security: "security",
-  login: "security",
-  ai: "recommendation",
-};
+const SkeletonRows = () => (
+  <Stack spacing={1.25} sx={{ p: 2 }}>
+    {[0, 1, 2].map((row) => (
+      <Stack key={row} direction="row" spacing={1.25} alignItems="flex-start">
+        <Skeleton variant="rounded" width={28} height={28} />
+        <Box sx={{ flex: 1 }}>
+          <Skeleton variant="text" width="70%" height={18} />
+          <Skeleton variant="text" width="90%" height={14} />
+        </Box>
+      </Stack>
+    ))}
+  </Stack>
+);
 
-const metaFor = (notification) => {
-  const prefix = String(notification?.type || "").split(".")[0];
-  const key = TYPE_PREFIX[prefix] || notification?.category || "system";
-
-  return CATEGORY_META[key] || CATEGORY_META.system;
-};
-
-const relativeTime = (value) => {
-  const then = new Date(value).getTime();
-
-  if (!Number.isFinite(then)) {
-    return "";
-  }
-
-  const minutes = Math.floor((Date.now() - then) / 60_000);
-
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes}m ago`;
-
-  const hours = Math.floor(minutes / 60);
-
-  if (hours < 24) return `${hours}h ago`;
-
-  const days = Math.floor(hours / 24);
-
-  if (days < 7) return `${days}d ago`;
-
-  return new Date(value).toLocaleDateString();
-};
-
-const isToday = (value) => {
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return false;
-  }
-
-  const now = new Date();
-
-  return (
-    date.getFullYear() === now.getFullYear() &&
-    date.getMonth() === now.getMonth() &&
-    date.getDate() === now.getDate()
-  );
-};
-
-const groupByDay = (items) => {
-  const today = [];
-  const earlier = [];
-
-  items.forEach((item) => {
-    (isToday(item.createdAt) ? today : earlier).push(item);
-  });
-
-  return [
-    { label: "Today", items: today },
-    { label: "Earlier", items: earlier },
-  ].filter((group) => group.items.length > 0);
-};
-
-const FILTERS = [
-  { value: "all", label: "All" },
-  { value: "unread", label: "Unread" },
-  { value: "alerts", label: "Alerts" },
-];
+const EmptyState = () => (
+  <Stack spacing={0.5} sx={{ px: 2.5, py: 4, alignItems: "center" }}>
+    <Box
+      sx={{
+        width: 34,
+        height: 34,
+        borderRadius: "50%",
+        display: "grid",
+        placeItems: "center",
+        bgcolor: "action.hover",
+        color: "text.secondary",
+        mb: 0.5,
+      }}
+    >
+      <FiCheck size={16} />
+    </Box>
+    <Typography sx={{ fontSize: 13, fontWeight: 600 }}>All caught up</Typography>
+    <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
+      No new alerts
+    </Typography>
+  </Stack>
+);
 
 export const NotificationBell = () => {
   const dispatch = useAppDispatch();
@@ -159,13 +102,13 @@ export const NotificationBell = () => {
     if (unreadCount > previousUnread.current) {
       setPulsing(true);
       clearTimeout(pulseTimer.current);
-      pulseTimer.current = setTimeout(() => setPulsing(false), 2400);
+      pulseTimer.current = setTimeout(() => setPulsing(false), PULSE_MS);
     }
 
     previousUnread.current = unreadCount;
-  }, [unreadCount]);
 
-  useEffect(() => () => clearTimeout(pulseTimer.current), []);
+    return () => clearTimeout(pulseTimer.current);
+  }, [unreadCount]);
 
   const open = Boolean(anchorEl);
 
@@ -198,14 +141,10 @@ export const NotificationBell = () => {
     navigate(metaFor(notification).path);
   };
 
-  const handleMarkOne = (event, notification) => {
-    event.stopPropagation();
-
-    if (notification.readAt) {
-      return;
+  const handleMarkOne = (notification) => {
+    if (!notification.readAt) {
+      dispatch(markNotificationRead(notification._id));
     }
-
-    dispatch(markNotificationRead(notification._id));
   };
 
   const handleMarkAll = async () => {
@@ -336,19 +275,7 @@ export const NotificationBell = () => {
         </Tabs>
 
         <Box sx={{ maxHeight: 420, overflowY: "auto" }}>
-          {loading && (
-            <Stack spacing={1.25} sx={{ p: 2 }}>
-              {[0, 1, 2].map((row) => (
-                <Stack key={row} direction="row" spacing={1.25} alignItems="flex-start">
-                  <Skeleton variant="rounded" width={28} height={28} />
-                  <Box sx={{ flex: 1 }}>
-                    <Skeleton variant="text" width="70%" height={18} />
-                    <Skeleton variant="text" width="90%" height={14} />
-                  </Box>
-                </Stack>
-              ))}
-            </Stack>
-          )}
+          {loading && <SkeletonRows />}
 
           {!loading && status === "failed" && (
             <Stack spacing={1} sx={{ p: 2.5, alignItems: "flex-start" }}>
@@ -361,30 +288,7 @@ export const NotificationBell = () => {
             </Stack>
           )}
 
-          {!loading && status !== "failed" && visible.length === 0 && (
-            <Stack spacing={0.5} sx={{ px: 2.5, py: 4, alignItems: "center" }}>
-              <Box
-                sx={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: "50%",
-                  display: "grid",
-                  placeItems: "center",
-                  bgcolor: "action.hover",
-                  color: "text.secondary",
-                  mb: 0.5,
-                }}
-              >
-                <FiCheck size={16} />
-              </Box>
-              <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
-                All caught up
-              </Typography>
-              <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
-                No new alerts
-              </Typography>
-            </Stack>
-          )}
+          {!loading && status !== "failed" && visible.length === 0 && <EmptyState />}
 
           {!loading &&
             status !== "failed" &&
@@ -405,107 +309,14 @@ export const NotificationBell = () => {
                   {group.label}
                 </Typography>
 
-                {group.items.map((notification) => {
-                  const meta = metaFor(notification);
-                  const Icon = meta.icon;
-                  const unread = !notification.readAt;
-
-                  return (
-                    <Box
-                      key={notification._id}
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => handleItemClick(notification)}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                          event.preventDefault();
-                          handleItemClick(notification);
-                        }
-                      }}
-                      sx={{
-                        display: "flex",
-                        gap: 1.25,
-                        px: 2,
-                        py: 1.25,
-                        cursor: "pointer",
-                        borderTop: 1,
-                        borderColor: "divider",
-                        bgcolor: unread ? "action.hover" : "transparent",
-                        "&:hover": { bgcolor: "action.selected" },
-                        "&:focus-visible": {
-                          outline: "2px solid",
-                          outlineColor: "primary.main",
-                          outlineOffset: -2,
-                        },
-                      }}
-                    >
-                      <Box
-                        sx={{
-                          width: 28,
-                          height: 28,
-                          borderRadius: "8px",
-                          flexShrink: 0,
-                          display: "grid",
-                          placeItems: "center",
-                          bgcolor: "action.selected",
-                          color: "primary.main",
-                        }}
-                      >
-                        <Icon size={14} />
-                      </Box>
-
-                      <Box sx={{ minWidth: 0, flex: 1 }}>
-                        <Stack direction="row" spacing={1} alignItems="baseline">
-                          <Typography
-                            sx={{
-                              fontSize: 12.5,
-                              fontWeight: unread ? 700 : 600,
-                              lineHeight: 1.35,
-                            }}
-                            noWrap
-                          >
-                            {notification.title}
-                          </Typography>
-                          <Typography
-                            sx={{ ml: "auto", fontSize: 10.5, color: "text.secondary", flexShrink: 0 }}
-                          >
-                            {relativeTime(notification.createdAt)}
-                          </Typography>
-                        </Stack>
-
-                        {notification.message && (
-                          <Typography
-                            sx={{
-                              mt: 0.25,
-                              fontSize: 11.5,
-                              lineHeight: 1.5,
-                              color: "text.secondary",
-                              display: "-webkit-box",
-                              WebkitLineClamp: 2,
-                              WebkitBoxOrient: "vertical",
-                              overflow: "hidden",
-                            }}
-                          >
-                            {notification.message}
-                          </Typography>
-                        )}
-                      </Box>
-
-                      {unread && (
-                        <Tooltip title="Mark as read">
-                          <IconButton
-                            size="small"
-                            aria-label={`Mark "${notification.title}" as read`}
-                            onClick={(event) => handleMarkOne(event, notification)}
-                            sx={{ width: 24, height: 24, alignSelf: "center" }}
-                          >
-                            <FiCheck size={13} />
-                          </IconButton>
-                        </Tooltip>
-                      )}
-                    </Box>
-                  );
-                })}
+                {group.items.map((notification) => (
+                  <NotificationRow
+                    key={notification._id}
+                    notification={notification}
+                    onOpen={handleItemClick}
+                    onMarkRead={handleMarkOne}
+                  />
+                ))}
               </Box>
             ))}
         </Box>
@@ -528,5 +339,3 @@ export const NotificationBell = () => {
     </>
   );
 };
-
-export default NotificationBell;
