@@ -27,6 +27,7 @@ import {
   FiChevronRight,
 } from "react-icons/fi";
 import { useAuth } from "../../context/AuthContext";
+import { prefetchRoute } from "../../routes/prefetch";
 import fintrackMark from "../../assets/brand/fintrack-mark.svg";
 
 const activeColor = "#0f172a";
@@ -170,6 +171,8 @@ export const AdminSidebar = ({ isOpen, toggleSidebar }) => {
                   component={RouterLink}
                   to={item.path}
                   onClick={isDesktop ? undefined : toggleSidebar}
+                  onMouseEnter={() => prefetchRoute(item.path)}
+                  onFocus={() => prefetchRoute(item.path)}
                   sx={{
                     px: isOpen ? 1.5 : 1,
                     py: 1,

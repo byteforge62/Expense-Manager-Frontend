@@ -1,6 +1,9 @@
 import { useEffect, useState, useMemo } from "react";
 import { motion } from "framer-motion";
+import { useStore } from "react-redux";
+
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { isFresh } from "../../store/freshness";
 
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
@@ -205,16 +208,26 @@ export const UserDashboard = () => {
     }
   };
 
+  const store = useStore();
+
+  // Fresh rows are painted straight from the store; only a stale or
+  // other-user slice is fetched again.
   useEffect(() => {
     if (!userId) return;
-    Promise.all([
-      dispatch(fetchBudgets(userId)),
-      dispatch(fetchIncomes(userId)),
-      dispatch(fetchExpenses({ userId })),
-    ]).finally(() => setloadingCharts(false));
+
+    const state = store.getState();
+    const tasks = [];
+
+    if (!isFresh(state.budget, { userId })) tasks.push(dispatch(fetchBudgets(userId)));
+    if (!isFresh(state.income, { userId })) tasks.push(dispatch(fetchIncomes(userId)));
+    if (!isFresh(state.expenses, { userId })) {
+      tasks.push(dispatch(fetchExpenses({ userId })));
+    }
+
+    Promise.all(tasks).finally(() => setloadingCharts(false));
     fetchUpcomingRecurring();
     fetchPlanningSnapshot();
-  }, [userId, dispatch]);
+  }, [userId, dispatch, store]);
 
   const totalBudget = (budget || []).reduce((a, i) => a + i.amount, 0);
   const totalIncome = (income || []).reduce((a, i) => a + i.amount, 0);

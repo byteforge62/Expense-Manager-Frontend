@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo } from "react";
 import { motion } from "framer-motion";
+import { useStore } from "react-redux";
 import {
   AreaChart,
   Area,
@@ -14,6 +15,7 @@ import {
   selectTransactions,
   selectTransactionsLoading,
 } from "../../store/slices/transactionSlice";
+import { isFresh } from "../../store/freshness";
 import { fetchExpenses } from "../../store/slices/expensesSlice";
 import { fetchIncomes } from "../../store/slices/incomeSlice";
 import { fetchBudgets } from "../../store/slices/budgetSlice";
@@ -171,11 +173,16 @@ export const Transaction = () => {
 
   // Make sure the three source slices are populated on a direct visit. Each
   // thunk is a no-op while its own request is already in flight.
+  const store = useStore();
+
   useEffect(() => {
     if (!userId) return;
-    dispatch(fetchExpenses({ userId }));
-    dispatch(fetchIncomes(userId));
-    dispatch(fetchBudgets(userId));
+
+    const state = store.getState();
+
+    if (!isFresh(state.expenses, { userId })) dispatch(fetchExpenses({ userId }));
+    if (!isFresh(state.income, { userId })) dispatch(fetchIncomes(userId));
+    if (!isFresh(state.budget, { userId })) dispatch(fetchBudgets(userId));
   }, [dispatch, userId]);
 
   // Everything inside the chosen date range. Totals and analytics read from

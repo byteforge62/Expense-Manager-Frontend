@@ -1,4 +1,4 @@
-import { Fragment, useState } from "react";
+import { Fragment, Suspense, useState } from "react";
 import { useLocation, Outlet, Link as RouterLink } from "react-router-dom";
 import {
   FiLogOut,
@@ -23,6 +23,8 @@ import {
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 import { NotificationBell } from "../common/NotificationBell";
+import { PageSkeleton } from "../common/Skeletons";
+import { prefetchRoute } from "../../routes/prefetch";
 import fintrackMark from "../../assets/brand/fintrack-mark.svg";
 
 import Box from "@mui/material/Box";
@@ -147,6 +149,8 @@ export const UserDashboardLayout = () => {
                     to={tab.path}
                     selected={isActive}
                     onClick={() => setMobileOpen(false)}
+                    onMouseEnter={() => prefetchRoute(tab.path)}
+                    onFocus={() => prefetchRoute(tab.path)}
                     sx={{
                       minHeight: 36,
                       px: 1.25,
@@ -416,7 +420,9 @@ export const UserDashboardLayout = () => {
             px: { xs: 2, sm: 3, lg: 4 },
           }}
         >
-          <Outlet />
+          <Suspense fallback={<PageSkeleton />}>
+            <Outlet />
+          </Suspense>
         </Box>
       </Box>
     </Box>

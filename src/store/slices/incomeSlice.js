@@ -57,8 +57,18 @@ export const fetchRecurring = createAsyncThunk(
 /* ─────────────────────────── SLICE ─────────────────────────── */
 
 const initialState = {
-  ...incomesAdapter.getInitialState({ status: "idle", error: null }),
-  recurring: recurringAdapter.getInitialState({ status: "idle", error: null }),
+  ...incomesAdapter.getInitialState({
+    status: "idle",
+    error: null,
+    lastFetchedAt: null,
+    lastFetchedFor: null,
+  }),
+  recurring: recurringAdapter.getInitialState({
+    status: "idle",
+    error: null,
+    lastFetchedAt: null,
+    lastFetchedFor: null,
+  }),
 };
 
 const incomeSlice = createSlice({
@@ -73,6 +83,8 @@ const incomeSlice = createSlice({
       })
       .addCase(fetchIncomes.fulfilled, (state, action) => {
         state.status = "succeeded";
+        state.lastFetchedAt = Date.now();
+        state.lastFetchedFor = action.meta.arg ?? null;
         incomesAdapter.setAll(state, action.payload);
       })
       .addCase(fetchIncomes.rejected, (state, action) => {
@@ -87,6 +99,8 @@ const incomeSlice = createSlice({
       })
       .addCase(fetchRecurring.fulfilled, (state, action) => {
         state.recurring.status = "succeeded";
+        state.recurring.lastFetchedAt = Date.now();
+        state.recurring.lastFetchedFor = action.meta.arg ?? null;
         recurringAdapter.setAll(state.recurring, action.payload);
       })
       .addCase(fetchRecurring.rejected, (state, action) => {

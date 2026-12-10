@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { FiKey, FiUnlock } from "react-icons/fi";
 
+import { useStore } from "react-redux";
+
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
+import { isFresh } from "../../../store/freshness";
 import { fetchExpenses } from "../../../store/slices/expensesSlice";
 import { fetchIncomes } from "../../../store/slices/incomeSlice";
 import {
@@ -64,9 +67,13 @@ export const ImportStatement = () => {
   const [retryPassword, setRetryPassword] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const store = useStore();
+
   useEffect(() => {
+    if (isFresh(store.getState().category)) return;
+
     dispatch(fetchCategories());
-  }, [dispatch]);
+  }, [dispatch, store]);
 
   const loadVaults = useCallback(async () => {
     try {

@@ -1,5 +1,5 @@
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 import Box from "@mui/material/Box";
@@ -15,6 +15,7 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import { FiMenu, FiLogOut, FiSettings } from "react-icons/fi";
 import { useAuth } from "../../context/AuthContext";
 import { NotificationBell } from "../common/NotificationBell";
+import { PageSkeleton } from "../common/Skeletons";
 import { AdminSidebar } from "./AdminSidebar";
 
 const pageNames = {
@@ -177,7 +178,9 @@ export const AdminDashboardLayout = () => {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.25, ease: "easeOut" }}
               >
-                <Outlet />
+                <Suspense fallback={<PageSkeleton />}>
+                  <Outlet />
+                </Suspense>
               </Box>
             </AnimatePresence>
           </Box>

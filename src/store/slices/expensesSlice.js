@@ -19,7 +19,7 @@ const EXPENSE_FILTER_KEYS = [
 ];
 
 /** Stable signature of the active filter set, used to de-duplicate requests. */
-const filterSignature = (filters = {}) =>
+export const filterSignature = (filters = {}) =>
   EXPENSE_FILTER_KEYS.map((key) => `${key}:${filters[key] ?? ""}`).join("|");
 
 const buildParams = (filters = {}) =>
@@ -126,7 +126,14 @@ const initialState = expensesAdapter.getInitialState({
   status: "idle", // idle | loading | succeeded | failed
   error: null,
   queryKey: null,
-  recent: recentAdapter.getInitialState({ status: "idle", error: null }),
+  lastFetchedAt: null,
+  lastFetchedFor: null,
+  recent: recentAdapter.getInitialState({
+    status: "idle",
+    error: null,
+    lastFetchedAt: null,
+    lastFetchedFor: null,
+  }),
   mutationStatus: "idle",
 });
 
@@ -145,6 +152,8 @@ const expensesSlice = createSlice({
       .addCase(fetchExpenses.fulfilled, (state, action) => {
         state.status = "succeeded";
         state.queryKey = action.payload.queryKey;
+        state.lastFetchedAt = Date.now();
+        state.lastFetchedFor = action.meta.arg?.userId ?? null;
         expensesAdapter.setAll(state, action.payload.expenses);
       })
       .addCase(fetchExpenses.rejected, (state, action) => {
@@ -160,6 +169,8 @@ const expensesSlice = createSlice({
       })
       .addCase(fetchRecentExpenses.fulfilled, (state, action) => {
         state.recent.status = "succeeded";
+        state.recent.lastFetchedAt = Date.now();
+        state.recent.lastFetchedFor = action.meta.arg ?? null;
         recentAdapter.setAll(state.recent, action.payload);
       })
       .addCase(fetchRecentExpenses.rejected, (state, action) => {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { notify } from "../../utils/notify";
+import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -39,6 +40,7 @@ export const ManageUsers = () => {
   const loading = useAppSelector(selectUsersStatus) === "loading";
   const [displayedUsers, setDisplayedUsers] = useState([]);
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search, 250);
   const [roleFilter, setRoleFilter] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
   const usersPerPage = 6;
@@ -56,11 +58,11 @@ export const ManageUsers = () => {
   useEffect(() => {
     let filtered = [...users];
 
-    if (search) {
+    if (debouncedSearch) {
       filtered = filtered.filter(
         (u) =>
-          u.name?.toLowerCase().includes(search.toLowerCase()) ||
-          u.email?.toLowerCase().includes(search.toLowerCase())
+          u.name?.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+          u.email?.toLowerCase().includes(debouncedSearch.toLowerCase())
       );
     }
     if (roleFilter !== "all") {
@@ -68,7 +70,7 @@ export const ManageUsers = () => {
     }
     setDisplayedUsers(filtered);
     setCurrentPage(1);
-  }, [search, roleFilter, users]);
+  }, [debouncedSearch, roleFilter, users]);
 
   // Navigation Logic
   const indexOfLastUser = currentPage * usersPerPage;

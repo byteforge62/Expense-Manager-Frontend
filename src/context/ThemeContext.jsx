@@ -1,4 +1,11 @@
-import { createContext, useContext, useEffect, useState, useMemo } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  useMemo,
+} from "react";
 import {
   ThemeProvider as MuiThemeProvider,
   createTheme,
@@ -493,18 +500,19 @@ export const ThemeProvider = ({ children }) => {
     localStorage.setItem("fintrack-theme", theme);
   }, [theme]);
 
-  const toggleTheme = () => {
+  const toggleTheme = useCallback(() => {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
-  };
+  }, []);
+
+  // Memoized so a theme-independent parent render cannot re-render every
+  // consumer of this context.
+  const contextValue = useMemo(
+    () => ({ theme, setTheme, toggleTheme }),
+    [theme, toggleTheme],
+  );
 
   return (
-    <ThemeContext.Provider
-      value={{
-        theme,
-        setTheme,
-        toggleTheme,
-      }}
-    >
+    <ThemeContext.Provider value={contextValue}>
       <MuiThemeProvider theme={muiTheme}>
         <CssBaseline />
         {children}

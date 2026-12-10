@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { motion } from "framer-motion";
 import { notify } from "../../utils/notify";
+import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import {
   fetchCategories,
@@ -51,6 +52,7 @@ export const ManageCategories = () => {
   });
 
   const [searchTerm, setSearchTerm] = useState("");
+  const debouncedSearch = useDebouncedValue(searchTerm, 250);
   const [filterType, setFilterType] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [editedCategory, setEditedCategory] = useState({ name: "", type: "" });
@@ -99,7 +101,7 @@ export const ManageCategories = () => {
   };
 
   const filteredCategories = categories.filter((cat) => {
-    const matchesSearch = cat.name?.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = cat.name?.toLowerCase().includes(debouncedSearch.toLowerCase());
     const matchesType = filterType ? cat.type === filterType : true;
     return matchesSearch && matchesType;
   });

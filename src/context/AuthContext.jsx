@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { createContext, useCallback, useContext, useMemo } from "react";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import {
   selectAuthToken,
@@ -16,15 +16,19 @@ export const AuthProvider = ({ children }) => {
   const user = useAppSelector(selectCurrentUser);
   const token = useAppSelector(selectAuthToken);
 
-  const updateUser = (updatedData) => dispatch(updateUserAction(updatedData));
-
-  return (
-    <AuthContext.Provider
-      value={{ user, token, loading: false, logout, updateUser }}
-    >
-      {children}
-    </AuthContext.Provider>
+  const updateUser = useCallback(
+    (updatedData) => dispatch(updateUserAction(updatedData)),
+    [dispatch],
   );
+
+  // A stable value object: consumers re-render only when the user or token
+  // actually changes, not on every provider render.
+  const value = useMemo(
+    () => ({ user, token, loading: false, logout, updateUser }),
+    [user, token, updateUser],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export const useAuth = () => {

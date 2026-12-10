@@ -41,6 +41,7 @@ export const deleteUser = createAsyncThunk(
 const initialState = usersAdapter.getInitialState({
   status: "idle",
   error: null,
+  lastFetchedAt: null,
 });
 
 const userSlice = createSlice({
@@ -55,6 +56,7 @@ const userSlice = createSlice({
       })
       .addCase(fetchUsers.fulfilled, (state, action) => {
         state.status = "succeeded";
+        state.lastFetchedAt = Date.now();
         usersAdapter.setAll(state, action.payload);
       })
       .addCase(fetchUsers.rejected, (state, action) => {

@@ -4,7 +4,7 @@ import { lazy, Suspense, useEffect } from "react";
 import "./App.css";
 import "./index.css";
 
-import { AuthSkeleton, PageSkeleton } from "./components/common/Skeletons";
+import { AuthSkeleton } from "./components/common/Skeletons";
 import { Content } from "./components/common/Content";
 import { PrivateRoutes, PublicLayout } from "./components/layouts/Layouts";
 import { UserDashboardLayout } from "./components/user/UserDashboardLayout";
@@ -122,8 +122,9 @@ function App() {
     }
   }, [location.pathname]);
 
+  // No Suspense boundary here: each layout owns one around its <Outlet />,
+  // so a lazy page never replaces the sidebar and header with a skeleton.
   return (
-    <Suspense fallback={<PageSkeleton />}>
       <Routes>
         {/* Public */}
         <Route element={<PublicLayout />}>
@@ -200,7 +201,6 @@ function App() {
           </Route>
         </Route>
       </Routes>
-    </Suspense>
   );
 }
 

@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
@@ -10,7 +12,11 @@ import { metaFor, relativeTime } from "./notificationMeta";
 
 // One alert row: icon, title, two-line message, time and a read shortcut.
 
-export const NotificationRow = ({ notification, onOpen, onMarkRead }) => {
+export const NotificationRow = memo(function NotificationRow({
+  notification,
+  onOpen,
+  onMarkRead,
+}) {
   const meta = metaFor(notification);
   const Icon = meta.icon;
   const unread = !notification.readAt;
@@ -108,4 +114,4 @@ export const NotificationRow = ({ notification, onOpen, onMarkRead }) => {
       )}
     </Box>
   );
-};
+});

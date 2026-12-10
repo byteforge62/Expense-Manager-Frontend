@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useStore } from "react-redux";
 import { AnimatePresence } from "framer-motion";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
+import { isFresh } from "../../../store/freshness";
 import {
   createBudget,
   fetchBudgetPlan,
@@ -117,12 +119,17 @@ export const UserBudget = () => {
 
   // Budgets and expenses are separate reads with one owner each; the summary
   // is derived from both, so neither page stores its own copy of expenses.
+  const store = useStore();
+
   useEffect(() => {
     if (!userId) return;
-    dispatch(fetchCategories());
-    dispatch(fetchBudgets(userId));
-    dispatch(fetchExpenses({ userId }));
-  }, [dispatch, userId]);
+
+    const state = store.getState();
+
+    if (!isFresh(state.category)) dispatch(fetchCategories());
+    if (!isFresh(state.budget, { userId })) dispatch(fetchBudgets(userId));
+    if (!isFresh(state.expenses, { userId })) dispatch(fetchExpenses({ userId }));
+  }, [dispatch, userId, store]);
 
   // One memoized pass in the store; nothing is recomputed per render.
   const totalAllocated = totals.allocated;

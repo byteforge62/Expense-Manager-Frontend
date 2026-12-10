@@ -1,9 +1,11 @@
+import { Suspense } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { useAppSelector } from "../../store/hooks";
 import { selectCurrentUser } from "../../store/slices/authSlice";
 import { motion } from "framer-motion";
 import Box from "@mui/material/Box";
 import { Navbar } from "../common/Navbar";
+import { PageSkeleton } from "../common/Skeletons";
 
 // The authenticated guard and the public shell
 
@@ -36,7 +38,9 @@ export const PublicLayout = () => {
         transition={{ duration: 0.35, ease: "easeOut" }}
         sx={{ position: "relative" }}
       >
-        <Outlet />
+        <Suspense fallback={<PageSkeleton />}>
+          <Outlet />
+        </Suspense>
       </Box>
     </Box>
   );

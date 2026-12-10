@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useStore } from "react-redux";
 import { useForm } from "react-hook-form";
 
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
@@ -17,6 +18,8 @@ import {
   selectTopCategory,
   selectExpenseTotal,
 } from "../../../store/slices/expensesSlice";
+import { isFresh } from "../../../store/freshness";
+import { filterSignature } from "../../../store/slices/expensesSlice";
 import {
   fetchCategories,
   selectAllCategories,
@@ -150,19 +153,34 @@ export const UserExpenses = () => {
     }
   };
 
+  const store = useStore();
+
   // Reference data loads once per user; it does not depend on the filters.
+  // A fresh copy in the store is reused, so a revisit paints immediately.
   useEffect(() => {
     if (!userId) return;
     setValue("userID", userId);
-    dispatch(fetchCategories());
-    dispatch(fetchRecentExpenses(userId));
-  }, [dispatch, userId, setValue]);
 
-  // Only the ledger read follows the filter inputs.
+    const state = store.getState();
+
+    if (!isFresh(state.category)) dispatch(fetchCategories());
+    if (!isFresh(state.expenses?.recent, { userId })) {
+      dispatch(fetchRecentExpenses(userId));
+    }
+  }, [dispatch, userId, setValue, store]);
+
+  // Only the ledger read follows the filter inputs, and only when the stored
+  // rows are stale or belong to another query.
   useEffect(() => {
     if (!userId) return;
+
+    const state = store.getState();
+    const sameQuery = state.expenses?.queryKey === filterSignature(filters);
+
+    if (sameQuery && isFresh(state.expenses, { userId })) return;
+
     dispatch(fetchExpenses({ userId, filters }));
-  }, [dispatch, userId, filters]);
+  }, [dispatch, userId, filters, store]);
 
   return (
     <div className="space-y-2.5 text-[var(--text-primary)]">

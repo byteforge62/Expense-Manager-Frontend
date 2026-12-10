@@ -35,6 +35,7 @@ const initialState = {
   categories: [],
   loading: false,
   error: null,
+  lastFetchedAt: null,
 };
 
 /* Granular selectors: consumers subscribe to the list or the flag, never to
@@ -60,6 +61,7 @@ const categorySlice = createSlice({
 
       .addCase(fetchCategories.fulfilled, (state, action) => {
         state.loading = false;
+        state.lastFetchedAt = Date.now();
         state.categories = action.payload;
       })
 

@@ -78,6 +78,8 @@ export const removeBudget = createAsyncThunk(
 const initialState = budgetsAdapter.getInitialState({
   status: "idle",
   error: null,
+  lastFetchedAt: null,
+  lastFetchedFor: null,
   plan: null,
   planStatus: "idle",
 });
@@ -94,6 +96,8 @@ const budgetSlice = createSlice({
       })
       .addCase(fetchBudgets.fulfilled, (state, action) => {
         state.status = "succeeded";
+        state.lastFetchedAt = Date.now();
+        state.lastFetchedFor = action.meta.arg ?? null;
         budgetsAdapter.setAll(state, action.payload);
       })
       .addCase(fetchBudgets.rejected, (state, action) => {

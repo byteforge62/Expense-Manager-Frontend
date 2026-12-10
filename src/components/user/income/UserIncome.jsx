@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useStore } from "react-redux";
 import { useForm } from "react-hook-form";
 import axiosInstance from "../../utils/axiosInstance";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
+import { isFresh } from "../../../store/freshness";
 import {
   fetchIncomes,
   fetchRecurring,
@@ -150,13 +152,21 @@ export const UserIncome = () => {
     }
   };
 
+  const store = useStore();
+
+  // Each read is skipped while the store still holds fresh rows for this user.
   useEffect(() => {
     if (!userId) return;
-    dispatch(fetchIncomes(userId));
+
+    const state = store.getState();
+
+    if (!isFresh(state.income, { userId })) dispatch(fetchIncomes(userId));
     // Expenses are shared state, owned by the expenses slice.
-    dispatch(fetchExpenses({ userId }));
-    dispatch(fetchRecurring(userId));
-  }, [dispatch, userId]);
+    if (!isFresh(state.expenses, { userId })) dispatch(fetchExpenses({ userId }));
+    if (!isFresh(state.income?.recurring, { userId })) {
+      dispatch(fetchRecurring(userId));
+    }
+  }, [dispatch, userId, store]);
 
   return (
     <div className="space-y-3 text-[var(--text-primary)]">
