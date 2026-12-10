@@ -3,9 +3,8 @@ import { useForm } from "react-hook-form";
 import { useNavigate, Link as RouterLink } from "react-router-dom";
 import { useAppSelector } from "./store/hooks";
 import { selectIsLoading } from "./store/slices/uiSlice";
-import { toast, ToastContainer, Bounce } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
 import axiosInstance from "./components/utils/axiosInstance";
+import { notify } from "./utils/notify";
 
 import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
@@ -47,18 +46,12 @@ export const Signup = () => {
       const res = await axiosInstance.post("/user", { ...data, role: "User" });
 
       if (res.status === 201) {
-        toast.success("Account created! Redirecting to login...", {
-          position: "top-center",
-          autoClose: 2000,
-        });
+        notify.success("Account created", "Redirecting to login…");
 
         setTimeout(() => navigate("/login"), 2000);
       }
     } catch (error) {
-      toast.error(
-        error.response?.data?.message || "Signup failed. Please try again.",
-        { position: "top-center", autoClose: 3000 },
-      );
+      notify.apiError(error, "Signup failed");
     }
   };
 
@@ -71,8 +64,6 @@ export const Signup = () => {
           "radial-gradient(80% 70% at 12% 0%, var(--accent-electric-soft) 0%, transparent 58%), var(--background)",
       }}
     >
-      <ToastContainer transition={Bounce} theme="light" />
-
       <Container maxWidth="lg">
         <Grid
           container

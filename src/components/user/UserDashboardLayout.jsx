@@ -22,6 +22,7 @@ import {
 } from "react-icons/fi";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
+import { NotificationBell } from "../common/NotificationBell";
 import fintrackMark from "../../assets/brand/fintrack-mark.svg";
 
 import Box from "@mui/material/Box";
@@ -347,6 +348,8 @@ export const UserDashboardLayout = () => {
               </Stack>
 
               <Stack direction="row" spacing={0.75} alignItems="center">
+                <NotificationBell />
+
                 <IconButton
                   onClick={toggleTheme}
                   aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}

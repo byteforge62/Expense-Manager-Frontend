@@ -14,7 +14,7 @@ import { AuthProvider } from "./context/AuthContext.jsx";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 
 import App from "./App.jsx";
-import { Toaster } from "sonner"; // For those nice pop-up notifications
+import { AppToaster } from "./components/common/AppToaster.jsx";
 
 import "./index.css";
 
@@ -25,10 +25,10 @@ createRoot(document.getElementById("root")).render(
       <AuthProvider>
         <ThemeProvider>
           <App />
+          <AppToaster />
         </ThemeProvider>
       </AuthProvider>
     </Provider>
-    <Toaster richColors position="top-right" />
   </BrowserRouter>,
 );
 

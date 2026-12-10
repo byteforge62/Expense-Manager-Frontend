@@ -8,7 +8,7 @@ import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { FiPlus, FiX, FiZap } from "react-icons/fi";
-import { toast } from "sonner";
+import { notify } from "../../../utils/notify";
 
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import { selectCurrentUser, selectUserId } from "../../../store/slices/authSlice";
@@ -45,8 +45,9 @@ export const WelcomeNotice = ({ onSeeded }) => {
       const result = await dispatch(seedDemoData()).unwrap();
 
       if (!result?.seeded) {
-        toast.info(
-          "This account already has records, so demo data was not added.",
+        notify.info(
+          "Demo data not added",
+          "This account already has records.",
         );
         return;
       }
@@ -58,13 +59,12 @@ export const WelcomeNotice = ({ onSeeded }) => {
       ]);
 
       onSeeded?.();
-      toast.success("Demo data added. Explore your expenses, budgets and insights.");
-    } catch (error) {
-      toast.error(
-        error?.response?.data?.message ||
-          error?.message ||
-          "Demo data could not be added.",
+      notify.success(
+        "Demo data added",
+        "Explore your expenses, budgets and insights.",
       );
+    } catch (error) {
+      notify.apiError(error, "Demo data could not be added");
     } finally {
       setSeeding(false);
     }

@@ -169,4 +169,5 @@ not treat the layout as a security boundary.
 - **Demo workspace** — `demoSlice` seeds sample data through `POST /demo/seed`, used in
   development builds.
 - **Theme** — the toggle in the user rail and admin bar persists light/dark across pages.
-- **Toasts** — `sonner` for app actions, `react-toastify` inside the auth screens.
+- **Toasts** — one `sonner` host (`AppToaster`) driven by `src/utils/notify.js`, which maps API errors to friendly messages with recovery actions.
+- **Notification centre** — bell popover with unread badge, filters, grouped alerts and deep links; live over SSE with a 60s polling fallback.

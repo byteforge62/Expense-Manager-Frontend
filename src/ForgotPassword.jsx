@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import axiosInstance from "./components/utils/axiosInstance";
-import { toast, ToastContainer, Bounce } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { notify } from "./utils/notify";
 import { motion } from "framer-motion";
 
 import Box from "@mui/material/Box";
@@ -42,11 +41,7 @@ export const ForgotPassword = () => {
       setDevResetUrl(response?.data?.data?.devResetUrl || "");
       setSent(true);
     } catch (error) {
-      toast.error(
-        error.response?.data?.message ||
-          "We could not process that request. Please try again later.",
-        { position: "top-center", autoClose: 3000, theme: "colored" },
-      );
+      notify.apiError(error, "Could not send the reset link");
     } finally {
       setLoading(false);
     }
@@ -67,8 +62,6 @@ export const ForgotPassword = () => {
         overflow: "hidden",
       }}
     >
-      <ToastContainer transition={Bounce} />
-
       <Container maxWidth="xs" sx={{ position: "relative", zIndex: 1 }}>
         <Paper
           component={motion.div}

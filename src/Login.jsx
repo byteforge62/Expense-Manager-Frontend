@@ -4,9 +4,8 @@ import { useAppDispatch, useAppSelector } from "./store/hooks";
 import { selectIsLoading } from "./store/slices/uiSlice";
 import { loginSuccess } from "./store/slices/authSlice";
 import { useNavigate, Link as RouterLink } from "react-router-dom";
-import { toast, ToastContainer, Bounce } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
 import axiosInstance from "./components/utils/axiosInstance";
+import { notify } from "./utils/notify";
 
 import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
@@ -42,19 +41,18 @@ export const Login = () => {
     let wakingUpToast = null;
 
     const wakingUpTimer = setTimeout(() => {
-      wakingUpToast = toast.info(
-        "Backend is waking up... this might take a minute.",
-        {
-          position: "top-center",
-          autoClose: false,
-        },
+      wakingUpToast = notify.info(
+        "Server is waking up",
+        "A cold start can take up to a minute.",
+        undefined,
+        { duration: Infinity },
       );
     }, 10000);
 
     try {
       const res = await axiosInstance.post("/user/login", data);
       clearTimeout(wakingUpTimer);
-      if (wakingUpToast) toast.dismiss(wakingUpToast);
+      if (wakingUpToast) notify.dismiss(wakingUpToast);
 
       if (res.status === 200) {
         const responseData = res.data?.data || res.data;
@@ -71,10 +69,7 @@ export const Login = () => {
 
         if (!loginData.user?._id || !loginData.token) {
           console.error("Incomplete user data from API:", res.data);
-          toast.error("Login failed: Missing user details.", {
-            position: "top-center",
-            autoClose: 3000,
-          });
+          notify.error("Login failed", "Missing user details.");
           return;
         }
 
@@ -86,10 +81,7 @@ export const Login = () => {
             ? welcome.message
             : "Login successful! Welcome back.";
 
-        toast.success(greeting, {
-          position: "top-center",
-          autoClose: 4000,
-        });
+        notify.success("Welcome back", greeting);
 
         dispatch(loginSuccess(loginData));
 
@@ -101,18 +93,9 @@ export const Login = () => {
       }
     } catch (error) {
       clearTimeout(wakingUpTimer);
-      if (wakingUpToast) toast.dismiss(wakingUpToast);
+      if (wakingUpToast) notify.dismiss(wakingUpToast);
 
-      const errorMessage =
-        error.response?.data?.message ||
-        (error.code === "ECONNABORTED"
-          ? "Login timed out. Please try again."
-          : "Login failed");
-
-      toast.error(errorMessage, {
-        position: "top-center",
-        autoClose: 3000,
-      });
+      notify.apiError(error, "Login failed");
     }
   };
 
@@ -125,8 +108,6 @@ export const Login = () => {
           "radial-gradient(80% 70% at 88% 0%, var(--accent-electric-soft) 0%, transparent 62%), var(--background)",
       }}
     >
-      <ToastContainer transition={Bounce} theme="light" />
-
       <Container maxWidth="lg">
         <Grid
           container

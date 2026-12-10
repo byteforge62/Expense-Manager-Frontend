@@ -2,8 +2,6 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
 import axiosInstance from "./components/utils/axiosInstance";
-import { ToastContainer, Bounce } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
 import { motion } from "framer-motion";
 
 import Box from "@mui/material/Box";
@@ -78,8 +76,6 @@ export const ResetPassword = () => {
         overflow: "hidden",
       }}
     >
-      <ToastContainer transition={Bounce} />
-
       <Container maxWidth="xs" sx={{ position: "relative", zIndex: 1 }}>
         <Paper
           component={motion.div}

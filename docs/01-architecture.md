@@ -15,7 +15,7 @@ createRoot(#root).render(
         </ThemeProvider>
       </AuthProvider>
     </Provider>
-    <Toaster richColors position="top-right" />
+    <AppToaster />
   </BrowserRouter>
 );
 ```
@@ -26,7 +26,7 @@ createRoot(#root).render(
 | Redux `Provider` | Session, financial slices, admin slices, UI flags |
 | `AuthProvider` | Compatibility facade over `state.auth` for `useAuth()` consumers |
 | `ThemeProvider` | MUI theme, light/dark mode, CSS custom properties |
-| `Toaster` (sonner) | App-wide toast host |
+| `AppToaster` (sonner) | App-wide toast host, themed and single |
 
 `injectStore` runs before the first render so the Axios request interceptor can read
 the token and dispatch loading actions from outside the React tree.

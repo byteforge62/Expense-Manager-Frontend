@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import { ToastContainer, toast, Bounce } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { notify } from "../../utils/notify";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -84,25 +83,9 @@ export const ManageUsers = () => {
 
     try {
       await dispatch(deleteUser(userId));
-      toast.success("ENTRY ARCHIVED", {
-        autoClose: 1800,
-        style: {
-          backgroundColor: "#10b981",
-          color: "white",
-          fontWeight: "900",
-          borderRadius: "1rem",
-        },
-      });
-    } catch {
-      toast.error("PROTOCOL FAILURE", {
-        autoClose: 1800,
-        style: {
-          backgroundColor: "#ef4444",
-          color: "white",
-          fontWeight: "900",
-          borderRadius: "1rem",
-        },
-      });
+      notify.success("User deleted", "The account was removed from the workspace.");
+    } catch (error) {
+      notify.apiError(error, "Could not delete the user");
     }
   };
 
@@ -119,8 +102,6 @@ export const ManageUsers = () => {
       animate={{ opacity: 1, y: 0 }}
       sx={{ display: "flex", flexDirection: "column", gap: 5, pb: 5 }}
     >
-      <ToastContainer theme="dark" transition={Bounce} />
-
       {/* ══ REGISTRY HEADER ══ */}
       <Stack
         direction={{ xs: "column", md: "row" }}

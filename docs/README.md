@@ -19,7 +19,7 @@ cross-cutting project documentation stays in the repository root `docs/` folder.
 | Charts | Recharts 2 |
 | Forms | `react-hook-form` |
 | Animation | `framer-motion`, `tw-animate-css` |
-| Notifications | `sonner` (app) and `react-toastify` (auth screens) |
+| Notifications | `sonner` through one `notify` helper and one `AppToaster` host |
 | HTTP | Axios with a custom instance, response cache and retry policy |
 | Tests | Vitest 4 + Testing Library + jsdom |
 

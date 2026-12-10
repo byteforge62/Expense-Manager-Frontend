@@ -14,6 +14,7 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 
 import { FiMenu, FiLogOut, FiSettings } from "react-icons/fi";
 import { useAuth } from "../../context/AuthContext";
+import { NotificationBell } from "../common/NotificationBell";
 import { AdminSidebar } from "./AdminSidebar";
 
 const pageNames = {
@@ -129,6 +130,8 @@ export const AdminDashboardLayout = () => {
             </Stack>
 
             <Stack direction="row" alignItems="center" spacing={0.5}>
+              <NotificationBell />
+
               <IconButton
                 onClick={() => navigate(`/admin/account/${user?._id}`)}
                 aria-label="Account settings"

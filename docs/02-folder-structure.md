@@ -27,7 +27,7 @@ Expense-Manager-Frontend/
 
 | File | Responsibility |
 | --- | --- |
-| `main.jsx` | Provider tree (`BrowserRouter` → Redux → `AuthProvider` → `ThemeProvider`), store injection into Axios, sonner `Toaster` |
+| `main.jsx` | Provider tree (`BrowserRouter` → Redux → `AuthProvider` → `ThemeProvider`), store injection into Axios, sonner `AppToaster` |
 | `App.jsx` | Route table, lazy page imports, body-class effect, skeleton fallbacks |
 | `App.css`, `index.css` | Global CSS, CSS custom properties, Tailwind layers |
 | `Login.jsx`, `Signup.jsx`, `ForgotPassword.jsx`, `ResetPassword.jsx` | Public auth screens (lazy chunks) |

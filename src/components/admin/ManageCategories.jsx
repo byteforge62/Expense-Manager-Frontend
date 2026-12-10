@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
-import toast, { Toaster } from "react-hot-toast";
 import { motion } from "framer-motion";
+import { notify } from "../../utils/notify";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import {
   fetchCategories,
@@ -63,11 +63,11 @@ export const ManageCategories = () => {
     try {
       const resultAction = await dispatch(addCategory(data));
       if (addCategory.fulfilled.match(resultAction)) {
-        toast.success("Category added!");
+        notify.success("Category added", "It is ready to use in your entries.");
         reset();
       }
-    } catch {
-      toast.error("Error adding category");
+    } catch (error) {
+      notify.apiError(error, "Could not add the category");
     }
   };
 
@@ -76,9 +76,9 @@ export const ManageCategories = () => {
     try {
       // replace with actual delete trigger name if it named differently
       // await dispatch(deleteCategoryAction(id)); 
-      toast.success("Category deleted");
-    } catch {
-      toast.error("Failed to delete category");
+      notify.success("Category deleted");
+    } catch (error) {
+      notify.apiError(error, "Could not delete the category");
     }
   };
 
@@ -90,11 +90,11 @@ export const ManageCategories = () => {
   const saveEdit = async (id) => {
     try {
       await dispatch(updateCategory({ id, data: editedCategory }));
-      toast.success("Category updated");
+      notify.success("Category updated");
       setEditingId(null);
       dispatch(fetchCategories());
-    } catch {
-      toast.error("Failed to update category");
+    } catch (error) {
+      notify.apiError(error, "Could not update the category");
     }
   };
 
@@ -110,8 +110,6 @@ export const ManageCategories = () => {
 
   return (
     <Box sx={{ pb: 5 }}>
-      <Toaster position="top-right" reverseOrder={false} />
-
       <Box
         component={motion.div}
         initial={{ opacity: 0, y: 15 }}

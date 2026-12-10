@@ -11,6 +11,7 @@ import categoryReducer from "./slices/categorySlice";
 import logReducer from "./slices/logSlice";
 import adminReportReducer from "./slices/adminReportSlice";
 import demoReducer from "./slices/demoSlice";
+import notificationReducer from "./slices/notificationSlice";
 
 // Global UI state (loading, modals, etc.)
 import uiReducer from "./slices/uiSlice";
@@ -28,6 +29,7 @@ export const store = configureStore({
     log: logReducer,
     adminReport: adminReportReducer,
     demo: demoReducer,
+    notifications: notificationReducer,
     ui: uiReducer,
   },
 });
