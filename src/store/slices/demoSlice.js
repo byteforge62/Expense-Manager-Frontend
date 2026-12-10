@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import axiosInstance from "../../components/Utils/axiosInstance";
+import axiosInstance from "../../components/utils/axiosInstance";
 
 // One explicit action: fill the signed-in account with sample records so a
 

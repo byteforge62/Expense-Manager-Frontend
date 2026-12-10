@@ -7,7 +7,7 @@ import {
   isFinancialMutation,
   isRetryableNetworkError,
   shouldRetryMethod,
-} from "../components/Utils/httpPolicy";
+} from "../components/utils/httpPolicy";
 
 describe("retry policy by HTTP method", () => {
   test("retries only safe methods", () => {

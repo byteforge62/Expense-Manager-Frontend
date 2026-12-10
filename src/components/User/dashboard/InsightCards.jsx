@@ -9,7 +9,7 @@ import {
   FiZap,
 } from "react-icons/fi";
 
-import { LoadingSpinner } from "../../Common/Loaders";
+import { LoadingSpinner } from "../../common/Loaders";
 import { AIResult } from "./AICard";
 
 // The four text insights and the spending-risk note are set as entries in a

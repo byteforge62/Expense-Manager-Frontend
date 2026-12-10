@@ -14,7 +14,7 @@ and read primitives, so a component re-renders only for the field it displays.
 | `transaction` | Unified ledger, pagination cursor, status | Transactions |
 | `category` | Category catalogue | Expense/income/budget forms, admin categories |
 | `user` | Profile and user-admin data | Settings, ManageUsers, UserDetails |
-| `log` | System log entries | Systemlog |
+| `log` | System log entries | SystemLog |
 | `adminReport` | Admin aggregates | AdminDashboard, ReportAdmins |
 | `demo` | Demo workspace seeding state | Demo controls |
 | `ui` | `loadingCount`, `isLoading` | Login and Signup submit buttons |
@@ -34,7 +34,7 @@ and read primitives, so a component re-renders only for the field it displays.
 `AuthProvider` exposes the same data through `useAuth()` so older components keep
 working. It owns no state, so login/logout propagates to every consumer immediately.
 
-## 2. HTTP layer — `components/Utils/axiosInstance.js`
+## 2. HTTP layer — `components/utils/axiosInstance.js`
 
 ```js
 const api = axios.create({
@@ -80,7 +80,7 @@ exceeds the Vercel proxy limit (4.5 MB) it posts to `DIRECT_API_BASE_URL` instea
 backend origin baked in at build time from `BACKEND_URL`. A `413` from the proxy takes
 the same direct path, which also covers multipart overhead.
 
-## 3. Response cache — `components/Utils/requestCache.js`
+## 3. Response cache — `components/utils/requestCache.js`
 
 - Only `GET` requests are cacheable; writes never create a key.
 - Keys are scoped by user id (`auth.user._id`), URL and serialized params, so two
@@ -92,7 +92,7 @@ the same direct path, which also covers multipart overhead.
 - TTL is deliberately short (seconds), which is enough to collapse the dashboard's
   fan-out without serving stale balances.
 
-## 4. HTTP policy — `components/Utils/httpPolicy.js`
+## 4. HTTP policy — `components/utils/httpPolicy.js`
 
 | Helper | Purpose |
 | --- | --- |
@@ -103,7 +103,7 @@ the same direct path, which also covers multipart overhead.
 | `isRetryableNetworkError(error)` | No response, timeout, or connection reset |
 | `shouldRetryMethod(method)` | Safe-method check before a network retry |
 
-## 5. Session helpers — `components/Utils/session.js`
+## 5. Session helpers — `components/utils/session.js`
 
 - `clearLegacyAuthStorage()` removes older storage keys left by previous versions.
 - `redirectToLogin()` is guarded so several simultaneous failures navigate once.

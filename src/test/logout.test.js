@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 
 const { post } = vi.hoisted(() => ({ post: vi.fn() }));
 
-vi.mock("../components/Utils/axiosInstance", () => ({
+vi.mock("../components/utils/axiosInstance", () => ({
   default: { post, get: vi.fn(), interceptors: { request: { use: vi.fn() }, response: { use: vi.fn() } } },
   injectStore: vi.fn(),
   refreshAccessToken: vi.fn(),
@@ -10,10 +10,10 @@ vi.mock("../components/Utils/axiosInstance", () => ({
   resolveApiBaseUrl: vi.fn(),
 }));
 
-import { logout } from "../components/Utils/Logout";
+import { logout } from "../components/utils/logout";
 import { loginSuccess } from "../store/slices/authSlice";
 import { store } from "../store/store";
-import { resetRedirectGuard } from "../components/Utils/session";
+import { resetRedirectGuard } from "../components/utils/session";
 
 const signIn = () => {
   store.dispatch(

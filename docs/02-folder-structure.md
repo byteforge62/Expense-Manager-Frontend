@@ -59,7 +59,7 @@ Expense-Manager-Frontend/
 
 ### `components/`
 
-#### `components/Common/`
+#### `components/common/`
 
 | File | Responsibility |
 | --- | --- |
@@ -68,37 +68,37 @@ Expense-Manager-Frontend/
 | `Loaders.jsx` | `LoadingSpinner` for buttons and single cards |
 | `Skeletons.jsx` | `PageSkeleton`, `AuthSkeleton`, `TableSkeleton` |
 
-#### `components/Layouts/`
+#### `components/layouts/`
 
 `Layouts.jsx` — `PrivateRoutes` (session guard) and `PublicLayout` (navbar + animated outlet).
 
-#### `components/User/`
+#### `components/user/`
 
 | Area | Files |
 | --- | --- |
 | Dashboard | `UserDashboard.jsx` + `dashboard/` — `DashboardHeader`, `LedgerStatement`, `MoneyFlow`, `AnalyticsCharts`, `InsightCards`, `InsightsPanel`, `InsightsHistoryCard`, `RecentPurchases`, `RecurringOperationsCard`, `QuickActions`, `AssistantChatCard`, `AICard`, `WelcomeNotice`, `DashboardSkeleton` |
-| Expenses | `Expense/UserExpenses.jsx` + `expense/` — `AddExpenseDialog`, `ExpenseHeader`, `ExpenseStatCards`, `ExpenseRecordsTab`, `ExpenseAnalyticsTab`, `RecentExpensesPanel`, `expenseConfig`, `expenseUi` |
-| Income | `Income/UserIncome.jsx` + `income/` — `AddIncomeDialog`, `IncomeHeader`, `SummaryTab`, `RecordsTab`, `RecurringTab`, `AnalyticsTab`, `incomeConfig`, `incomeUi` |
-| Budgets | `Budget/UserBudget.jsx` + `budget/` — `BudgetHeader`, `BudgetStatCards`, `OverviewTab`, `ManageTab`, `AnalyticsTab`, `AIPlannerTab`, `AddBudgetDialog`, `ConfirmDeleteDialog`, `budgetConfig`, `budgetUi` |
+| Expenses | `expense/UserExpenses.jsx` + `expense/` — `AddExpenseDialog`, `ExpenseHeader`, `ExpenseStatCards`, `ExpenseRecordsTab`, `ExpenseAnalyticsTab`, `RecentExpensesPanel`, `expenseConfig`, `expenseUi` |
+| Income | `income/UserIncome.jsx` + `income/` — `AddIncomeDialog`, `IncomeHeader`, `SummaryTab`, `RecordsTab`, `RecurringTab`, `AnalyticsTab`, `incomeConfig`, `incomeUi` |
+| Budgets | `budget/UserBudget.jsx` + `budget/` — `BudgetHeader`, `BudgetStatCards`, `OverviewTab`, `ManageTab`, `AnalyticsTab`, `AIPlannerTab`, `AddBudgetDialog`, `ConfirmDeleteDialog`, `budgetConfig`, `budgetUi` |
 | Transactions | `Transaction.jsx` (ledger table, filters, row skeleton) |
 | Recurring | `RecurringTransactions.jsx` |
 | Bills | `Bills.jsx` |
 | Reports | `Reports.jsx` (generate and download reports) |
 | Forecast | `FinancialForecast.jsx` |
-| Investments | `Investments/InvestmentPortfolio.jsx`, `investmentsApi.js` |
-| Purchases | `Purchase/UserPurchases.jsx`, `StoreConnections.jsx`, `PurchaseDialog.jsx`, `PurchaseDetailDialog.jsx`, `PurchaseSummary.jsx`, `purchasesApi.js`, `purchaseCsv.js`, `storeCatalog.js` |
+| Investments | `investments/InvestmentPortfolio.jsx`, `investmentsApi.js` |
+| Purchases | `purchase/UserPurchases.jsx`, `StoreConnections.jsx`, `PurchaseDialog.jsx`, `PurchaseDetailDialog.jsx`, `PurchaseSummary.jsx`, `purchasesApi.js`, `purchaseCsv.js`, `storeCatalog.js` |
 | Purchase intelligence | `PurchaseIntelligence.jsx` (watchlist and affordability analysis) |
 | Financial intelligence | `FinancialIntelligencePage.jsx`, `FinancialIntelligenceComponents.jsx` |
 | Settings | `UserSettings.jsx` (profile, notifications, purchase preferences, password) |
 | Shell | `UserDashboardLayout.jsx` |
 
-#### `components/Admin/`
+#### `components/admin/`
 
 `AdminDashboard.jsx`, `AdminDashboardLayout.jsx`, `AdminSidebar.jsx`, `AccessControl.jsx`,
-`ManageCategories.jsx`, `ManageUsers.jsx`, `ReportAdmins.jsx`, `Systemlog.jsx`,
+`ManageCategories.jsx`, `ManageUsers.jsx`, `ReportAdmins.jsx`, `SystemLog.jsx`,
 `UserDetails.jsx`.
 
-#### `components/Utils/`
+#### `components/utils/`
 
 | File | Responsibility |
 | --- | --- |
@@ -106,7 +106,7 @@ Expense-Manager-Frontend/
 | `httpPolicy.js` | Method/error policy helpers and the idempotency-key generator |
 | `requestCache.js` | Per-user short-lived read cache with in-flight coalescing |
 | `session.js` | Legacy storage cleanup, single redirect guard, `redirectToLogin` |
-| `Logout.js` | One logout path used by the layouts |
+| `logout.js` | One logout path used by the layouts |
 | `financialIntelligenceApi.js` | Intelli endpoints with `skipGlobalLoader` |
 | `financialIntelligenceAdapter.js` | Maps API payloads to view models |
 | `financialIntelligenceFormatting.js` | Currency/percentage/date formatting for insights |
@@ -130,7 +130,7 @@ Vitest suites (22 files) plus `setup.js` (jest-dom + browser API stubs) and
 ## Naming and placement rules
 
 - A page lives next to its own sub-components in a feature folder (`Budget/budget/`).
-  Shared primitives go to `components/Common/`.
+  Shared primitives go to `components/common/`.
 - Only cross-page data goes into Redux; everything else is local state.
 - `*Config.js` files hold static option lists and tab metadata, not components.
 - `*Ui.jsx` files hold small presentational helpers reused inside one feature.

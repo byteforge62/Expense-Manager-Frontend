@@ -4,7 +4,7 @@ import {
   createSelector,
   createSlice,
 } from "@reduxjs/toolkit";
-import axiosInstance from "../../components/Utils/axiosInstance";
+import axiosInstance from "../../components/utils/axiosInstance";
 
 // The pattern every other feature slice should follow:
 

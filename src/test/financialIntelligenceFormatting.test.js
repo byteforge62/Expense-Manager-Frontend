@@ -5,7 +5,7 @@ import {
   formatNumber,
   formatPercentage,
   MISSING_VALUE,
-} from "../components/Utils/financialIntelligenceFormatting";
+} from "../components/utils/financialIntelligenceFormatting";
 
 describe("financial intelligence formatters", () => {
   test("formats explicit currencies and does not assume one when absent", () => {

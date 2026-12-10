@@ -3,7 +3,7 @@ import { useAppSelector } from "../../store/hooks";
 import { selectCurrentUser } from "../../store/slices/authSlice";
 import { motion } from "framer-motion";
 import Box from "@mui/material/Box";
-import { Navbar } from "../Common/Navbar";
+import { Navbar } from "../common/Navbar";
 
 // The authenticated guard and the public shell
 

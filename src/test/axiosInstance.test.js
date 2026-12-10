@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import axiosInstance, { resolveApiBaseUrl } from "../components/Utils/axiosInstance";
+import axiosInstance, { resolveApiBaseUrl } from "../components/utils/axiosInstance";
 
 describe("axiosInstance configuration", () => {
   test("uses the configured VITE_API_BASE_URL and adds the API suffix when needed", () => {

@@ -34,7 +34,7 @@ import {
   FiUser,
 } from "react-icons/fi";
 
-export const Systemlog = () => {
+export const SystemLog = () => {
   const dispatch = useAppDispatch();
   const logs = useAppSelector(selectAllLogs);
   const loading = useAppSelector(selectLogsLoading);

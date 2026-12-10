@@ -1,9 +1,9 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { normalizeFinancialIntelligenceResponse } from "../components/Utils/financialIntelligenceAdapter";
+import { normalizeFinancialIntelligenceResponse } from "../components/utils/financialIntelligenceAdapter";
 
 const { getOverview } = vi.hoisted(() => ({ getOverview: vi.fn() }));
-vi.mock("../components/Utils/financialIntelligenceApi", () => ({
+vi.mock("../components/utils/financialIntelligenceApi", () => ({
   getFinancialIntelligenceOverview: getOverview,
 }));
 
@@ -26,7 +26,7 @@ vi.mock("recharts", () => {
   };
 });
 
-import FinancialIntelligencePage from "../components/User/FinancialIntelligencePage";
+import FinancialIntelligencePage from "../components/user/FinancialIntelligencePage";
 
 const createOverview = (score = 76) =>
   normalizeFinancialIntelligenceResponse({

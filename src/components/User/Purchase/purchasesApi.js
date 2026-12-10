@@ -1,4 +1,4 @@
-import axiosInstance, { uploadMultipart } from "../../Utils/axiosInstance";
+import axiosInstance, { uploadMultipart } from "../../utils/axiosInstance";
 
 // Purchase records API + presentation helpers
 

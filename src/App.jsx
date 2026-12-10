@@ -4,11 +4,11 @@ import { lazy, Suspense, useEffect } from "react";
 import "./App.css";
 import "./index.css";
 
-import { AuthSkeleton, PageSkeleton } from "./components/Common/Skeletons";
-import { Content } from "./components/Common/Content";
-import { PrivateRoutes, PublicLayout } from "./components/Layouts/Layouts";
-import { UserDashboardLayout } from "./components/User/UserDashboardLayout";
-import { AdminDashboardLayout } from "./components/Admin/AdminDashboardLayout";
+import { AuthSkeleton, PageSkeleton } from "./components/common/Skeletons";
+import { Content } from "./components/common/Content";
+import { PrivateRoutes, PublicLayout } from "./components/layouts/Layouts";
+import { UserDashboardLayout } from "./components/user/UserDashboardLayout";
+import { AdminDashboardLayout } from "./components/admin/AdminDashboardLayout";
 
 // App shell loads eagerly; every page below is its own lazy chunk.
 const lazyNamed = (loader, exportName) =>
@@ -20,83 +20,83 @@ const ForgotPassword = lazyNamed(() => import("./ForgotPassword"), "ForgotPasswo
 const ResetPassword = lazyNamed(() => import("./ResetPassword"), "ResetPassword");
 
 const UserDashboard = lazyNamed(
-  () => import("./components/User/UserDashboard"),
+  () => import("./components/user/UserDashboard"),
   "UserDashboard",
 );
 const FinancialIntelligencePage = lazy(
-  () => import("./components/User/FinancialIntelligencePage"),
+  () => import("./components/user/FinancialIntelligencePage"),
 );
 const FinancialForecast = lazyNamed(
-  () => import("./components/User/FinancialForecast"),
+  () => import("./components/user/FinancialForecast"),
   "FinancialForecast",
 );
 const UserPurchases = lazyNamed(
-  () => import("./components/User/Purchase/UserPurchases"),
+  () => import("./components/user/purchase/UserPurchases"),
   "UserPurchases",
 );
 const Bills = lazyNamed(
-  () => import("./components/User/Bills"),
+  () => import("./components/user/Bills"),
   "Bills",
 );
 const UserExpenses = lazyNamed(
-  () => import("./components/User/Expense/UserExpenses"),
+  () => import("./components/user/expense/UserExpenses"),
   "UserExpenses",
 );
 const UserBudget = lazyNamed(
-  () => import("./components/User/Budget/UserBudget"),
+  () => import("./components/user/budget/UserBudget"),
   "UserBudget",
 );
 const UserIncome = lazyNamed(
-  () => import("./components/User/Income/UserIncome"),
+  () => import("./components/user/income/UserIncome"),
   "UserIncome",
 );
 const RecurringTransactions = lazyNamed(
-  () => import("./components/User/RecurringTransactions"),
+  () => import("./components/user/RecurringTransactions"),
   "RecurringTransactions",
 );
 const Reports = lazyNamed(
-  () => import("./components/User/Reports"),
+  () => import("./components/user/Reports"),
   "Reports",
 );
 const Transaction = lazyNamed(
-  () => import("./components/User/Transaction"),
+  () => import("./components/user/Transaction"),
   "Transaction",
 );
 const UserSettings = lazyNamed(
-  () => import("./components/User/UserSettings"),
+  () => import("./components/user/UserSettings"),
   "UserSettings",
 );
 const InvestmentPortfolio = lazyNamed(
-  () => import("./components/User/Investments/InvestmentPortfolio"),
+  () => import("./components/user/investments/InvestmentPortfolio"),
   "InvestmentPortfolio",
 );
 
 const AdminDashboard = lazyNamed(
-  () => import("./components/Admin/AdminDashboard"),
+  () => import("./components/admin/AdminDashboard"),
   "AdminDashboard",
 );
 const AccessControl = lazyNamed(
-  () => import("./components/Admin/AccessControl"),
+  () => import("./components/admin/AccessControl"),
   "AccessControl",
 );
 const ManageCategories = lazyNamed(
-  () => import("./components/Admin/ManageCategories"),
+  () => import("./components/admin/ManageCategories"),
   "ManageCategories",
 );
 const ManageUsers = lazyNamed(
-  () => import("./components/Admin/ManageUsers"),
+  () => import("./components/admin/ManageUsers"),
   "ManageUsers",
 );
 const ReportAdmins = lazyNamed(
-  () => import("./components/Admin/ReportAdmins"),
+  () => import("./components/admin/ReportAdmins"),
   "ReportAdmins",
 );
-const Systemlog = lazyNamed(
-  () => import("./components/Admin/Systemlog"),
-  "Systemlog",
+const SystemLog = lazyNamed(
+  () => import("./components/admin/SystemLog"),
+  "SystemLog",
 );
 const UserDetails = lazyNamed(
-  () => import("./components/Admin/UserDetails"),
+  () => import("./components/admin/UserDetails"),
   "UserDetails",
 );
 
@@ -189,7 +189,7 @@ function App() {
             <Route path="managecategories" element={<ManageCategories />} />
             <Route path="manageusers" element={<ManageUsers />} />
             <Route path="reportadmins" element={<ReportAdmins />} />
-            <Route path="systemlogs" element={<Systemlog />} />
+            <Route path="systemlogs" element={<SystemLog />} />
             <Route path="user/:userId" element={<UserDetails />} />
             <Route path="account/:userId" element={<UserSettings />} />
           </Route>

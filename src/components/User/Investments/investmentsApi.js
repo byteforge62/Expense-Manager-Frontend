@@ -1,4 +1,4 @@
-import axiosInstance from "../../Utils/axiosInstance";
+import axiosInstance from "../../utils/axiosInstance";
 
 // Investment tracking API
 

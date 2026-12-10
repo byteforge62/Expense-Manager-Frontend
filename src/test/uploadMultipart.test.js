@@ -4,7 +4,7 @@ import {
   PROXY_UPLOAD_LIMIT_BYTES,
   resolveDirectApiBaseUrl,
   uploadMultipart,
-} from "../components/Utils/axiosInstance";
+} from "../components/utils/axiosInstance";
 
 const DIRECT_BASE = "https://expense-manager-backend-cxbo.onrender.com/api";
 

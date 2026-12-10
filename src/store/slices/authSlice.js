@@ -1,6 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
-import axiosInstance from "../../components/Utils/axiosInstance";
-import { resetRedirectGuard } from "../../components/Utils/session";
+import axiosInstance from "../../components/utils/axiosInstance";
+import { resetRedirectGuard } from "../../components/utils/session";
 
 // We check localStorage on startup so the user doesn't have
 const getStoredUser = () => {

@@ -5,7 +5,7 @@ import { configureStore } from "@reduxjs/toolkit";
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }));
 
-vi.mock("../components/Utils/axiosInstance", () => ({
+vi.mock("../components/utils/axiosInstance", () => ({
   default: { get, interceptors: { request: { use: vi.fn() }, response: { use: vi.fn() } } },
   injectStore: vi.fn(),
   refreshAccessToken: vi.fn(),
@@ -14,7 +14,7 @@ vi.mock("../components/Utils/axiosInstance", () => ({
 }));
 
 import logReducer, { extractLogs } from "../store/slices/logSlice";
-import { Systemlog } from "../components/Admin/Systemlog";
+import { SystemLog } from "../components/admin/SystemLog";
 
 const buildLogs = () => [
   {
@@ -37,7 +37,7 @@ const renderPage = () => {
   const store = configureStore({ reducer: { log: logReducer } });
   render(
     <Provider store={store}>
-      <Systemlog />
+      <SystemLog />
     </Provider>,
   );
 

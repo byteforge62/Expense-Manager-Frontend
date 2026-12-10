@@ -43,7 +43,7 @@ with `skipGlobalLoader` so a single card failure never blanks the page.
 
 ### Expenses — `/private/expenses`
 
-`Expense/UserExpenses.jsx` with tabs: records, analytics, quick add.
+`expense/UserExpenses.jsx` with tabs: records, analytics, quick add.
 
 - `AddExpenseDialog` — amount, category, date, description (`POST /expense`).
 - `ExpenseRecordsTab` — paginated list from `GET /expenses/me`, edit and delete.
@@ -53,7 +53,7 @@ with `skipGlobalLoader` so a single card failure never blanks the page.
 
 ### Income — `/private/income`
 
-`Income/UserIncome.jsx` with summary, records, recurring and analytics tabs.
+`income/UserIncome.jsx` with summary, records, recurring and analytics tabs.
 
 - `AddIncomeDialog` — `POST /income`.
 - `RecordsTab` — `GET /incomes/me`, delete by id.
@@ -73,7 +73,7 @@ skeleton while loading. It uses the `transaction` slice and `GET /transactions/m
 
 ### Budgets — `/private/budget`
 
-`Budget/UserBudget.jsx` with overview, manage, analytics and AI-planner tabs.
+`budget/UserBudget.jsx` with overview, manage, analytics and AI-planner tabs.
 
 - `AddBudgetDialog` / `ConfirmDeleteDialog` — create and delete (`POST /budget`,
   `DELETE /budget/:id`).
@@ -99,7 +99,7 @@ balances and the assumptions behind them.
 
 ### Investments — `/private/investments`
 
-`Investments/InvestmentPortfolio.jsx` + `investmentsApi.js`.
+`investments/InvestmentPortfolio.jsx` + `investmentsApi.js`.
 
 - Portfolio valuation (`GET /investments`).
 - Market overview, asset search and quotes (`/investments/market/*`, rate-limited).
@@ -109,7 +109,7 @@ balances and the assumptions behind them.
 
 ### Purchases — `/private/purchases`
 
-`Purchase/UserPurchases.jsx` combines manual purchases and store imports.
+`purchase/UserPurchases.jsx` combines manual purchases and store imports.
 
 | Part | Purpose |
 | --- | --- |
@@ -134,7 +134,7 @@ URL, and asks for an affordability analysis (`POST /purchase-intelligence/:id/an
 `FinancialIntelligencePage.jsx` renders the overview from
 `GET /financial-intelligence/overview`: health score, metrics, anomalies, behavioural
 patterns and recommendations. `FinancialIntelligenceComponents.jsx` holds the section
-components; the adapter and formatting helpers live in `components/Utils/`.
+components; the adapter and formatting helpers live in `components/utils/`.
 
 ### Settings — `/private/settings` and `/private/account/:userId`
 
@@ -156,7 +156,7 @@ Routes under `/admin` render inside `AdminDashboardLayout` with `AdminSidebar`.
 | `/admin/user/:userId` | `UserDetails.jsx` | Single user record and activity |
 | `/admin/managecategories` | `ManageCategories.jsx` | Create/update/delete categories (`/categories`, `/category/:id`) |
 | `/admin/reportadmins` | `ReportAdmins.jsx` | Admin report view |
-| `/admin/systemlogs` | `Systemlog.jsx` | `GET /logs` with the `log` slice |
+| `/admin/systemlogs` | `SystemLog.jsx` | `GET /logs` with the `log` slice |
 | `/admin/account/:userId` | `UserSettings.jsx` | Account settings for any user |
 
 All admin endpoints are guarded server-side by `requireRole("Admin")`; the client does

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import axiosInstance from "../Utils/axiosInstance";
+import axiosInstance from "../utils/axiosInstance";
 import { motion } from "framer-motion";
 import {
   FiDownload,

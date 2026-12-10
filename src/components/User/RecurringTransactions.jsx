@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axiosInstance from "../Utils/axiosInstance";
+import axiosInstance from "../utils/axiosInstance";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { selectUserId } from "../../store/slices/authSlice";
 import {

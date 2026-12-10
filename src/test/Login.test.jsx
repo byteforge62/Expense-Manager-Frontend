@@ -6,7 +6,7 @@ import { beforeEach, expect, vi } from "vitest";
 import { AuthProvider } from "../context/AuthContext";
 
 const { post } = vi.hoisted(() => ({ post: vi.fn() }));
-vi.mock("../components/Utils/axiosInstance", () => ({
+vi.mock("../components/utils/axiosInstance", () => ({
   default: { post },
 }));
 

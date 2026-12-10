@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 const { post } = vi.hoisted(() => ({ post: vi.fn() }));
 
-vi.mock("../components/Utils/axiosInstance", () => ({
+vi.mock("../components/utils/axiosInstance", () => ({
   default: {
     post,
     get: vi.fn(),

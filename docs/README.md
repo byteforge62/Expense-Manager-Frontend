@@ -68,7 +68,7 @@ npm run dev
 - **One page = one lazy chunk.** `src/App.jsx` imports pages with `lazy()`; the shell
   (layouts, router, theme) is the only eager code.
 - **Loading is local.** Route transitions show skeletons from
-  `src/components/Common/Skeletons.jsx`; there is no blocking full-screen overlay.
+  `src/components/common/Skeletons.jsx`; there is no blocking full-screen overlay.
 - **Redux holds shared data; pages hold their own UI state.** Dialogs, filters and
   selected rows stay in the page component.
 - **Writes invalidate reads.** The Axios layer clears its response cache after any

@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }));
-vi.mock("../components/Utils/axiosInstance", () => ({
+vi.mock("../components/utils/axiosInstance", () => ({
   default: { get },
 }));
 
-import { getFinancialIntelligenceOverview } from "../components/Utils/financialIntelligenceApi";
+import { getFinancialIntelligenceOverview } from "../components/utils/financialIntelligenceApi";
 
 describe("getFinancialIntelligenceOverview", () => {
   beforeEach(() => {

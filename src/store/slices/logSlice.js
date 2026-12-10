@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axiosInstance from "../../components/Utils/axiosInstance";
+import axiosInstance from "../../components/utils/axiosInstance";
 
 // Extracts the audit-log array from the API envelope
 export const extractLogs = (response) => {

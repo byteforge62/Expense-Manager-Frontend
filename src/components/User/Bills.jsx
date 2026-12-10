@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { FiPlus, FiTrash2 } from "react-icons/fi";
-import axiosInstance from "../Utils/axiosInstance";
+import axiosInstance from "../utils/axiosInstance";
 import billCalendar from "../../assets/illustrations/bill-calendar.svg";
 
 const errorText = (error) =>

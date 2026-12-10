@@ -9,11 +9,11 @@ const { get, post, put, deleteRequest } = vi.hoisted(() => ({
   deleteRequest: vi.fn(),
 }));
 
-vi.mock("../components/Utils/axiosInstance", () => ({
+vi.mock("../components/utils/axiosInstance", () => ({
   default: { get, post, put, delete: deleteRequest },
 }));
 
-import { UserPurchases } from "../components/User/Purchase/UserPurchases";
+import { UserPurchases } from "../components/user/purchase/UserPurchases";
 
 const purchase = {
   _id: "purchase-1",

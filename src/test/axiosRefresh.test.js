@@ -33,7 +33,7 @@ vi.mock("axios", () => ({
   },
 }));
 
-import axiosInstance, { injectStore } from "../components/Utils/axiosInstance";
+import axiosInstance, { injectStore } from "../components/utils/axiosInstance";
 import { loginSuccess } from "../store/slices/authSlice";
 import { store } from "../store/store";
 

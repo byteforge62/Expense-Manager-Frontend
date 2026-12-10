@@ -4,7 +4,7 @@ import {
   createSelector,
   createSlice,
 } from "@reduxjs/toolkit";
-import axiosInstance from "../../components/Utils/axiosInstance";
+import axiosInstance from "../../components/utils/axiosInstance";
 import { selectAllExpenses } from "./expensesSlice";
 
 // Follows the reference pattern in expensesSlice:

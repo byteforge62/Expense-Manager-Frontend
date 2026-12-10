@@ -65,7 +65,7 @@ background styling stays in CSS rather than in component props.
   ├── managecategories             ManageCategories
   ├── manageusers                  ManageUsers
   ├── reportadmins                 ReportAdmins
-  ├── systemlogs                   Systemlog
+  ├── systemlogs                   SystemLog
   ├── user/:userId                 UserDetails
   └── account/:userId              UserSettings
 ```
@@ -79,7 +79,7 @@ admin endpoint.
 
 | Layout | Purpose |
 | --- | --- |
-| `PublicLayout` (`components/Layouts/Layouts.jsx`) | Navbar + animated outlet for landing and auth pages |
+| `PublicLayout` (`components/layouts/Layouts.jsx`) | Navbar + animated outlet for landing and auth pages |
 | `UserDashboardLayout` | Persistent 244 px rail (permanent ≥ `md`, drawer below), sticky app bar, account card, theme toggle, sign-out |
 | `AdminDashboardLayout` + `AdminSidebar` | Admin console shell with its own navigation |
 
@@ -109,9 +109,9 @@ Three complementary mechanisms, none of which block the page:
 
 | Mechanism | Where | Use |
 | --- | --- | --- |
-| Route skeletons | `components/Common/Skeletons.jsx` | Chunk download / first paint of a page |
+| Route skeletons | `components/common/Skeletons.jsx` | Chunk download / first paint of a page |
 | Component skeletons | MUI `Skeleton` in dashboard, purchases, investments, transaction list | Data arriving for a card or table |
-| Local spinner | `components/Common/Loaders.jsx` (`LoadingSpinner`) | Buttons, badges, single inline actions |
+| Local spinner | `components/common/Loaders.jsx` (`LoadingSpinner`) | Buttons, badges, single inline actions |
 
 The global overlay (`GlobalLoader`) was removed. `uiSlice` now only tracks an in-flight
 counter used by the login and signup submit buttons.

@@ -38,14 +38,14 @@ import CircularProgress from "@mui/material/CircularProgress";
 import Grid from "@mui/material/Grid";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { getFinancialIntelligenceOverview } from "../Utils/financialIntelligenceApi";
+import { getFinancialIntelligenceOverview } from "../utils/financialIntelligenceApi";
 import {
   formatCurrency,
   formatDate,
   formatNumber,
   formatPercentage,
   MISSING_VALUE,
-} from "../Utils/financialIntelligenceFormatting";
+} from "../utils/financialIntelligenceFormatting";
 import {
   ChartContainer,
   ConfidenceIndicator,

@@ -10,7 +10,7 @@ const { get, post, del } = vi.hoisted(() => ({
   del: vi.fn(),
 }));
 
-vi.mock("../components/Utils/axiosInstance", () => ({
+vi.mock("../components/utils/axiosInstance", () => ({
   default: { get, post, delete: del },
   injectStore: vi.fn(),
   refreshAccessToken: vi.fn(),
@@ -49,7 +49,7 @@ vi.mock("recharts", () => {
 import authReducer from "../store/slices/authSlice";
 import incomeReducer from "../store/slices/incomeSlice";
 import expensesReducer from "../store/slices/expensesSlice";
-import { UserIncome } from "../components/User/Income/UserIncome";
+import { UserIncome } from "../components/user/income/UserIncome";
 
 const JAN = "2025-01-15T00:00:00.000Z";
 const FEB = "2025-02-10T00:00:00.000Z";

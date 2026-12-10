@@ -8,13 +8,13 @@ const { get, post, patch, deleteRequest } = vi.hoisted(() => ({
   deleteRequest: vi.fn(),
 }));
 
-vi.mock("../components/Utils/axiosInstance", () => ({
+vi.mock("../components/utils/axiosInstance", () => ({
   default: { get, post, patch, delete: deleteRequest },
 }));
 
-import FinancialForecast from "../components/User/FinancialForecast";
-import PurchaseIntelligence from "../components/User/PurchaseIntelligence";
-import Bills from "../components/User/Bills";
+import FinancialForecast from "../components/user/FinancialForecast";
+import PurchaseIntelligence from "../components/user/PurchaseIntelligence";
+import Bills from "../components/user/Bills";
 
 describe("connected financial workflows", () => {
   beforeEach(() => {

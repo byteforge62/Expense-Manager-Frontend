@@ -5,7 +5,7 @@ import { useAppSelector } from "./store/hooks";
 import { selectIsLoading } from "./store/slices/uiSlice";
 import { toast, ToastContainer, Bounce } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import axiosInstance from "./components/Utils/axiosInstance";
+import axiosInstance from "./components/utils/axiosInstance";
 
 import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";

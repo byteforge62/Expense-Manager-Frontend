@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import axiosInstance from "../../Utils/axiosInstance";
+import axiosInstance from "../../utils/axiosInstance";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import {
   fetchIncomes,

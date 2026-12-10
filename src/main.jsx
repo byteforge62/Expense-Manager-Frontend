@@ -7,7 +7,7 @@ import { store } from "./store/store.js";
 
 // We inject the store into axios so we can handle 401s and loading 
 // states globally without being inside a React component.
-import { injectStore } from "./components/Utils/axiosInstance.js";
+import { injectStore } from "./components/utils/axiosInstance.js";
 
 // Legacy context or simple state that doesn't need Redux
 import { AuthProvider } from "./context/AuthContext.jsx";

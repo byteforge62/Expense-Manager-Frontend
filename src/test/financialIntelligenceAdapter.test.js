@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { normalizeFinancialIntelligenceResponse } from "../components/Utils/financialIntelligenceAdapter";
+import { normalizeFinancialIntelligenceResponse } from "../components/utils/financialIntelligenceAdapter";
 
 const validPayload = {
   generatedAt: "2026-11-10T00:00:00.000Z",

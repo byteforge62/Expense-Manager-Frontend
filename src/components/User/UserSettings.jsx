@@ -20,14 +20,14 @@ import {
   FiUser,
 } from "react-icons/fi";
 
-import axiosInstance, { uploadMultipart } from "../Utils/axiosInstance";
+import axiosInstance, { uploadMultipart } from "../utils/axiosInstance";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 import { updateUser as updateAuthUser } from "../../store/slices/authSlice";
 import {
   fetchPurchasePreferences,
   savePurchasePreferences,
-} from "./Purchase/purchasesApi";
+} from "./purchase/purchasesApi";
 
 // Settings — the single place where account, appearance, notification and
 

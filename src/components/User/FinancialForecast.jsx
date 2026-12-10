@@ -11,7 +11,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import axiosInstance from "../Utils/axiosInstance";
+import axiosInstance from "../utils/axiosInstance";
 
 const getErrorMessage = (error) =>
   error.response?.data?.message || error.message || "Unable to generate forecast.";

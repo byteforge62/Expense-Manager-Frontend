@@ -56,7 +56,7 @@ npx vitest run -t "shows the error"           # one test name
 
 ## 4. Patterns used in the suites
 
-- **Mock at the Axios instance**, not `fetch`: `vi.mock("../components/Utils/axiosInstance")`
+- **Mock at the Axios instance**, not `fetch`: `vi.mock("../components/utils/axiosInstance")`
   and assert the calls, so the real interceptor chain is exercised where it matters and
   bypassed where it is not.
 - **Render with providers** for anything reading Redux.

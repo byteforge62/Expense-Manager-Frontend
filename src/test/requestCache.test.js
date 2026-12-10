@@ -3,7 +3,7 @@ import {
   createRequestCache,
   isCacheableRequest,
   requestCacheKey,
-} from "../components/Utils/requestCache";
+} from "../components/utils/requestCache";
 
 const response = (body) => ({ status: 200, data: body, headers: {}, config: {} });
 

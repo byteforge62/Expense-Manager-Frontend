@@ -13,7 +13,7 @@ import { MemoryRouter } from "react-router-dom";
 
 const { get, post } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 
-vi.mock("../components/Utils/axiosInstance", () => ({
+vi.mock("../components/utils/axiosInstance", () => ({
   default: { get, post },
   injectStore: vi.fn(),
   refreshAccessToken: vi.fn(),
@@ -25,7 +25,7 @@ import authReducer, { loginSuccess } from "../store/slices/authSlice";
 import budgetReducer from "../store/slices/budgetSlice";
 import incomeReducer from "../store/slices/incomeSlice";
 import expensesReducer from "../store/slices/expensesSlice";
-import { UserDashboard } from "../components/User/UserDashboard";
+import { UserDashboard } from "../components/user/UserDashboard";
 
 const budget = { _id: "bud-1", amount: 30000 };
 const income = {

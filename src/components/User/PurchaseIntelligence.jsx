@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { FiPlus, FiRefreshCw, FiSearch, FiTrash2 } from "react-icons/fi";
-import axiosInstance from "../Utils/axiosInstance";
+import axiosInstance from "../utils/axiosInstance";
 import purchaseWatchlist from "../../assets/illustrations/purchase-watchlist.svg";
 
 const errorText = (error) =>

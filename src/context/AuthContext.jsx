@@ -5,7 +5,7 @@ import {
   selectCurrentUser,
   updateUser as updateUserAction,
 } from "../store/slices/authSlice";
-import { logout } from "../components/Utils/Logout";
+import { logout } from "../components/utils/logout";
 
 // Redux (state.auth) is the single source of truth for the session: the
 

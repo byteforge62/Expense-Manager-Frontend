@@ -10,7 +10,7 @@ const { get, post, del } = vi.hoisted(() => ({
   del: vi.fn(),
 }));
 
-vi.mock("../components/Utils/axiosInstance", () => ({
+vi.mock("../components/utils/axiosInstance", () => ({
   default: { get, post, delete: del },
   injectStore: vi.fn(),
   refreshAccessToken: vi.fn(),
@@ -46,7 +46,7 @@ import authReducer from "../store/slices/authSlice";
 import budgetReducer from "../store/slices/budgetSlice";
 import expensesReducer from "../store/slices/expensesSlice";
 import categoryReducer from "../store/slices/categorySlice";
-import { UserBudget } from "../components/User/Budget/UserBudget";
+import { UserBudget } from "../components/user/budget/UserBudget";
 
 const categories = [
   { _id: "cat-1", name: "Groceries" },

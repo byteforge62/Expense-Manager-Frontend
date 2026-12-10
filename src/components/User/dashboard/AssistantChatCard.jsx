@@ -8,7 +8,7 @@ import Typography from "@mui/material/Typography";
 import TextField from "@mui/material/TextField";
 import IconButton from "@mui/material/IconButton";
 
-import axiosInstance from "../../Utils/axiosInstance";
+import axiosInstance from "../../utils/axiosInstance";
 import { AICard } from "./AICard";
 
 // A correspondence column rather than a chat toy: the question is set like a
