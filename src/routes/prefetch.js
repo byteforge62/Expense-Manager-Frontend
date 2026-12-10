@@ -11,6 +11,8 @@ const loaders = {
   "/private/budget": () => import("../components/user/budget/UserBudget"),
   "/private/transactions": () => import("../components/user/Transaction"),
   "/private/import": () => import("../components/user/bank-statements/ImportStatement"),
+  "/private/split-groups": () =>
+    import("../components/user/split-groups/SplitGroupsPage"),
   "/private/recurring": () => import("../components/user/RecurringTransactions"),
   "/private/bills": () => import("../components/user/Bills"),
   "/private/forecast": () => import("../components/user/FinancialForecast"),

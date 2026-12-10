@@ -18,6 +18,7 @@ import {
   FiMoon,
   FiUser,
   FiSettings,
+  FiUsers,
   FiX,
 } from "react-icons/fi";
 import { useAuth } from "../../context/AuthContext";
@@ -50,6 +51,7 @@ const navTabs = [
   { label: "Expenses", section: "Money", path: "/private/expenses", icon: <FiTrendingDown size={17} /> },
   { label: "Transactions", section: "Money", path: "/private/transactions", icon: <FiList size={17} /> },
   { label: "Import Statement", section: "Money", path: "/private/import", icon: <FiUpload size={17} /> },
+  { label: "Split & Groups", section: "Money", path: "/private/split-groups", icon: <FiUsers size={17} /> },
   { label: "Recurring", section: "Planning", path: "/private/recurring", icon: <FiRepeat size={17} /> },
   { label: "Budgets", section: "Planning", path: "/private/budget", icon: <FiTarget size={17} /> },
   { label: "Bills", section: "Planning", path: "/private/bills", icon: <FiCalendar size={17} /> },

@@ -74,6 +74,10 @@ const ImportStatement = lazyNamed(
   () => import("./components/user/bank-statements/ImportStatement"),
   "ImportStatement",
 );
+const SplitGroupsPage = lazyNamed(
+  () => import("./components/user/split-groups/SplitGroupsPage"),
+  "SplitGroupsPage",
+);
 
 const AdminDashboard = lazyNamed(
   () => import("./components/admin/AdminDashboard"),
@@ -173,6 +177,7 @@ function App() {
             <Route path="reports" element={<Reports />} />
             <Route path="transactions" element={<Transaction />} />
             <Route path="import" element={<ImportStatement />} />
+            <Route path="split-groups" element={<SplitGroupsPage />} />
             <Route path="forecast" element={<FinancialForecast />} />
             <Route path="purchases" element={<UserPurchases />} />
             <Route path="bills" element={<Bills />} />
