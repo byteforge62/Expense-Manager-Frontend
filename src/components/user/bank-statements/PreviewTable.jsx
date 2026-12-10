@@ -6,12 +6,15 @@ const MODE_STYLES = {
   GPay: "border-sky-200 bg-sky-50 text-sky-700",
   PhonePe: "border-violet-200 bg-violet-50 text-violet-700",
   Paytm: "border-cyan-200 bg-cyan-50 text-cyan-700",
+  CRED: "border-slate-300 bg-slate-100 text-slate-700",
   UPI: "border-indigo-200 bg-indigo-50 text-indigo-700",
   IMPS: "border-amber-200 bg-amber-50 text-amber-700",
   NEFT: "border-emerald-200 bg-emerald-50 text-emerald-700",
   RTGS: "border-teal-200 bg-teal-50 text-teal-700",
-  ATM: "border-orange-200 bg-orange-50 text-orange-700",
-  "POS/Card": "border-pink-200 bg-pink-50 text-pink-700",
+  "NACH/ECS": "border-lime-200 bg-lime-50 text-lime-700",
+  "ATM Cash": "border-orange-200 bg-orange-50 text-orange-700",
+  "POS/Debit Card": "border-pink-200 bg-pink-50 text-pink-700",
+  Cheque: "border-stone-300 bg-stone-100 text-stone-700",
   "Bank Transfer": "border-border bg-muted text-muted-foreground",
 };
 

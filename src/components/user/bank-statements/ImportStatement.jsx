@@ -1,9 +1,8 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { FiKey, FiUnlock } from "react-icons/fi";
 
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
-import {
-  fetchExpenses,
-} from "../../../store/slices/expensesSlice";
+import { fetchExpenses } from "../../../store/slices/expensesSlice";
 import { fetchIncomes } from "../../../store/slices/incomeSlice";
 import {
   fetchCategories,
@@ -13,14 +12,17 @@ import {
 import UploadCard from "./UploadCard";
 import PreviewTable from "./PreviewTable";
 import {
+  AUTO_DETECT_BANK,
   CONFIRM_BATCH_SIZE,
   MAX_STATEMENT_BYTES,
+  bankPasswordHint,
   confirmStatementRows,
-  fetchVault,
+  fetchVaults,
   parseStatementFile,
   removeVaultPassword,
   statementErrorCode,
   statementErrorMessage,
+  statementPatternHint,
 } from "./statementApi";
 
 // Import Statement: upload, review, confirm.
@@ -39,6 +41,8 @@ const chunk = (items, size) => {
   return batches;
 };
 
+const EMPTY_PROFILE = { firstName: "", dob: "", last4AccountOrMobile: "" };
+
 export const ImportStatement = () => {
   const dispatch = useAppDispatch();
   const userId = useAppSelector((state) => state.auth?.user?._id);
@@ -49,54 +53,44 @@ export const ImportStatement = () => {
   const [password, setPassword] = useState("");
   const [rememberPassword, setRememberPassword] = useState(true);
   const [useSavedPassword, setUseSavedPassword] = useState(false);
-  const [vault, setVault] = useState({
-    hasSavedPassword: false,
-    bankName,
-    updatedAt: null,
-  });
+  const [profile, setProfile] = useState(EMPTY_PROFILE);
+  const [vaults, setVaults] = useState([]);
 
   const [rows, setRows] = useState([]);
   const [summary, setSummary] = useState(null);
   const [result, setResult] = useState(null);
   const [notice, setNotice] = useState(null);
+  const [passwordPrompt, setPasswordPrompt] = useState(null);
+  const [retryPassword, setRetryPassword] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     dispatch(fetchCategories());
   }, [dispatch]);
 
+  const loadVaults = useCallback(async () => {
+    try {
+      const response = await fetchVaults();
+      setVaults(Array.isArray(response?.data?.data) ? response.data.data : []);
+    } catch {
+      setVaults([]);
+    }
+  }, []);
+
   useEffect(() => {
-    let active = true;
-
-    fetchVault(bankName)
-      .then((response) => {
-        if (active) {
-          setVault(
-            response?.data?.data || {
-              hasSavedPassword: false,
-              bankName,
-              updatedAt: null,
-            },
-          );
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setVault({ hasSavedPassword: false, bankName, updatedAt: null });
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [bankName]);
+    loadVaults();
+  }, [loadVaults]);
 
   const resetPreview = () => {
     setRows([]);
     setSummary(null);
   };
 
-  const handleParse = async () => {
+  const handleProfileChange = (field, value) => {
+    setProfile((current) => ({ ...current, [field]: value }));
+  };
+
+  const handleParse = async (overridePassword) => {
     if (!file) {
       setNotice({ tone: "error", text: "Choose a CSV or PDF statement first." });
       return;
@@ -110,6 +104,9 @@ export const ImportStatement = () => {
       return;
     }
 
+    const attemptPassword =
+      typeof overridePassword === "string" ? overridePassword : password;
+
     setBusy(true);
     setNotice(null);
     setResult(null);
@@ -118,9 +115,14 @@ export const ImportStatement = () => {
     formData.append("file", file);
     formData.append("bankName", bankName);
 
-    if (password) formData.append("password", password);
+    if (attemptPassword) formData.append("password", attemptPassword);
     if (useSavedPassword) formData.append("useSavedPassword", "true");
-    if (rememberPassword && password) formData.append("savePassword", "true");
+    if (rememberPassword && attemptPassword) formData.append("savePassword", "true");
+    if (profile.firstName) formData.append("firstName", profile.firstName);
+    if (profile.dob) formData.append("dob", profile.dob);
+    if (profile.last4AccountOrMobile) {
+      formData.append("last4AccountOrMobile", profile.last4AccountOrMobile);
+    }
 
     try {
       const response = await parseStatementFile(formData, file.size);
@@ -134,15 +136,16 @@ export const ImportStatement = () => {
 
       setRows(mapped);
       setSummary(data?.summary || null);
-      setResult(null);
+      setPasswordPrompt(null);
+      setRetryPassword("");
 
       if (data?.vaultUpdated) {
-        setVault({
-          hasSavedPassword: true,
-          bankName: data.bankName,
-          updatedAt: new Date().toISOString(),
-        });
         setPassword("");
+        loadVaults();
+      }
+
+      if (data?.detectedBankName && bankName === AUTO_DETECT_BANK) {
+        setBankName(data.detectedBankName);
       }
 
       if (mapped.length === 0) {
@@ -150,17 +153,24 @@ export const ImportStatement = () => {
           tone: "error",
           text: "No transactions were found in this statement.",
         });
+      } else if (data?.detectedBankName) {
+        setNotice({
+          tone: "success",
+          text: `Detected ${data.detectedBankName}. ${mapped.length} rows parsed.`,
+        });
       }
     } catch (error) {
       const code = statementErrorCode(error);
+      const data = error?.response?.data || {};
 
-      setNotice({
-        tone: "error",
-        text: statementErrorMessage(error),
-      });
+      setNotice({ tone: "error", text: statementErrorMessage(error) });
 
-      if (code === "PDF_PASSWORD_REQUIRED") {
-        setPassword("");
+      if (code === "PDF_PASSWORD_REQUIRED" || code === "INVALID_PDF_PASSWORD") {
+        setPasswordPrompt({
+          bankName: data.bankName || bankName,
+          hint: statementPatternHint(error) || bankPasswordHint(bankName),
+          reason: data.reason || "",
+        });
       }
     } finally {
       setBusy(false);
@@ -250,14 +260,14 @@ export const ImportStatement = () => {
     }
   };
 
-  const handleDeleteVault = async () => {
+  const handleDeleteVault = async (bank) => {
     try {
-      await removeVaultPassword(bankName);
-      setVault({ hasSavedPassword: false, bankName, updatedAt: null });
+      await removeVaultPassword(bank);
+      await loadVaults();
       setUseSavedPassword(false);
       setNotice({
         tone: "success",
-        text: `The saved password for ${bankName} was deleted.`,
+        text: `The saved password for ${bank} was deleted.`,
       });
     } catch (error) {
       setNotice({ tone: "error", text: statementErrorMessage(error) });
@@ -304,6 +314,56 @@ export const ImportStatement = () => {
         </div>
       )}
 
+      {passwordPrompt && (
+        <section className="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+          <div className="flex items-start gap-2">
+            <FiKey size={15} className="mt-0.5 shrink-0 text-amber-700" />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold text-amber-800">
+                {passwordPrompt.reason === "INVALID_PASSWORD"
+                  ? `That password did not unlock the ${passwordPrompt.bankName} PDF.`
+                  : `The ${passwordPrompt.bankName} PDF is password protected.`}
+              </p>
+              <p className="mt-0.5 text-[11px] leading-snug text-amber-700">
+                {passwordPrompt.hint}
+              </p>
+
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <input
+                  type="password"
+                  value={retryPassword}
+                  onChange={(event) => setRetryPassword(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && retryPassword) {
+                      handleParse(retryPassword);
+                    }
+                  }}
+                  placeholder="Enter the PDF password"
+                  autoComplete="new-password"
+                  className="w-56 rounded-md border border-amber-300 bg-white px-2.5 py-1.5 text-xs text-card-foreground focus:border-primary focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleParse(retryPassword)}
+                  disabled={busy || !retryPassword}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-50"
+                >
+                  <FiUnlock size={12} />
+                  {busy ? "Unlocking…" : "Unlock and parse"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPasswordPrompt(null)}
+                  className="text-[11px] font-medium text-amber-700 hover:underline"
+                >
+                  Dismiss
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
       <UploadCard
         bankName={bankName}
         onBankChange={(value) => {
@@ -315,6 +375,7 @@ export const ImportStatement = () => {
           setFile(value);
           resetPreview();
           setNotice(null);
+          setPasswordPrompt(null);
         }}
         password={password}
         onPasswordChange={setPassword}
@@ -322,9 +383,11 @@ export const ImportStatement = () => {
         onRememberChange={setRememberPassword}
         useSavedPassword={useSavedPassword}
         onUseSavedChange={setUseSavedPassword}
-        vault={vault}
+        vaults={vaults}
         onDeleteVault={handleDeleteVault}
-        onParse={handleParse}
+        profile={profile}
+        onProfileChange={handleProfileChange}
+        onParse={() => handleParse()}
         busy={busy}
       />
 

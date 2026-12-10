@@ -1,15 +1,22 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import {
   FiCheckCircle,
+  FiChevronDown,
   FiFileText,
+  FiInfo,
   FiLock,
   FiTrash2,
   FiUploadCloud,
 } from "react-icons/fi";
 
-import { BANKS, MAX_STATEMENT_BYTES } from "./statementApi";
+import {
+  BANKS,
+  MAX_STATEMENT_BYTES,
+  bankPasswordHint,
+} from "./statementApi";
 
-// Upload card: bank, file, optional PDF password and the encrypted vault.
+// Upload card: bank, file, optional PDF password, password patterns and the
+// encrypted vault list.
 
 const formatBytes = (bytes) => {
   if (!bytes) return "0 KB";
@@ -27,12 +34,15 @@ export const UploadCard = ({
   onRememberChange,
   useSavedPassword,
   onUseSavedChange,
-  vault,
+  vaults,
   onDeleteVault,
+  profile,
+  onProfileChange,
   onParse,
   busy,
 }) => {
   const inputRef = useRef(null);
+  const [showPatterns, setShowPatterns] = useState(false);
 
   const pickFile = (nextFile) => {
     if (!nextFile) return;
@@ -44,9 +54,7 @@ export const UploadCard = ({
     pickFile(event.dataTransfer?.files?.[0]);
   };
 
-  const savedLabel = vault?.hasSavedPassword
-    ? `Saved password • ${vault.bankName}`
-    : "No saved password";
+  const savedForBank = vaults.some((entry) => entry.bankName === bankName);
 
   return (
     <section className="rounded-xl border border-border bg-card p-4">
@@ -56,31 +64,36 @@ export const UploadCard = ({
             Upload statement
           </h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            CSV or password-protected PDF, up to 5 MB. Bank of Baroda layouts
-            are supported, plus standard Indian bank exports.
+            CSV or password-protected PDF, up to 5 MB. Supports BoB, SBI, HDFC,
+            ICICI, Axis, Kotak, PNB, Union, Canara and Yes Bank.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium ${
-              vault?.hasSavedPassword
-                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                : "border-border bg-muted text-muted-foreground"
-            }`}
-          >
-            <FiLock size={11} />
-            {savedLabel}
-          </span>
-          {vault?.hasSavedPassword && (
-            <button
-              type="button"
-              onClick={onDeleteVault}
-              className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:border-destructive/40 hover:text-destructive"
-            >
-              <FiTrash2 size={11} />
-              Delete vault password
-            </button>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {vaults.length === 0 ? (
+            <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+              <FiLock size={11} />
+              No saved vault passwords
+            </span>
+          ) : (
+            vaults.map((entry) => (
+              <span
+                key={entry.bankName}
+                className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-700"
+                title={entry.passwordHint || "Saved password"}
+              >
+                <FiLock size={10} />
+                {entry.bankName}
+                <button
+                  type="button"
+                  onClick={() => onDeleteVault(entry.bankName)}
+                  aria-label={`Delete saved password for ${entry.bankName}`}
+                  className="ml-0.5 rounded-full p-0.5 text-emerald-700 hover:bg-emerald-100 hover:text-destructive"
+                >
+                  <FiTrash2 size={10} />
+                </button>
+              </span>
+            ))
           )}
         </div>
       </div>
@@ -158,6 +171,11 @@ export const UploadCard = ({
             />
           </label>
 
+          <p className="flex items-start gap-1.5 rounded-md bg-muted/60 px-2 py-1.5 text-[11px] leading-snug text-muted-foreground">
+            <FiInfo size={12} className="mt-0.5 shrink-0 text-primary" />
+            {bankPasswordHint(bankName)}
+          </p>
+
           <label className="flex items-start gap-2 text-[11px] text-muted-foreground">
             <input
               type="checkbox"
@@ -168,7 +186,7 @@ export const UploadCard = ({
             Remember password in the encrypted vault (AES-256)
           </label>
 
-          {vault?.hasSavedPassword && (
+          {savedForBank && (
             <label className="flex items-start gap-2 text-[11px] text-muted-foreground">
               <input
                 type="checkbox"
@@ -176,8 +194,63 @@ export const UploadCard = ({
                 onChange={(event) => onUseSavedChange(event.target.checked)}
                 className="mt-0.5 h-3.5 w-3.5 accent-[var(--primary)]"
               />
-              Use the saved password for this bank
+              Use the saved password for {bankName}
             </label>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setShowPatterns((current) => !current)}
+            className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
+          >
+            <FiChevronDown
+              size={12}
+              className={showPatterns ? "rotate-180 transition" : "transition"}
+            />
+            Try common password patterns automatically
+          </button>
+
+          {showPatterns && (
+            <div className="grid gap-2 rounded-md border border-border bg-muted/30 p-2 sm:grid-cols-3">
+              <label className="block">
+                <span className="text-[10px] font-medium text-muted-foreground">
+                  First name
+                </span>
+                <input
+                  value={profile.firstName}
+                  onChange={(event) =>
+                    onProfileChange("firstName", event.target.value)
+                  }
+                  placeholder="Rahul"
+                  className="mt-0.5 w-full rounded border border-border bg-background px-2 py-1 text-[11px] text-card-foreground focus:border-primary focus:outline-none"
+                />
+              </label>
+              <label className="block">
+                <span className="text-[10px] font-medium text-muted-foreground">
+                  Date of birth
+                </span>
+                <input
+                  value={profile.dob}
+                  onChange={(event) => onProfileChange("dob", event.target.value)}
+                  placeholder="DD/MM/YYYY"
+                  className="mt-0.5 w-full rounded border border-border bg-background px-2 py-1 text-[11px] text-card-foreground focus:border-primary focus:outline-none"
+                />
+              </label>
+              <label className="block">
+                <span className="text-[10px] font-medium text-muted-foreground">
+                  Last 4 of account / mobile
+                </span>
+                <input
+                  value={profile.last4AccountOrMobile}
+                  onChange={(event) =>
+                    onProfileChange("last4AccountOrMobile", event.target.value)
+                  }
+                  placeholder="9876"
+                  inputMode="numeric"
+                  className="mt-0.5 w-full rounded border border-border bg-background px-2 py-1 text-[11px] text-card-foreground focus:border-primary focus:outline-none"
+                />
+              </label>
+            </div>
           )}
 
           <button
