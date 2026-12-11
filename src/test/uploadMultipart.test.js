@@ -1,3 +1,4 @@
+import axios from "axios";
 import { describe, expect, it, vi } from "vitest";
 import {
   DIRECT_API_BASE_URL,
@@ -48,7 +49,41 @@ describe("uploadMultipart", () => {
     });
 
     expect(client.post).toHaveBeenCalledTimes(1);
-    expect(client.post.mock.calls[0][2]).toBeUndefined();
+    expect(client.post.mock.calls[0][2]).toEqual({
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  });
+
+  it("sends a real FormData as multipart, not as a JSON body", async () => {
+    // The API instance defaults to application/json, and axios turns a FormData
+    // into {} under that header. That was the bug: the server saw no file.
+    let captured;
+
+    const realClient = axios.create({
+      headers: { "Content-Type": "application/json" },
+      adapter: async (config) => {
+        captured = config;
+        return {
+          data: { ok: true },
+          status: 200,
+          statusText: "OK",
+          headers: {},
+          config,
+        };
+      },
+    });
+
+    const body = new FormData();
+    body.append("file", new Blob(["date,amount\n"], { type: "text/csv" }), "a.csv");
+
+    await uploadMultipart("/bank-statements/parse", body, {
+      size: 10,
+      client: realClient,
+      directBaseUrl: DIRECT_BASE,
+    });
+
+    expect(captured.data).toBe(body);
+    expect(captured.headers.getContentType()).toBe("multipart/form-data");
   });
 
   it("sends an upload above the proxy cap straight to the backend", async () => {
@@ -61,7 +96,10 @@ describe("uploadMultipart", () => {
     });
 
     expect(client.post).toHaveBeenCalledTimes(1);
-    expect(client.post.mock.calls[0][2]).toEqual({ baseURL: DIRECT_BASE });
+    expect(client.post.mock.calls[0][2]).toEqual({
+      headers: { "Content-Type": "multipart/form-data" },
+      baseURL: DIRECT_BASE,
+    });
   });
 
   it("retries a 413 directly so multipart overhead cannot reject a valid file", async () => {
@@ -79,7 +117,10 @@ describe("uploadMultipart", () => {
     });
 
     expect(client.post).toHaveBeenCalledTimes(2);
-    expect(client.post.mock.calls[1][2]).toEqual({ baseURL: DIRECT_BASE });
+    expect(client.post.mock.calls[1][2]).toEqual({
+      headers: { "Content-Type": "multipart/form-data" },
+      baseURL: DIRECT_BASE,
+    });
   });
 
   it("rethrows a 413 when no direct path is available", async () => {

@@ -114,18 +114,23 @@ export const uploadMultipart = async (
   body,
   { size = 0, client = axiosInstance, directBaseUrl = DIRECT_API_BASE_URL } = {},
 ) => {
+  // The instance defaults to application/json. With that header axios turns a
+  // FormData into a JSON object, so the file never reaches the server. Ask for
+  // multipart on every upload; the browser then adds the boundary itself.
+  const multipart = { headers: { "Content-Type": "multipart/form-data" } };
+
   if (directBaseUrl && Number(size) > PROXY_UPLOAD_LIMIT_BYTES) {
-    return client.post(url, body, { baseURL: directBaseUrl });
+    return client.post(url, body, { ...multipart, baseURL: directBaseUrl });
   }
 
   try {
-    return await client.post(url, body);
+    return await client.post(url, body, multipart);
   } catch (error) {
     if (error.response?.status !== 413 || !directBaseUrl) {
       throw error;
     }
 
-    return client.post(url, body, { baseURL: directBaseUrl });
+    return client.post(url, body, { ...multipart, baseURL: directBaseUrl });
   }
 };
 
