@@ -14,6 +14,7 @@ vi.mock("../components/user/bank-statements/gmailImportApi", () => ({
 }));
 
 import {
+  disconnectGmail,
   getGmailAuthUrl,
   getGmailStatus,
   importMailAttachment,
@@ -124,6 +125,24 @@ describe("GmailImportCard", () => {
       bankName: "Bank of Baroda",
     });
     expect(await screen.findByText(/1 rows/i)).toBeInTheDocument();
+  });
+
+  test("says the access at Google is removed on disconnect", async () => {
+    getGmailStatus.mockResolvedValue({
+      data: { data: { configured: true, connected: true, email: "me@mail.com" } },
+    });
+    disconnectGmail.mockResolvedValue({
+      data: { data: { disconnected: true, revoked: true } },
+    });
+
+    renderCard();
+
+    fireEvent.click(await screen.findByRole("button", { name: /Disconnect/i }));
+
+    expect(disconnectGmail).toHaveBeenCalled();
+    expect(
+      await screen.findByText(/removed its access at Google/i),
+    ).toBeInTheDocument();
   });
 
   test("explains a locked PDF from the mail", async () => {

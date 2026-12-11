@@ -86,7 +86,10 @@ export const GmailImportCard = ({
       setMails([]);
       setScanned(0);
       await loadStatus();
-      setNote({ tone: "success", text: "Gmail is disconnected. No mail is read now." });
+      setNote({
+        tone: "success",
+        text: "Gmail is disconnected. FinTrack removed its access at Google too.",
+      });
     } catch (error) {
       setNote({ tone: "error", text: mailImportMessage(error) });
     } finally {

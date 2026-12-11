@@ -27,6 +27,8 @@ const BY_CODE = {
     "Google ended access to this mailbox. Connect Gmail again.",
   GMAIL_FETCH_FAILED: "Google did not answer the mailbox request. Try again.",
   GMAIL_AUTH_FAILED: "Google sign-in did not finish. Connect Gmail again.",
+  GMAIL_REVOKE_FAILED:
+    "Google did not confirm the access removal. The mailbox is still linked. Click Disconnect again.",
   GMAIL_ATTACHMENT_EMPTY: "That attachment is empty. Try another mail.",
   GMAIL_INVALID_STATE:
     "This sign-in link is old. Start the Gmail connection again.",
