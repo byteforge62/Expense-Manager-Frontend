@@ -1,0 +1,288 @@
+import { useCallback, useEffect, useState } from "react";
+import { FiInbox, FiLink2, FiMail, FiRefreshCw, FiXCircle } from "react-icons/fi";
+
+import {
+  disconnectGmail,
+  getGmailAuthUrl,
+  getGmailStatus,
+  importMailAttachment,
+  isGmailPasswordError,
+  listStatementMails,
+  mailImportMessage,
+} from "./gmailImportApi";
+
+// Gmail import card: link a mailbox, list statement mails, parse one PDF.
+//
+// The file never touches the browser: the server reads the attachment and sends
+// back the same preview shape as a manual upload, so the table below the card
+// fills the same way.
+
+const formatDate = (isoDate) => {
+  if (!isoDate) return "";
+  const date = new Date(isoDate);
+
+  if (Number.isNaN(date.getTime())) return "";
+
+  return date.toLocaleDateString(undefined, {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
+
+const formatSize = (bytes) =>
+  bytes ? `${Math.round(bytes / 1024)} KB` : "";
+
+export const GmailImportCard = ({
+  bankName,
+  password,
+  onPreview,
+  onNavigate = (url) => window.location.assign(url),
+}) => {
+  const [status, setStatus] = useState(null);
+  const [mails, setMails] = useState([]);
+  const [scanned, setScanned] = useState(0);
+  const [note, setNote] = useState(null);
+  const [busy, setBusy] = useState("");
+  const [parsingKey, setParsingKey] = useState("");
+
+  const loadStatus = useCallback(async () => {
+    try {
+      const response = await getGmailStatus();
+      setStatus(response?.data?.data || null);
+    } catch (error) {
+      setStatus(null);
+      setNote({ tone: "error", text: mailImportMessage(error) });
+    }
+  }, []);
+
+  useEffect(() => {
+    loadStatus();
+  }, [loadStatus]);
+
+  const handleConnect = async () => {
+    setBusy("connect");
+    setNote(null);
+
+    try {
+      const response = await getGmailAuthUrl();
+      const url = response?.data?.data?.url;
+
+      if (!url) throw new Error("No sign-in link");
+      onNavigate(url);
+    } catch (error) {
+      setNote({ tone: "error", text: mailImportMessage(error) });
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const handleDisconnect = async () => {
+    setBusy("disconnect");
+    setNote(null);
+
+    try {
+      await disconnectGmail();
+      setMails([]);
+      setScanned(0);
+      await loadStatus();
+      setNote({ tone: "success", text: "Gmail is disconnected. No mail is read now." });
+    } catch (error) {
+      setNote({ tone: "error", text: mailImportMessage(error) });
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const handleFetch = async () => {
+    setBusy("fetch");
+    setNote(null);
+
+    try {
+      const response = await listStatementMails(30);
+      const data = response?.data?.data || {};
+
+      setMails(Array.isArray(data.mails) ? data.mails : []);
+      setScanned(Number(data.scanned) || 0);
+
+      if (!data.mails || data.mails.length === 0) {
+        setNote({
+          tone: "info",
+          text: "No statement mail with a PDF was found in the last 30 days.",
+        });
+      }
+    } catch (error) {
+      setMails([]);
+      setNote({ tone: "error", text: mailImportMessage(error) });
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const handleParse = async (mail, attachment) => {
+    const key = `${mail.messageId}:${attachment.attachmentId}`;
+
+    setParsingKey(key);
+    setNote(null);
+
+    try {
+      const response = await importMailAttachment({
+        messageId: mail.messageId,
+        attachmentId: attachment.attachmentId,
+        bankName,
+        ...(password ? { password } : {}),
+      });
+
+      const data = response?.data?.data;
+
+      onPreview?.(data);
+      setNote({
+        tone: "success",
+        text: `${attachment.fileName || "The statement"} parsed: ${
+          data?.summary?.rowCount ?? 0
+        } rows. Review them below.`,
+      });
+    } catch (error) {
+      const hint = error?.response?.data?.commonPatternHint;
+
+      setNote({
+        tone: "error",
+        text: isGmailPasswordError(error)
+          ? `${mailImportMessage(error)}${hint ? ` ${hint}` : ""}`
+          : mailImportMessage(error),
+      });
+    } finally {
+      setParsingKey("");
+    }
+  };
+
+  const configured = Boolean(status?.configured);
+  const connected = Boolean(status?.connected);
+
+  return (
+    <section className="rounded-xl border border-border bg-card p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="flex items-center gap-1.5 text-sm font-semibold text-card-foreground">
+            <FiInbox size={14} className="text-primary" />
+            Fetch from Gmail
+          </h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Read-only access. FinTrack looks for bank statement mails with a PDF
+            from the last 30 days. It never sends mail.
+          </p>
+        </div>
+
+        {connected && (
+          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700">
+            <FiMail size={11} />
+            {status?.email || "Gmail linked"}
+          </span>
+        )}
+      </div>
+
+      {!configured && status && (
+        <p className="mt-3 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] leading-snug text-amber-800">
+          Gmail import is not set up on this server yet. Add the Google keys to
+          the backend, then reload this page.
+        </p>
+      )}
+
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {!connected ? (
+          <button
+            type="button"
+            onClick={handleConnect}
+            disabled={!configured || busy === "connect"}
+            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <FiLink2 size={12} />
+            {busy === "connect" ? "Opening Google…" : "Connect Gmail"}
+          </button>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={handleFetch}
+              disabled={busy === "fetch"}
+              className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-50"
+            >
+              <FiRefreshCw size={12} className={busy === "fetch" ? "animate-spin" : ""} />
+              {busy === "fetch" ? "Checking mail…" : "Check statement mails"}
+            </button>
+            <button
+              type="button"
+              onClick={handleDisconnect}
+              disabled={busy === "disconnect"}
+              className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:border-destructive/40 hover:text-destructive disabled:opacity-50"
+            >
+              <FiXCircle size={12} />
+              Disconnect
+            </button>
+          </>
+        )}
+      </div>
+
+      {note && (
+        <p
+          role="status"
+          className={`mt-3 rounded-md border px-2.5 py-1.5 text-[11px] leading-snug ${
+            note.tone === "error"
+              ? "border-destructive/30 bg-destructive/5 text-destructive"
+              : note.tone === "success"
+                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                : "border-border bg-muted/50 text-muted-foreground"
+          }`}
+        >
+          {note.text}
+        </p>
+      )}
+
+      {connected && mails.length > 0 && (
+        <div className="mt-3 space-y-1.5">
+          <p className="text-[11px] text-muted-foreground">
+            {mails.length} mail{mails.length === 1 ? "" : "s"} with a PDF, from{" "}
+            {scanned} checked.
+          </p>
+
+          {mails.map((mail) => (
+            <div
+              key={mail.messageId}
+              className="rounded-lg border border-border bg-muted/30 p-2.5"
+            >
+              <p className="truncate text-xs font-medium text-card-foreground">
+                {mail.subject}
+              </p>
+              <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                {mail.fromName || mail.fromEmail} · {formatDate(mail.date)}
+              </p>
+
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                {mail.attachments.map((attachment) => {
+                  const key = `${mail.messageId}:${attachment.attachmentId}`;
+
+                  return (
+                    <button
+                      key={attachment.attachmentId}
+                      type="button"
+                      onClick={() => handleParse(mail, attachment)}
+                      disabled={Boolean(parsingKey)}
+                      className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-[11px] font-medium text-card-foreground hover:border-primary/40 hover:text-primary disabled:opacity-50"
+                    >
+                      <FiInbox size={10} />
+                      {parsingKey === key
+                        ? "Parsing…"
+                        : `${attachment.fileName} ${formatSize(attachment.size)}`}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+};
+
+export default GmailImportCard;

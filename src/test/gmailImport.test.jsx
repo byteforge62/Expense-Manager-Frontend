@@ -1,0 +1,160 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+
+vi.mock("../components/user/bank-statements/gmailImportApi", () => ({
+  getGmailStatus: vi.fn(),
+  getGmailAuthUrl: vi.fn(),
+  listStatementMails: vi.fn(),
+  importMailAttachment: vi.fn(),
+  disconnectGmail: vi.fn(),
+  mailImportMessage: (error) =>
+    error?.response?.data?.message || "The mail could not be read.",
+  isGmailPasswordError: (error) =>
+    error?.response?.data?.code === "PDF_PASSWORD_REQUIRED",
+}));
+
+import {
+  getGmailAuthUrl,
+  getGmailStatus,
+  importMailAttachment,
+  listStatementMails,
+} from "../components/user/bank-statements/gmailImportApi";
+import { GmailImportCard } from "../components/user/bank-statements/GmailImportCard";
+
+const mail = {
+  messageId: "msg-1",
+  subject: "Your account statement",
+  fromName: "Bank of Baroda",
+  fromEmail: "alerts@bob.example",
+  date: "2025-04-02T10:00:00.000Z",
+  attachments: [
+    { attachmentId: "att-1", fileName: "april.pdf", size: 2048 },
+  ],
+};
+
+const renderCard = (props = {}) =>
+  render(
+    <GmailImportCard
+      bankName="Bank of Baroda"
+      password=""
+      onPreview={vi.fn()}
+      onNavigate={vi.fn()}
+      {...props}
+    />,
+  );
+
+describe("GmailImportCard", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  test("offers the sign-in when the mailbox is not linked", async () => {
+    getGmailStatus.mockResolvedValue({
+      data: { data: { provider: "gmail", configured: true, connected: false } },
+    });
+    getGmailAuthUrl.mockResolvedValue({
+      data: { data: { url: "https://accounts.google.com/o/oauth2/v2/auth?x=1" } },
+    });
+
+    const onNavigate = vi.fn();
+
+    renderCard({ onNavigate });
+
+    const button = await screen.findByRole("button", { name: /Connect Gmail/i });
+
+    fireEvent.click(button);
+
+    await waitFor(() => expect(onNavigate).toHaveBeenCalledWith(
+      "https://accounts.google.com/o/oauth2/v2/auth?x=1",
+    ));
+  });
+
+  test("hides the sign-in when the server has no Google keys", async () => {
+    getGmailStatus.mockResolvedValue({
+      data: { data: { provider: "gmail", configured: false, connected: false } },
+    });
+
+    renderCard();
+
+    expect(
+      await screen.findByText(/not set up on this server yet/i),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Connect Gmail/i })).toBeDisabled();
+  });
+
+  test("lists statement mails and parses the chosen PDF", async () => {
+    getGmailStatus.mockResolvedValue({
+      data: {
+        data: {
+          provider: "gmail",
+          configured: true,
+          connected: true,
+          email: "me@mail.com",
+        },
+      },
+    });
+    listStatementMails.mockResolvedValue({
+      data: { data: { days: 30, mailbox: "me@mail.com", scanned: 3, mails: [mail] } },
+    });
+
+    const previewPayload = {
+      source: "gmail",
+      transactions: [{ index: 0, amount: 450, type: "DEBIT" }],
+      summary: { rowCount: 1, newCount: 1, duplicateCount: 0 },
+    };
+    importMailAttachment.mockResolvedValue({ data: { data: previewPayload } });
+
+    const onPreview = vi.fn();
+
+    renderCard({ onPreview });
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: /Check statement mails/i }),
+    );
+
+    expect(await screen.findByText("Your account statement")).toBeInTheDocument();
+    expect(screen.getByText(/2 KB/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /april\.pdf/i }));
+
+    await waitFor(() => expect(onPreview).toHaveBeenCalledWith(previewPayload));
+    expect(importMailAttachment).toHaveBeenCalledWith({
+      messageId: "msg-1",
+      attachmentId: "att-1",
+      bankName: "Bank of Baroda",
+    });
+    expect(await screen.findByText(/1 rows/i)).toBeInTheDocument();
+  });
+
+  test("explains a locked PDF from the mail", async () => {
+    getGmailStatus.mockResolvedValue({
+      data: { data: { configured: true, connected: true, email: "me@mail.com" } },
+    });
+    listStatementMails.mockResolvedValue({
+      data: { data: { scanned: 1, mails: [mail] } },
+    });
+    importMailAttachment.mockRejectedValue({
+      response: {
+        status: 422,
+        data: {
+          code: "PDF_PASSWORD_REQUIRED",
+          message: "This PDF is password protected.",
+          commonPatternHint: "BoB uses the first 4 letters of your name.",
+        },
+      },
+    });
+
+    renderCard();
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: /Check statement mails/i }),
+    );
+    fireEvent.click(await screen.findByRole("button", { name: /april\.pdf/i }));
+
+    const notice = await screen.findByRole("status");
+
+    await waitFor(() =>
+      expect(notice).toHaveTextContent(/first 4 letters of your name/i),
+    );
+  });
+});

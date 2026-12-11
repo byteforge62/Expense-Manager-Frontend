@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { FiKey, FiUnlock } from "react-icons/fi";
 
+import { useSearchParams } from "react-router-dom";
 import { useStore } from "react-redux";
 
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
@@ -13,6 +14,7 @@ import {
 } from "../../../store/slices/categorySlice";
 
 import UploadCard from "./UploadCard";
+import GmailImportCard from "./GmailImportCard";
 import PreviewTable from "./PreviewTable";
 import {
   AUTO_DETECT_BANK,
@@ -68,6 +70,7 @@ export const ImportStatement = () => {
   const [busy, setBusy] = useState(false);
 
   const store = useStore();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
     if (isFresh(store.getState().category)) return;
@@ -92,6 +95,48 @@ export const ImportStatement = () => {
     setRows([]);
     setSummary(null);
   };
+
+  // One preview shape for both paths: an uploaded file and a Gmail attachment.
+  const applyPreview = (data) => {
+    const mapped = (data?.transactions || []).map((row) => ({
+      ...row,
+      category: row.suggestedCategory,
+      selected: !row.isDuplicate,
+    }));
+
+    setRows(mapped);
+    setSummary(data?.summary || null);
+    setPasswordPrompt(null);
+    setRetryPassword("");
+
+    return mapped;
+  };
+
+  // Google sends the browser back here with the result in the query string.
+  useEffect(() => {
+    const result = searchParams.get("gmail");
+
+    if (!result) return;
+
+    if (result === "connected") {
+      const mailbox = searchParams.get("mailbox");
+
+      setNotice({
+        tone: "success",
+        text: `Gmail connected${mailbox ? ` (${mailbox})` : ""}. Check your statement mails below.`,
+      });
+    } else {
+      setNotice({
+        tone: "error",
+        text:
+          searchParams.get("code") === "GMAIL_DENIED"
+            ? "Gmail access was not granted. FinTrack needs read-only access."
+            : "Gmail was not connected. Try again from the card below.",
+      });
+    }
+
+    setSearchParams({}, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   const handleProfileChange = (field, value) => {
     setProfile((current) => ({ ...current, [field]: value }));
@@ -135,16 +180,7 @@ export const ImportStatement = () => {
       const response = await parseStatementFile(formData, file.size);
       const data = response?.data?.data;
 
-      const mapped = (data?.transactions || []).map((row) => ({
-        ...row,
-        category: row.suggestedCategory,
-        selected: !row.isDuplicate,
-      }));
-
-      setRows(mapped);
-      setSummary(data?.summary || null);
-      setPasswordPrompt(null);
-      setRetryPassword("");
+      const mapped = applyPreview(data);
 
       if (data?.vaultUpdated) {
         setPassword("");
@@ -396,6 +432,15 @@ export const ImportStatement = () => {
         onProfileChange={handleProfileChange}
         onParse={() => handleParse()}
         busy={busy}
+      />
+
+      <GmailImportCard
+        bankName={bankName}
+        password={password}
+        onPreview={(data) => {
+          applyPreview(data);
+          setNotice(null);
+        }}
       />
 
       {rows.length > 0 && (
