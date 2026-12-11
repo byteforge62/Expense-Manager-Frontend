@@ -8,6 +8,7 @@ import {
   importMailAttachment,
   isGmailPasswordError,
   listStatementMails,
+  mailImportCode,
   mailImportMessage,
 } from "./gmailImportApi";
 
@@ -117,6 +118,12 @@ export const GmailImportCard = ({
     } catch (error) {
       setMails([]);
       setNote({ tone: "error", text: mailImportMessage(error) });
+
+      // The server drops a dead link, so the card must show Connect Gmail
+      // and not a mailbox that Google already refused.
+      if (mailImportCode(error) === "GMAIL_RECONNECT_REQUIRED") {
+        await loadStatus();
+      }
     } finally {
       setBusy("");
     }
@@ -154,6 +161,10 @@ export const GmailImportCard = ({
           ? `${mailImportMessage(error)}${hint ? ` ${hint}` : ""}`
           : mailImportMessage(error),
       });
+
+      if (mailImportCode(error) === "GMAIL_RECONNECT_REQUIRED") {
+        await loadStatus();
+      }
     } finally {
       setParsingKey("");
     }

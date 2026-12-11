@@ -7,6 +7,7 @@ vi.mock("../components/user/bank-statements/gmailImportApi", () => ({
   listStatementMails: vi.fn(),
   importMailAttachment: vi.fn(),
   disconnectGmail: vi.fn(),
+  mailImportCode: (error) => error?.response?.data?.code || "",
   mailImportMessage: (error) =>
     error?.response?.data?.message || "The mail could not be read.",
   isGmailPasswordError: (error) =>
@@ -125,6 +126,38 @@ describe("GmailImportCard", () => {
       bankName: "Bank of Baroda",
     });
     expect(await screen.findByText(/1 rows/i)).toBeInTheDocument();
+  });
+
+  test("offers Connect Gmail again when Google ends the grant", async () => {
+    getGmailStatus
+      .mockResolvedValueOnce({
+        data: { data: { configured: true, connected: true, email: "me@mail.com" } },
+      })
+      .mockResolvedValueOnce({
+        data: { data: { configured: true, connected: false, email: "" } },
+      });
+    listStatementMails.mockRejectedValue({
+      response: {
+        status: 409,
+        data: {
+          code: "GMAIL_RECONNECT_REQUIRED",
+          message: "Google no longer allows access to this mailbox.",
+        },
+      },
+    });
+
+    renderCard();
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: /Check statement mails/i }),
+    );
+
+    expect(
+      await screen.findByRole("button", { name: /Connect Gmail/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Check statement mails/i }),
+    ).not.toBeInTheDocument();
   });
 
   test("says the access at Google is removed on disconnect", async () => {
