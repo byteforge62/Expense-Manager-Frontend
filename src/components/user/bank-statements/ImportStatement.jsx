@@ -170,7 +170,7 @@ export const ImportStatement = () => {
       const code = statementErrorCode(error);
       const data = error?.response?.data || {};
 
-      setNotice({ tone: "error", text: statementErrorMessage(error) });
+      setNotice({ tone: "error", text: statementErrorMessage(error, file) });
 
       if (code === "PDF_PASSWORD_REQUIRED" || code === "INVALID_PDF_PASSWORD") {
         setPasswordPrompt({

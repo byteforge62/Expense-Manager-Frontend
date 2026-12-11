@@ -80,9 +80,26 @@ export const statementErrorCode = (error) =>
 export const statementPatternHint = (error) =>
   error?.response?.data?.commonPatternHint || "";
 
-export const statementErrorMessage = (error) => {
+/** Names the chosen file in an upload failure, when the page sent one. */
+const fileLabel = (file) => {
+  const name = String(file?.name || "").trim();
+
+  return name ? `"${name}"` : "The file";
+};
+
+export const statementErrorMessage = (error, file) => {
   const code = statementErrorCode(error);
   const data = error?.response?.data || {};
+
+  // An upload that the server could not read is the one failure the user can
+  // fix alone, so name the file and quote the server code.
+  if (code === "STATEMENT_FILE_REQUIRED") {
+    return `${fileLabel(file)} did not reach the server, so nothing was parsed. Server code: STATEMENT_FILE_REQUIRED. Choose the file again and retry.`;
+  }
+
+  if (code === "UNSUPPORTED_STATEMENT_FILE") {
+    return `${fileLabel(file)} was rejected as an unsupported file. Server code: UNSUPPORTED_STATEMENT_FILE. Use a CSV or a real PDF.`;
+  }
 
   if (code === "PDF_PASSWORD_REQUIRED") {
     if (data.reason === "INVALID_PASSWORD") {
@@ -98,10 +115,6 @@ export const statementErrorMessage = (error) => {
 
   if (code === "NO_TRANSACTIONS_FOUND") {
     return "No transactions were found. Check that this is a Bank of Baroda or standard Indian bank statement.";
-  }
-
-  if (code === "UNSUPPORTED_STATEMENT_FILE") {
-    return "Upload a CSV or PDF bank statement. CSV must be UTF-8 text, and PDF must be a real PDF file.";
   }
 
   if (code === "STATEMENT_TOO_LARGE") {

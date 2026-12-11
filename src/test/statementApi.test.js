@@ -56,6 +56,32 @@ describe("statement error messages", () => {
     );
   });
 
+  it("names the file and the server code when no file arrived", () => {
+    const message = statementErrorMessage(
+      withCode("STATEMENT_FILE_REQUIRED", 400),
+      { name: "march-statement.pdf" },
+    );
+
+    expect(message).toContain('"march-statement.pdf"');
+    expect(message).toContain("STATEMENT_FILE_REQUIRED");
+  });
+
+  it("names the file and the server code for a rejected file type", () => {
+    const message = statementErrorMessage(
+      withCode("UNSUPPORTED_STATEMENT_FILE", 415),
+      { name: "notes.txt" },
+    );
+
+    expect(message).toContain('"notes.txt"');
+    expect(message).toContain("UNSUPPORTED_STATEMENT_FILE");
+  });
+
+  it("still explains the code when the page has no file to name", () => {
+    const message = statementErrorMessage(withCode("STATEMENT_FILE_REQUIRED", 400));
+
+    expect(message).toContain("Server code: STATEMENT_FILE_REQUIRED");
+  });
+
   it("falls back to the backend message", () => {
     expect(
       statementErrorMessage({ response: { status: 400, data: { message: "Nope" } } }),
