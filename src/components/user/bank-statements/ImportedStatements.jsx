@@ -410,7 +410,7 @@ export const ImportedStatements = () => {
                         aria-label={`Account for the row on ${formatDate(row.date)}`}
                         className="w-44 rounded-md border border-border bg-card px-1.5 py-1 text-[11px] text-card-foreground focus:border-primary focus:outline-none disabled:opacity-50"
                       >
-                        <option value="">No account</option>
+                        {!row.account && <option value="">No account</option>}
                         {row.account &&
                         !savedAccounts.some(
                           (account) => account.id === row.account.id,
