@@ -15,6 +15,25 @@ vi.mock("../components/user/bank-statements/statementApi", async (importOriginal
   };
 });
 
+// Both cards mount with the page, so the Gmail card asks for its status.
+vi.mock("../components/user/bank-statements/gmailImportApi", async (importOriginal) => {
+  const actual = await importOriginal();
+
+  return {
+    ...actual,
+    getGmailStatus: vi.fn(async () => ({
+      data: {
+        data: {
+          provider: "gmail",
+          configured: true,
+          connected: true,
+          email: "me@mail.com",
+        },
+      },
+    })),
+  };
+});
+
 import authReducer from "../store/slices/authSlice";
 import categoryReducer from "../store/slices/categorySlice";
 import ImportStatement from "../components/user/bank-statements/ImportStatement";
@@ -55,6 +74,12 @@ const pdfFile = (name = "march-statement.pdf") =>
 describe("ImportStatement upload failures", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  test("shows on the switch that a mailbox is linked", async () => {
+    renderPage();
+
+    expect(await screen.findByText("Linked")).toBeInTheDocument();
   });
 
   test("names the file and the server code when the file never arrived", async () => {

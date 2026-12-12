@@ -71,6 +71,29 @@ describe("GmailImportCard", () => {
     ));
   });
 
+  test("tells the page when a mailbox is linked", async () => {
+    getGmailStatus.mockResolvedValue({
+      data: {
+        data: {
+          provider: "gmail",
+          configured: true,
+          connected: true,
+          email: "me@mail.com",
+        },
+      },
+    });
+
+    const onStatusChange = vi.fn();
+
+    renderCard({ onStatusChange });
+
+    await waitFor(() =>
+      expect(onStatusChange).toHaveBeenCalledWith(
+        expect.objectContaining({ connected: true, email: "me@mail.com" }),
+      ),
+    );
+  });
+
   test("hides the sign-in when the server has no Google keys", async () => {
     getGmailStatus.mockResolvedValue({
       data: { data: { provider: "gmail", configured: false, connected: false } },

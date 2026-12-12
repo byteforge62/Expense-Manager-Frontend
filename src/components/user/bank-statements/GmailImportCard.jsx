@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   FiCheckCircle,
   FiInbox,
@@ -46,10 +46,14 @@ export const GmailImportCard = ({
   bankName,
   password,
   onPreview,
+  onStatusChange,
   importedKeys = [],
   onNavigate = (url) => window.location.assign(url),
 }) => {
   const [status, setStatus] = useState(null);
+  // The page shows the link state on its switch. The ref keeps the callback
+  // out of the load effect, so a new callback cannot refetch the status.
+  const statusListener = useRef(onStatusChange);
   const [mails, setMails] = useState([]);
   const [scanned, setScanned] = useState(0);
   const [note, setNote] = useState(null);
@@ -59,9 +63,13 @@ export const GmailImportCard = ({
   const loadStatus = useCallback(async () => {
     try {
       const response = await getGmailStatus();
-      setStatus(response?.data?.data || null);
+      const next = response?.data?.data || null;
+
+      setStatus(next);
+      statusListener.current?.(next);
     } catch (error) {
       setStatus(null);
+      statusListener.current?.(null);
       setNote({ tone: "error", text: mailImportMessage(error) });
     }
   }, []);
