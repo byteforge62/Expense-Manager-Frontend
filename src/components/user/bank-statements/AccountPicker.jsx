@@ -141,7 +141,7 @@ export const AccountPicker = ({
             type="button"
             onClick={openAdd}
             disabled={disabled || busy}
-            className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground hover:border-primary/40 hover:text-primary disabled:opacity-50"
+            className="inline-flex min-h-9 items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground hover:border-primary/40 hover:text-primary disabled:opacity-50"
           >
             <FiPlus size={11} />
             Add account
@@ -155,7 +155,7 @@ export const AccountPicker = ({
           onChange={(event) => onChange?.(event.target.value)}
           disabled={disabled || busy}
           aria-label="Statement account"
-          className="min-w-56 rounded-md border border-border bg-card px-2.5 py-1.5 text-xs text-card-foreground focus:border-primary focus:outline-none disabled:opacity-50"
+          className="h-10 w-full rounded-md border border-border bg-card px-2.5 text-xs text-card-foreground focus:border-primary focus:outline-none disabled:opacity-50 sm:h-8 sm:w-auto sm:min-w-56"
         >
           <option value="">No account</option>
           {accounts.map((account) => (
@@ -171,7 +171,7 @@ export const AccountPicker = ({
             type="button"
             onClick={handleRemove}
             disabled={disabled || busy}
-            className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1.5 text-[11px] font-medium text-muted-foreground hover:border-destructive/40 hover:text-destructive disabled:opacity-50"
+            className="inline-flex min-h-9 items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground hover:border-destructive/40 hover:text-destructive disabled:opacity-50"
           >
             <FiTrash2 size={11} />
             Remove

@@ -230,7 +230,7 @@ export const GmailImportCard = ({
             type="button"
             onClick={handleConnect}
             disabled={!configured || busy === "connect"}
-            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0"
           >
             <FiLink2 size={12} />
             {busy === "connect" ? "Opening Google…" : "Connect Gmail"}
@@ -241,7 +241,7 @@ export const GmailImportCard = ({
               type="button"
               onClick={handleFetch}
               disabled={busy === "fetch"}
-              className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-50"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-50 sm:min-h-0"
             >
               <FiRefreshCw size={12} className={busy === "fetch" ? "animate-spin" : ""} />
               {busy === "fetch" ? "Checking mail…" : "Check statement mails"}
@@ -250,7 +250,7 @@ export const GmailImportCard = ({
               type="button"
               onClick={handleDisconnect}
               disabled={busy === "disconnect"}
-              className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:border-destructive/40 hover:text-destructive disabled:opacity-50"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:border-destructive/40 hover:text-destructive disabled:opacity-50 sm:min-h-0"
             >
               <FiXCircle size={12} />
               Disconnect
@@ -304,7 +304,7 @@ export const GmailImportCard = ({
                         type="button"
                         onClick={() => handleParse(mail, attachment)}
                         disabled={Boolean(parsingKey)}
-                        className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-[11px] font-medium text-card-foreground hover:border-primary/40 hover:text-primary disabled:opacity-50"
+                        className="inline-flex min-h-9 items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-card-foreground hover:border-primary/40 hover:text-primary disabled:opacity-50"
                       >
                         <FiInbox size={10} />
                         {parsingKey === key

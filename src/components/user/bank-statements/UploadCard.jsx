@@ -129,7 +129,7 @@ export const UploadCard = ({
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="mt-3 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-semibold text-card-foreground hover:border-primary/40 hover:text-primary"
+            className="mt-3 inline-flex min-h-10 items-center rounded-md border border-border bg-card px-4 py-1.5 text-xs font-semibold text-card-foreground hover:border-primary/40 hover:text-primary"
           >
             Choose file
           </button>
@@ -207,7 +207,7 @@ export const UploadCard = ({
           <button
             type="button"
             onClick={() => setShowPatterns((current) => !current)}
-            className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
+            className="inline-flex min-h-9 items-center gap-1 text-[11px] font-medium text-primary hover:underline"
           >
             <FiChevronDown
               size={12}
@@ -263,7 +263,7 @@ export const UploadCard = ({
             type="button"
             onClick={onParse}
             disabled={!file || busy}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-md bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy ? (
               "Parsing statement…"

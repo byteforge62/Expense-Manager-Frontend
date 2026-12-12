@@ -392,9 +392,13 @@ export const ImportStatement = () => {
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-muted/40 px-4 py-1.5 text-[11px] text-muted-foreground">
           <span>CSV or PDF, up to 5 MB</span>
-          <span aria-hidden="true">·</span>
+          <span aria-hidden="true" className="hidden sm:inline">
+            ·
+          </span>
           <span>Password-protected PDFs supported</span>
-          <span aria-hidden="true">·</span>
+          <span aria-hidden="true" className="hidden sm:inline">
+            ·
+          </span>
           <span>Nothing is saved until you confirm</span>
         </div>
       </header>
@@ -476,13 +480,13 @@ export const ImportStatement = () => {
         <div
           role="group"
           aria-label="Statement source"
-          className="inline-flex rounded-lg border border-border bg-muted/60 p-0.5"
+          className="inline-flex w-full rounded-lg border border-border bg-muted/60 p-0.5 sm:w-auto"
         >
           <button
             type="button"
             onClick={() => setSource("file")}
             aria-pressed={source === "file"}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-md px-3 text-xs font-semibold transition-colors sm:min-h-0 sm:flex-none sm:py-1.5 ${
               source === "file"
                 ? "bg-card text-card-foreground shadow-sm"
                 : "text-muted-foreground hover:text-card-foreground"
@@ -495,7 +499,7 @@ export const ImportStatement = () => {
             type="button"
             onClick={() => setSource("gmail")}
             aria-pressed={source === "gmail"}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-md px-3 text-xs font-semibold transition-colors sm:min-h-0 sm:flex-none sm:py-1.5 ${
               source === "gmail"
                 ? "bg-card text-card-foreground shadow-sm"
                 : "text-muted-foreground hover:text-card-foreground"

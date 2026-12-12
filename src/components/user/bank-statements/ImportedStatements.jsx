@@ -157,9 +157,41 @@ export const ImportedStatements = () => {
   const unassignedCount = accounts.find((entry) => !entry.account)?.count || 0;
   const hasFilters = Object.values(filters).some(Boolean);
   const fieldClass =
-    "mt-1 block rounded-md border border-border bg-card px-2 py-1.5 text-xs font-normal normal-case tracking-normal text-card-foreground focus:border-primary focus:outline-none";
+    "mt-1 block h-10 w-full rounded-md border border-border bg-card px-2.5 text-xs font-normal normal-case tracking-normal text-card-foreground focus:border-primary focus:outline-none sm:h-8";
   const labelClass =
     "text-[10px] font-semibold uppercase tracking-wide text-muted-foreground";
+
+  // One account list for a row, used by the phone cards and the table.
+  const renderAccountField = (row) => {
+    if (savedAccounts.length === 0) {
+      return (
+        <span className="whitespace-nowrap text-[11px] text-muted-foreground">
+          {accountLabel(row.account)}
+        </span>
+      );
+    }
+
+    return (
+      <select
+        value={row.account?.id || ""}
+        onChange={(event) => handleRowAccount(row.id, event.target.value)}
+        disabled={savingRow === row.id}
+        aria-label={`Account for the row on ${formatDate(row.date)}`}
+        className="h-10 w-full rounded-md border border-border bg-card px-2 text-[11px] text-card-foreground focus:border-primary focus:outline-none disabled:opacity-50 sm:h-8 sm:w-44"
+      >
+        {!row.account && <option value="">No account</option>}
+        {row.account &&
+        !savedAccounts.some((account) => account.id === row.account.id) ? (
+          <option value={row.account.id}>{row.account.bankName}</option>
+        ) : null}
+        {savedAccounts.map((account) => (
+          <option key={account.id} value={account.id}>
+            {account.bankName} {account.maskedNumber}
+          </option>
+        ))}
+      </select>
+    );
+  };
 
   return (
     <section className="rounded-xl border border-border bg-card p-4">
@@ -180,14 +212,14 @@ export const ImportedStatements = () => {
         )}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-end gap-2">
-        <label className={labelClass}>
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-end">
+        <label className={`${labelClass} col-span-2 sm:w-48`}>
           Account
           <select
             value={draft.account}
             onChange={(event) => changeFilter("account", event.target.value)}
             aria-label="Filter by account"
-            className={`${fieldClass} w-48`}
+            className={fieldClass}
           >
             <option value="">All accounts</option>
             <option value="none">No account</option>
@@ -199,13 +231,13 @@ export const ImportedStatements = () => {
           </select>
         </label>
 
-        <label className={labelClass}>
+        <label className={`${labelClass} col-span-2 sm:w-36`}>
           Type
           <select
             value={draft.type}
             onChange={(event) => changeFilter("type", event.target.value)}
             aria-label="Filter by type"
-            className={`${fieldClass} w-36`}
+            className={fieldClass}
           >
             <option value="">All types</option>
             <option value="DEBIT">Money out</option>
@@ -235,7 +267,7 @@ export const ImportedStatements = () => {
           />
         </label>
 
-        <label className={labelClass}>
+        <label className={`${labelClass} col-span-2 sm:w-44`}>
           Search
           <input
             type="text"
@@ -246,14 +278,14 @@ export const ImportedStatements = () => {
             }}
             placeholder="Merchant or note"
             aria-label="Search rows"
-            className={`${fieldClass} w-44`}
+            className={fieldClass}
           />
         </label>
 
         <button
           type="button"
           onClick={handleApply}
-          className="rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground"
+          className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground sm:h-8"
         >
           Apply filters
         </button>
@@ -262,7 +294,7 @@ export const ImportedStatements = () => {
           type="button"
           onClick={handleClear}
           disabled={!hasFilters && !Object.values(draft).some(Boolean)}
-          className="rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-card-foreground disabled:opacity-50"
+          className="inline-flex h-10 items-center justify-center rounded-md border border-border px-3 text-xs font-semibold text-muted-foreground hover:text-card-foreground disabled:opacity-50 sm:h-8"
         >
           Clear
         </button>
@@ -369,7 +401,43 @@ export const ImportedStatements = () => {
       )}
 
       {rows.length > 0 && (
-        <div className="mt-3 max-h-80 overflow-auto rounded-lg border border-border">
+        <>
+          {/* Phone: one card per row, so the account and the amount stay in
+              view without a sideways scroll. */}
+          <ul className="mt-3 space-y-2 sm:hidden">
+            {rows.map((row) => (
+              <li
+                key={row.id}
+                className="rounded-lg border border-border bg-muted/20 p-2.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-medium text-card-foreground">
+                      {row.merchantOrPayee || row.description || "Unnamed"}
+                    </p>
+                    <p className="mt-0.5 text-[10px] text-muted-foreground">
+                      {formatDate(row.date)}
+                      {row.categoryName ? ` · ${row.categoryName}` : ""}
+                    </p>
+                  </div>
+                  <p
+                    className={`shrink-0 text-xs font-semibold tabular-nums ${
+                      row.type === "CREDIT"
+                        ? "text-emerald-600"
+                        : "text-destructive"
+                    }`}
+                  >
+                    {row.type === "CREDIT" ? "+" : "−"}
+                    {rupees.format(row.amount)}
+                  </p>
+                </div>
+
+                <div className="mt-2">{renderAccountField(row)}</div>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-3 hidden max-h-80 overflow-auto rounded-lg border border-border sm:block">
           <table className="w-full min-w-[620px] border-collapse text-xs">
             <thead className="sticky top-0 z-10 bg-muted text-left text-[10px] uppercase tracking-wide text-muted-foreground">
               <tr>
@@ -395,38 +463,7 @@ export const ImportedStatements = () => {
                       </p>
                     )}
                   </td>
-                  <td className="px-2 py-2">
-                    {savedAccounts.length === 0 ? (
-                      <span className="whitespace-nowrap text-[11px] text-muted-foreground">
-                        {accountLabel(row.account)}
-                      </span>
-                    ) : (
-                      <select
-                        value={row.account?.id || ""}
-                        onChange={(event) =>
-                          handleRowAccount(row.id, event.target.value)
-                        }
-                        disabled={savingRow === row.id}
-                        aria-label={`Account for the row on ${formatDate(row.date)}`}
-                        className="w-44 rounded-md border border-border bg-card px-1.5 py-1 text-[11px] text-card-foreground focus:border-primary focus:outline-none disabled:opacity-50"
-                      >
-                        {!row.account && <option value="">No account</option>}
-                        {row.account &&
-                        !savedAccounts.some(
-                          (account) => account.id === row.account.id,
-                        ) ? (
-                          <option value={row.account.id}>
-                            {row.account.bankName}
-                          </option>
-                        ) : null}
-                        {savedAccounts.map((account) => (
-                          <option key={account.id} value={account.id}>
-                            {account.bankName} {account.maskedNumber}
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                  </td>
+                  <td className="px-2 py-2">{renderAccountField(row)}</td>
                   <td
                     className={`whitespace-nowrap px-2 py-2 text-right font-semibold tabular-nums ${
                       row.type === "CREDIT"
@@ -441,7 +478,8 @@ export const ImportedStatements = () => {
               ))}
             </tbody>
           </table>
-        </div>
+          </div>
+        </>
       )}
 
       {data && data.totalRows > data.shown && (

@@ -194,7 +194,7 @@ export const PreviewTable = ({
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-card-foreground disabled:opacity-50"
+            className="inline-flex min-h-10 items-center rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-card-foreground disabled:opacity-50 sm:min-h-0"
           >
             Cancel
           </button>
@@ -202,7 +202,7 @@ export const PreviewTable = ({
             type="button"
             onClick={onConfirm}
             disabled={busy || selectedCount === 0}
-            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0"
           >
             <FiCheck size={13} />
             {busy ? "Importing…" : `Import ${selectedCount} transactions`}
