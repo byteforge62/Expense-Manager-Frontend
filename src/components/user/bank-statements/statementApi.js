@@ -72,6 +72,10 @@ export const parseStatementFile = (formData, size) =>
 export const confirmStatementRows = (payload) =>
   axiosInstance.post("/bank-statements/confirm", payload);
 
+/** Saved statement rows, newest first, with a total per saved account. */
+export const fetchImportedRows = (params) =>
+  axiosInstance.get("/bank-statements/imports", { params });
+
 /** Reads the machine code an import failure carries, if any. */
 export const statementErrorCode = (error) =>
   error?.response?.data?.code || "";

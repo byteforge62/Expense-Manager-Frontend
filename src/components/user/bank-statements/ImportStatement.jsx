@@ -17,6 +17,7 @@ import AccountPicker from "./AccountPicker";
 import UploadCard from "./UploadCard";
 import GmailImportCard from "./GmailImportCard";
 import PreviewTable from "./PreviewTable";
+import ImportedStatements from "./ImportedStatements";
 import {
   AUTO_DETECT_BANK,
   CONFIRM_BATCH_SIZE,
@@ -71,6 +72,8 @@ export const ImportStatement = () => {
   // The mail a Gmail preview came from, and the mails saved in this visit.
   const [mailSource, setMailSource] = useState(null);
   const [importedMailKeys, setImportedMailKeys] = useState([]);
+  // Bumped after a confirm so the saved rows and totals reload.
+  const [ledgerRefresh, setLedgerRefresh] = useState(0);
   const [retryPassword, setRetryPassword] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -312,6 +315,7 @@ export const ImportStatement = () => {
 
       setMailSource(null);
       setResult(totals);
+      setLedgerRefresh((current) => current + 1);
       resetPreview();
       setFile(null);
       setPassword("");
@@ -494,6 +498,9 @@ export const ImportStatement = () => {
           busy={busy}
         />
       )}
+
+      {/* A new key reloads the saved rows after each confirm. */}
+      <ImportedStatements key={ledgerRefresh} />
     </div>
   );
 };

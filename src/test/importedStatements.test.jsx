@@ -1,0 +1,98 @@
+import { render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+
+vi.mock("../components/user/bank-statements/statementApi", () => ({
+  fetchImportedRows: vi.fn(),
+  statementErrorMessage: (error) =>
+    error?.response?.data?.message ||
+    "The statement could not be parsed. Check the file and try again.",
+}));
+
+import { fetchImportedRows } from "../components/user/bank-statements/statementApi";
+import { ImportedStatements } from "../components/user/bank-statements/ImportedStatements";
+
+// Saved statement rows name the account they came from, and the totals show
+// the spending per account.
+
+const account = {
+  id: "a1",
+  bankName: "HDFC Bank",
+  maskedNumber: "•••• 5678",
+};
+
+const payload = {
+  totalRows: 3,
+  shown: 2,
+  limit: 100,
+  accounts: [
+    { account, count: 2, debit: 600, credit: 0 },
+    { account: null, count: 1, debit: 0, credit: 900 },
+  ],
+  rows: [
+    {
+      id: "r1",
+      date: "2026-04-02",
+      type: "DEBIT",
+      amount: 450,
+      description: "Coffee",
+      merchantOrPayee: "Cafe Coffee Day",
+      categoryName: "Food",
+      account,
+    },
+    {
+      id: "r2",
+      date: "2026-04-03",
+      type: "CREDIT",
+      amount: 900,
+      description: "Salary",
+      merchantOrPayee: "Salary",
+      categoryName: "",
+      account: null,
+    },
+  ],
+};
+
+describe("ImportedStatements", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  test("shows the account and the total for each account", async () => {
+    fetchImportedRows.mockResolvedValue({ data: { data: payload } });
+
+    render(<ImportedStatements />);
+
+    expect(
+      (await screen.findAllByText("HDFC Bank •••• 5678")).length,
+    ).toBeGreaterThan(0);
+    expect(screen.getAllByText("No account").length).toBeGreaterThan(0);
+    expect(screen.getByText(/Spent ₹600/)).toBeInTheDocument();
+    expect(screen.getByText(/Received ₹900/)).toBeInTheDocument();
+    expect(screen.getByText("Cafe Coffee Day")).toBeInTheDocument();
+    expect(screen.getByText(/Showing the latest 2 of 3/)).toBeInTheDocument();
+  });
+
+  test("says when no rows are saved", async () => {
+    fetchImportedRows.mockResolvedValue({
+      data: {
+        data: { totalRows: 0, shown: 0, limit: 100, accounts: [], rows: [] },
+      },
+    });
+
+    render(<ImportedStatements />);
+
+    expect(
+      await screen.findByText(/No statement rows are saved yet/),
+    ).toBeInTheDocument();
+  });
+
+  test("shows the server message when the list fails", async () => {
+    fetchImportedRows.mockRejectedValue({
+      response: { data: { message: "Could not load the rows" } },
+    });
+
+    render(<ImportedStatements />);
+
+    expect(await screen.findByText("Could not load the rows")).toBeInTheDocument();
+  });
+});
