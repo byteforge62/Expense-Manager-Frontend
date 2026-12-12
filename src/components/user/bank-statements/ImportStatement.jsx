@@ -13,6 +13,7 @@ import {
   selectAllCategories,
 } from "../../../store/slices/categorySlice";
 
+import AccountPicker from "./AccountPicker";
 import UploadCard from "./UploadCard";
 import GmailImportCard from "./GmailImportCard";
 import PreviewTable from "./PreviewTable";
@@ -55,6 +56,7 @@ export const ImportStatement = () => {
   const categories = useAppSelector(selectAllCategories);
 
   const [bankName, setBankName] = useState("Bank of Baroda");
+  const [accountID, setAccountID] = useState("");
   const [file, setFile] = useState(null);
   const [password, setPassword] = useState("");
   const [rememberPassword, setRememberPassword] = useState(true);
@@ -265,12 +267,14 @@ export const ImportStatement = () => {
     setNotice(null);
 
     const totals = { imported: 0, duplicates: 0, failed: 0 };
+    let accountLabel = "";
 
     try {
       for (const batch of chunk(selected, CONFIRM_BATCH_SIZE)) {
         const response = await confirmStatementRows({
           bankName,
           fileName: file?.name,
+          ...(accountID ? { bankAccountID: accountID } : {}),
           transactions: batch.map((row) => ({
             date: row.date,
             type: row.type,
@@ -284,6 +288,11 @@ export const ImportStatement = () => {
         });
 
         const data = response?.data?.data;
+
+        if (data?.bankAccount) {
+          accountLabel = `${data.bankAccount.bankName} ${data.bankAccount.maskedNumber}`;
+        }
+
         totals.imported += data?.imported || 0;
         totals.duplicates += data?.duplicates || 0;
         totals.failed += data?.failed || 0;
@@ -315,7 +324,7 @@ export const ImportStatement = () => {
 
       setNotice({
         tone: totals.failed > 0 ? "warning" : "success",
-        text: `${totals.imported} transactions imported. ${totals.duplicates} duplicates skipped. ${totals.failed} rows could not be saved.`,
+        text: `${totals.imported} transactions imported${accountLabel ? ` to ${accountLabel}` : ""}. ${totals.duplicates} duplicates skipped. ${totals.failed} rows could not be saved.`,
       });
     } catch (error) {
       setNotice({ tone: "error", text: statementErrorMessage(error) });
@@ -427,6 +436,13 @@ export const ImportStatement = () => {
           </div>
         </section>
       )}
+
+      <AccountPicker
+        bankName={bankName}
+        value={accountID}
+        onChange={setAccountID}
+        disabled={busy}
+      />
 
       <UploadCard
         bankName={bankName}
