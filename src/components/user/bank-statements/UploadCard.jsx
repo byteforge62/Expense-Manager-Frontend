@@ -94,7 +94,7 @@ export const UploadCard = ({
                   type="button"
                   onClick={() => onDeleteVault(entry.bankName)}
                   aria-label={`Delete saved password for ${entry.bankName}`}
-                  className="ml-0.5 rounded-full p-0.5 text-emerald-700 hover:bg-emerald-100 hover:text-destructive"
+                  className="ml-0.5 rounded-full p-1 text-emerald-700 hover:bg-emerald-100 hover:text-destructive"
                 >
                   <FiTrash2 size={10} />
                 </button>
@@ -153,7 +153,7 @@ export const UploadCard = ({
             <select
               value={bankName}
               onChange={(event) => onBankChange(event.target.value)}
-              className="mt-1 w-full rounded-md border border-border bg-background px-2.5 py-2 text-xs text-card-foreground focus:border-primary focus:outline-none"
+              className="mt-1 min-h-10 w-full rounded-md border border-border bg-background px-2.5 py-2 text-xs text-card-foreground focus:border-primary focus:outline-none"
             >
               {BANKS.map((bank) => (
                 <option key={bank} value={bank}>
@@ -173,7 +173,7 @@ export const UploadCard = ({
               onChange={(event) => onPasswordChange(event.target.value)}
               placeholder="Statement password"
               autoComplete="new-password"
-              className="mt-1 w-full rounded-md border border-border bg-background px-2.5 py-2 text-xs text-card-foreground focus:border-primary focus:outline-none"
+              className="mt-1 min-h-10 w-full rounded-md border border-border bg-background px-2.5 py-2 text-xs text-card-foreground focus:border-primary focus:outline-none"
             />
           </label>
 
@@ -228,7 +228,7 @@ export const UploadCard = ({
                     onProfileChange("firstName", event.target.value)
                   }
                   placeholder="Rahul"
-                  className="mt-0.5 w-full rounded border border-border bg-background px-2 py-1 text-[11px] text-card-foreground focus:border-primary focus:outline-none"
+                  className="mt-0.5 min-h-9 w-full rounded border border-border bg-background px-2 py-1 text-[11px] text-card-foreground focus:border-primary focus:outline-none"
                 />
               </label>
               <label className="block">
@@ -239,7 +239,7 @@ export const UploadCard = ({
                   value={profile.dob}
                   onChange={(event) => onProfileChange("dob", event.target.value)}
                   placeholder="DD/MM/YYYY"
-                  className="mt-0.5 w-full rounded border border-border bg-background px-2 py-1 text-[11px] text-card-foreground focus:border-primary focus:outline-none"
+                  className="mt-0.5 min-h-9 w-full rounded border border-border bg-background px-2 py-1 text-[11px] text-card-foreground focus:border-primary focus:outline-none"
                 />
               </label>
               <label className="block">
@@ -253,7 +253,7 @@ export const UploadCard = ({
                   }
                   placeholder="9876"
                   inputMode="numeric"
-                  className="mt-0.5 w-full rounded border border-border bg-background px-2 py-1 text-[11px] text-card-foreground focus:border-primary focus:outline-none"
+                  className="mt-0.5 min-h-9 w-full rounded border border-border bg-background px-2 py-1 text-[11px] text-card-foreground focus:border-primary focus:outline-none"
                 />
               </label>
             </div>
