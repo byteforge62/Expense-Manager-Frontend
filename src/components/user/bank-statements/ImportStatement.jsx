@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { FiKey, FiUnlock } from "react-icons/fi";
+import {
+  FiCheckCircle,
+  FiFileText,
+  FiInbox,
+  FiKey,
+  FiUnlock,
+  FiUploadCloud,
+} from "react-icons/fi";
 
 import { useSearchParams } from "react-router-dom";
 import { useStore } from "react-redux";
@@ -74,6 +81,8 @@ export const ImportStatement = () => {
   const [importedMailKeys, setImportedMailKeys] = useState([]);
   // Bumped after a confirm so the saved rows and totals reload.
   const [ledgerRefresh, setLedgerRefresh] = useState(0);
+  // One statement source at a time: an uploaded file, or a mail attachment.
+  const [source, setSource] = useState("file");
   const [retryPassword, setRetryPassword] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -355,23 +364,39 @@ export const ImportStatement = () => {
 
   return (
     <div className="space-y-3 text-card-foreground">
-      <header className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h1 className="font-[var(--font-display)] text-lg font-semibold tracking-tight">
-            Import statement
-          </h1>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            Upload a bank statement, review the parsed rows, then add the ones
-            you want to FinTrack.
-          </p>
+      <header className="overflow-hidden rounded-xl border border-border bg-card">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/20">
+              <FiUploadCloud size={16} />
+            </span>
+            <div>
+              <h1 className="font-[var(--font-display)] text-lg font-semibold tracking-tight">
+                Import statement
+              </h1>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Choose the account, add the statement, then review the rows
+                before they reach your ledger.
+              </p>
+            </div>
+          </div>
+
+          {result && (
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-medium text-emerald-700">
+              <FiCheckCircle size={12} />
+              Last import: {result.imported} saved · {result.duplicates}{" "}
+              duplicates · {result.failed} failed
+            </div>
+          )}
         </div>
 
-        {result && (
-          <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-medium text-emerald-700">
-            Last import: {result.imported} saved • {result.duplicates} duplicates
-            • {result.failed} failed
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-muted/40 px-4 py-1.5 text-[11px] text-muted-foreground">
+          <span>CSV or PDF, up to 5 MB</span>
+          <span aria-hidden="true">·</span>
+          <span>Password-protected PDFs supported</span>
+          <span aria-hidden="true">·</span>
+          <span>Nothing is saved until you confirm</span>
+        </div>
       </header>
 
       {notice && (
@@ -440,52 +465,97 @@ export const ImportStatement = () => {
       )}
 
       <AccountPicker
+        step={1}
         bankName={bankName}
         value={accountID}
         onChange={setAccountID}
         disabled={busy}
       />
 
-      <UploadCard
-        bankName={bankName}
-        onBankChange={(value) => {
-          setBankName(value);
-          setUseSavedPassword(false);
-        }}
-        file={file}
-        onFileChange={(value) => {
-          setFile(value);
-          resetPreview();
-          setNotice(null);
-          setPasswordPrompt(null);
-        }}
-        password={password}
-        onPasswordChange={setPassword}
-        rememberPassword={rememberPassword}
-        onRememberChange={setRememberPassword}
-        useSavedPassword={useSavedPassword}
-        onUseSavedChange={setUseSavedPassword}
-        vaults={vaults}
-        onDeleteVault={handleDeleteVault}
-        profile={profile}
-        onProfileChange={handleProfileChange}
-        onParse={() => handleParse()}
-        busy={busy}
-      />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div
+          role="group"
+          aria-label="Statement source"
+          className="inline-flex rounded-lg border border-border bg-muted/60 p-0.5"
+        >
+          <button
+            type="button"
+            onClick={() => setSource("file")}
+            aria-pressed={source === "file"}
+            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+              source === "file"
+                ? "bg-card text-card-foreground shadow-sm"
+                : "text-muted-foreground hover:text-card-foreground"
+            }`}
+          >
+            <FiFileText size={11} />
+            Upload file
+          </button>
+          <button
+            type="button"
+            onClick={() => setSource("gmail")}
+            aria-pressed={source === "gmail"}
+            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+              source === "gmail"
+                ? "bg-card text-card-foreground shadow-sm"
+                : "text-muted-foreground hover:text-card-foreground"
+            }`}
+          >
+            <FiInbox size={11} />
+            From Gmail
+          </button>
+        </div>
 
-      <GmailImportCard
-        bankName={bankName}
-        password={password}
-        importedKeys={importedMailKeys}
-        onPreview={(data, source) => {
-          applyPreview(data);
-          setMailSource(source || null);
-          setNotice(null);
-        }}
-      />
+        <p className="text-[11px] text-muted-foreground">
+          Pick one source. You can switch at any time.
+        </p>
+      </div>
+
+      {source === "file" ? (
+        <UploadCard
+          step={2}
+          bankName={bankName}
+          onBankChange={(value) => {
+            setBankName(value);
+            setUseSavedPassword(false);
+          }}
+          file={file}
+          onFileChange={(value) => {
+            setFile(value);
+            resetPreview();
+            setNotice(null);
+            setPasswordPrompt(null);
+          }}
+          password={password}
+          onPasswordChange={setPassword}
+          rememberPassword={rememberPassword}
+          onRememberChange={setRememberPassword}
+          useSavedPassword={useSavedPassword}
+          onUseSavedChange={setUseSavedPassword}
+          vaults={vaults}
+          onDeleteVault={handleDeleteVault}
+          profile={profile}
+          onProfileChange={handleProfileChange}
+          onParse={() => handleParse()}
+          busy={busy}
+        />
+      ) : (
+        <GmailImportCard
+          step={2}
+          bankName={bankName}
+          password={password}
+          importedKeys={importedMailKeys}
+          onPreview={(data, mail) => {
+            applyPreview(data);
+            setMailSource(mail || null);
+            setNotice(null);
+          }}
+        />
+      )}
 
       {rows.length > 0 && (
         <PreviewTable
+          step={3}
           rows={rows}
           summary={summary}
           categories={categories}

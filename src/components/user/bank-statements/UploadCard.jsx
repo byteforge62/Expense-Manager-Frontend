@@ -24,6 +24,7 @@ const formatBytes = (bytes) => {
 };
 
 export const UploadCard = ({
+  step,
   bankName,
   onBankChange,
   file,
@@ -60,6 +61,11 @@ export const UploadCard = ({
     <section className="rounded-xl border border-border bg-card p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
+          {step ? (
+            <span className="mb-1 inline-flex rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary ring-1 ring-primary/20">
+              Step {step}
+            </span>
+          ) : null}
           <h2 className="text-sm font-semibold text-card-foreground">
             Upload statement
           </h2>
