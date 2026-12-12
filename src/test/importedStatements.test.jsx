@@ -111,12 +111,33 @@ describe("ImportedStatements", () => {
     fireEvent.click(screen.getByRole("button", { name: /Set account/i }));
 
     await waitFor(() =>
-      expect(assignStatementAccount).toHaveBeenCalledWith("a1"),
+      expect(assignStatementAccount).toHaveBeenCalledWith("a1", {}),
     );
     expect(
       await screen.findByText(/1 row set to HDFC Bank •••• 5678\./),
     ).toBeInTheDocument();
     expect(fetchImportedRows).toHaveBeenCalledTimes(2);
+  });
+
+  test("sends the chosen filters and clears them", async () => {
+    fetchImportedRows.mockResolvedValue({ data: { data: payload } });
+
+    render(<ImportedStatements />);
+
+    await screen.findAllByText("HDFC Bank •••• 5678");
+
+    fireEvent.change(screen.getByLabelText("Filter by type"), {
+      target: { value: "CREDIT" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Apply filters/i }));
+
+    await waitFor(() =>
+      expect(fetchImportedRows).toHaveBeenLastCalledWith({ type: "CREDIT" }),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /^Clear$/i }));
+
+    await waitFor(() => expect(fetchImportedRows).toHaveBeenLastCalledWith({}));
   });
 
   test("shows the server message when the list fails", async () => {

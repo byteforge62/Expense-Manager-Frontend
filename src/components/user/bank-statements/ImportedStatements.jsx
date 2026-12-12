@@ -38,11 +38,15 @@ const accountLabel = (account) => {
   return `${account.bankName} ${account.maskedNumber}`.trim();
 };
 
+const EMPTY_FILTERS = { account: "", type: "", from: "", to: "", search: "" };
+
 export const ImportedStatements = () => {
   const [data, setData] = useState(null);
   const [savedAccounts, setSavedAccounts] = useState([]);
   const [chosenAccount, setChosenAccount] = useState("");
   const [assigning, setAssigning] = useState(false);
+  const [draft, setDraft] = useState(EMPTY_FILTERS);
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [error, setError] = useState("");
   const [note, setNote] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -52,7 +56,10 @@ export const ImportedStatements = () => {
     setError("");
 
     try {
-      const response = await fetchImportedRows();
+      const params = Object.fromEntries(
+        Object.entries(filters).filter(([, value]) => Boolean(value)),
+      );
+      const response = await fetchImportedRows(params);
 
       setData(response?.data?.data || null);
     } catch (requestError) {
@@ -60,7 +67,17 @@ export const ImportedStatements = () => {
     } finally {
       setBusy(false);
     }
-  }, []);
+  }, [filters]);
+
+  const changeFilter = (field, value) =>
+    setDraft((current) => ({ ...current, [field]: value }));
+
+  const handleApply = () => setFilters({ ...draft });
+
+  const handleClear = () => {
+    setDraft(EMPTY_FILTERS);
+    setFilters(EMPTY_FILTERS);
+  };
 
   const loadAccounts = useCallback(async () => {
     try {
@@ -85,8 +102,16 @@ export const ImportedStatements = () => {
     setAssigning(true);
     setNote(null);
 
+    // The same filters decide which rows change; the account filter is not
+    // used, because the rows that change have no account.
+    const params = Object.fromEntries(
+      Object.entries(filters).filter(
+        ([key, value]) => key !== "account" && Boolean(value),
+      ),
+    );
+
     try {
-      const response = await assignStatementAccount(chosenAccount);
+      const response = await assignStatementAccount(chosenAccount, params);
       const result = response?.data?.data;
       const updated = result?.updated || 0;
 
@@ -106,6 +131,11 @@ export const ImportedStatements = () => {
   const rows = data?.rows || [];
   const accounts = data?.accounts || [];
   const unassignedCount = accounts.find((entry) => !entry.account)?.count || 0;
+  const hasFilters = Object.values(filters).some(Boolean);
+  const fieldClass =
+    "mt-1 block rounded-md border border-border bg-card px-2 py-1.5 text-xs font-normal normal-case tracking-normal text-card-foreground focus:border-primary focus:outline-none";
+  const labelClass =
+    "text-[10px] font-semibold uppercase tracking-wide text-muted-foreground";
 
   return (
     <section className="rounded-xl border border-border bg-card p-4">
@@ -116,14 +146,102 @@ export const ImportedStatements = () => {
             Imported rows
           </h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Rows you saved from statements. The totals cover every saved row for
-            each account.
+            Rows you saved from statements, with a total for each account. The
+            totals follow the filters.
           </p>
         </div>
 
         {busy && (
           <span className="text-[11px] text-muted-foreground">Loading…</span>
         )}
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-end gap-2">
+        <label className={labelClass}>
+          Account
+          <select
+            value={draft.account}
+            onChange={(event) => changeFilter("account", event.target.value)}
+            aria-label="Filter by account"
+            className={`${fieldClass} w-48`}
+          >
+            <option value="">All accounts</option>
+            <option value="none">No account</option>
+            {savedAccounts.map((account) => (
+              <option key={account.id} value={account.id}>
+                {account.bankName} {account.maskedNumber}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className={labelClass}>
+          Type
+          <select
+            value={draft.type}
+            onChange={(event) => changeFilter("type", event.target.value)}
+            aria-label="Filter by type"
+            className={`${fieldClass} w-36`}
+          >
+            <option value="">All types</option>
+            <option value="DEBIT">Money out</option>
+            <option value="CREDIT">Money in</option>
+          </select>
+        </label>
+
+        <label className={labelClass}>
+          From
+          <input
+            type="date"
+            value={draft.from}
+            onChange={(event) => changeFilter("from", event.target.value)}
+            aria-label="From date"
+            className={fieldClass}
+          />
+        </label>
+
+        <label className={labelClass}>
+          To
+          <input
+            type="date"
+            value={draft.to}
+            onChange={(event) => changeFilter("to", event.target.value)}
+            aria-label="To date"
+            className={fieldClass}
+          />
+        </label>
+
+        <label className={labelClass}>
+          Search
+          <input
+            type="text"
+            value={draft.search}
+            onChange={(event) => changeFilter("search", event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") handleApply();
+            }}
+            placeholder="Merchant or note"
+            aria-label="Search rows"
+            className={`${fieldClass} w-44`}
+          />
+        </label>
+
+        <button
+          type="button"
+          onClick={handleApply}
+          className="rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground"
+        >
+          Apply filters
+        </button>
+
+        <button
+          type="button"
+          onClick={handleClear}
+          disabled={!hasFilters && !Object.values(draft).some(Boolean)}
+          className="rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-card-foreground disabled:opacity-50"
+        >
+          Clear
+        </button>
       </div>
 
       {error && (
@@ -137,8 +255,9 @@ export const ImportedStatements = () => {
 
       {!error && !busy && rows.length === 0 && (
         <p className="mt-3 text-xs text-muted-foreground">
-          No statement rows are saved yet. Import a statement above to see the
-          rows and the total for each account.
+          {hasFilters
+            ? "No saved rows match these filters. Clear the filters to see all rows."
+            : "No statement rows are saved yet. Import a statement above to see the rows and the total for each account."}
         </p>
       )}
 
@@ -173,8 +292,8 @@ export const ImportedStatements = () => {
             no account
           </p>
           <p className="mt-0.5 text-[10px] leading-snug text-muted-foreground">
-            Older imports have no account. Set one saved account on all of
-            them, so they show where they came from.
+            Older imports have no account. Set one saved account on the rows
+            without one, so they show where they came from.
           </p>
 
           {savedAccounts.length === 0 ? (
