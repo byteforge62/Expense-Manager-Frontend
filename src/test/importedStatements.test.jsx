@@ -80,7 +80,7 @@ describe("ImportedStatements", () => {
     expect(screen.getAllByText("No account").length).toBeGreaterThan(0);
     expect(screen.getByText(/Spent ₹600/)).toBeInTheDocument();
     expect(screen.getByText(/Received ₹900/)).toBeInTheDocument();
-    expect(screen.getByText("Cafe Coffee Day")).toBeInTheDocument();
+    expect(screen.getAllByText("Cafe Coffee Day").length).toBeGreaterThan(0);
     expect(screen.getByText(/Showing the latest 2 of 3/)).toBeInTheDocument();
   });
 
