@@ -17,6 +17,10 @@ export const importMailAttachment = (payload) =>
 export const disconnectGmail = () =>
   axiosInstance.post("/mail-import/gmail/disconnect");
 
+// Records that the user saved this attachment, so the mail list can mark it.
+export const markMailImported = (payload) =>
+  axiosInstance.post("/mail-import/gmail/mark-imported", payload);
+
 export const mailImportCode = (error) => error?.response?.data?.code || "";
 
 const BY_CODE = {

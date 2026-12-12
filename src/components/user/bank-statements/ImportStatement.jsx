@@ -16,6 +16,7 @@ import {
 import UploadCard from "./UploadCard";
 import GmailImportCard from "./GmailImportCard";
 import PreviewTable from "./PreviewTable";
+import { markMailImported } from "./gmailImportApi";
 import {
   AUTO_DETECT_BANK,
   CONFIRM_BATCH_SIZE,
@@ -66,6 +67,9 @@ export const ImportStatement = () => {
   const [result, setResult] = useState(null);
   const [notice, setNotice] = useState(null);
   const [passwordPrompt, setPasswordPrompt] = useState(null);
+  // The mail a Gmail preview came from, and the mails saved in this visit.
+  const [mailSource, setMailSource] = useState(null);
+  const [importedMailKeys, setImportedMailKeys] = useState([]);
   const [retryPassword, setRetryPassword] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -162,6 +166,8 @@ export const ImportStatement = () => {
     setBusy(true);
     setNotice(null);
     setResult(null);
+    // An uploaded file is not a mail, so no mail mark applies.
+    setMailSource(null);
 
     const formData = new FormData();
     formData.append("file", file);
@@ -283,6 +289,21 @@ export const ImportStatement = () => {
         totals.failed += data?.failed || 0;
       }
 
+      if (totals.imported > 0 && mailSource) {
+        const key = `${mailSource.messageId}:${mailSource.attachmentId}`;
+
+        setImportedMailKeys((current) =>
+          current.includes(key) ? current : [...current, key],
+        );
+
+        try {
+          await markMailImported(mailSource);
+        } catch {
+          // The rows are saved. A missed mark only hides the Imported badge.
+        }
+      }
+
+      setMailSource(null);
       setResult(totals);
       resetPreview();
       setFile(null);
@@ -437,8 +458,10 @@ export const ImportStatement = () => {
       <GmailImportCard
         bankName={bankName}
         password={password}
-        onPreview={(data) => {
+        importedKeys={importedMailKeys}
+        onPreview={(data, source) => {
           applyPreview(data);
+          setMailSource(source || null);
           setNotice(null);
         }}
       />

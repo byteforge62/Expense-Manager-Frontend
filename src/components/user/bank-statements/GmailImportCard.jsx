@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { FiInbox, FiLink2, FiMail, FiRefreshCw, FiXCircle } from "react-icons/fi";
+import {
+  FiCheckCircle,
+  FiInbox,
+  FiLink2,
+  FiMail,
+  FiRefreshCw,
+  FiXCircle,
+} from "react-icons/fi";
 
 import {
   disconnectGmail,
@@ -38,6 +45,7 @@ export const GmailImportCard = ({
   bankName,
   password,
   onPreview,
+  importedKeys = [],
   onNavigate = (url) => window.location.assign(url),
 }) => {
   const [status, setStatus] = useState(null);
@@ -145,7 +153,14 @@ export const GmailImportCard = ({
 
       const data = response?.data?.data;
 
-      onPreview?.(data);
+      // The page needs the mail this preview came from, so it can mark the
+      // mail as imported after the rows are saved.
+      onPreview?.(data, {
+        messageId: mail.messageId,
+        attachmentId: attachment.attachmentId,
+        fileName: attachment.fileName || "",
+        rowCount: data?.summary?.rowCount ?? 0,
+      });
       setNote({
         tone: "success",
         text: `${attachment.fileName || "The statement"} parsed: ${
@@ -172,6 +187,7 @@ export const GmailImportCard = ({
 
   const configured = Boolean(status?.configured);
   const connected = Boolean(status?.connected);
+  const savedKeys = new Set(importedKeys || []);
 
   return (
     <section className="rounded-xl border border-border bg-card p-4">
@@ -274,20 +290,28 @@ export const GmailImportCard = ({
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                 {mail.attachments.map((attachment) => {
                   const key = `${mail.messageId}:${attachment.attachmentId}`;
+                  const done = attachment.imported || savedKeys.has(key);
 
                   return (
-                    <button
-                      key={attachment.attachmentId}
-                      type="button"
-                      onClick={() => handleParse(mail, attachment)}
-                      disabled={Boolean(parsingKey)}
-                      className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-[11px] font-medium text-card-foreground hover:border-primary/40 hover:text-primary disabled:opacity-50"
-                    >
-                      <FiInbox size={10} />
-                      {parsingKey === key
-                        ? "Parsing…"
-                        : `${attachment.fileName} ${formatSize(attachment.size)}`}
-                    </button>
+                    <span key={attachment.attachmentId} className="inline-flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleParse(mail, attachment)}
+                        disabled={Boolean(parsingKey)}
+                        className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-[11px] font-medium text-card-foreground hover:border-primary/40 hover:text-primary disabled:opacity-50"
+                      >
+                        <FiInbox size={10} />
+                        {parsingKey === key
+                          ? "Parsing…"
+                          : `${attachment.fileName} ${formatSize(attachment.size)}`}
+                      </button>
+                      {done && (
+                        <span className="inline-flex items-center gap-0.5 rounded-full border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+                          <FiCheckCircle size={9} />
+                          Imported
+                        </span>
+                      )}
+                    </span>
                   );
                 })}
               </div>

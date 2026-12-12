@@ -119,7 +119,17 @@ describe("GmailImportCard", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /april\.pdf/i }));
 
-    await waitFor(() => expect(onPreview).toHaveBeenCalledWith(previewPayload));
+    await waitFor(() =>
+      expect(onPreview).toHaveBeenCalledWith(
+        previewPayload,
+        expect.objectContaining({
+          messageId: "msg-1",
+          attachmentId: "att-1",
+          fileName: "april.pdf",
+          rowCount: 1,
+        }),
+      ),
+    );
     expect(importMailAttachment).toHaveBeenCalledWith({
       messageId: "msg-1",
       attachmentId: "att-1",
@@ -176,6 +186,52 @@ describe("GmailImportCard", () => {
     expect(
       await screen.findByText(/removed its access at Google/i),
     ).toBeInTheDocument();
+  });
+
+  test("marks an attachment that was already imported", async () => {
+    getGmailStatus.mockResolvedValue({
+      data: { data: { configured: true, connected: true, email: "me@mail.com" } },
+    });
+    listStatementMails.mockResolvedValue({
+      data: {
+        data: {
+          scanned: 1,
+          mails: [
+            {
+              ...mail,
+              attachments: [
+                { ...mail.attachments[0], imported: true, importedAt: "2026-12-12T10:00:00.000Z" },
+              ],
+            },
+          ],
+        },
+      },
+    });
+
+    renderCard();
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: /Check statement mails/i }),
+    );
+
+    expect(await screen.findByText("Imported")).toBeInTheDocument();
+  });
+
+  test("marks an attachment saved in this visit", async () => {
+    getGmailStatus.mockResolvedValue({
+      data: { data: { configured: true, connected: true, email: "me@mail.com" } },
+    });
+    listStatementMails.mockResolvedValue({
+      data: { data: { scanned: 1, mails: [mail] } },
+    });
+
+    renderCard({ importedKeys: ["msg-1:att-1"] });
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: /Check statement mails/i }),
+    );
+
+    expect(await screen.findByText("Imported")).toBeInTheDocument();
   });
 
   test("explains a locked PDF from the mail", async () => {
