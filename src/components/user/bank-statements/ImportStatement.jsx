@@ -515,7 +515,9 @@ export const ImportStatement = () => {
         </p>
       </div>
 
-      {source === "file" ? (
+      {/* Both cards stay mounted, so a fetched mail list survives a switch.
+          Only the chosen source is shown. */}
+      <div className={source === "file" ? "" : "hidden"}>
         <UploadCard
           step={2}
           bankName={bankName}
@@ -543,7 +545,9 @@ export const ImportStatement = () => {
           onParse={() => handleParse()}
           busy={busy}
         />
-      ) : (
+      </div>
+
+      <div className={source === "gmail" ? "" : "hidden"}>
         <GmailImportCard
           step={2}
           bankName={bankName}
@@ -555,7 +559,7 @@ export const ImportStatement = () => {
             setNotice(null);
           }}
         />
-      )}
+      </div>
 
       {rows.length > 0 && (
         <PreviewTable
