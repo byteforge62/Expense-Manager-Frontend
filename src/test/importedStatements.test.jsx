@@ -1,14 +1,23 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 vi.mock("../components/user/bank-statements/statementApi", () => ({
   fetchImportedRows: vi.fn(),
+  assignStatementAccount: vi.fn(),
   statementErrorMessage: (error) =>
     error?.response?.data?.message ||
     "The statement could not be parsed. Check the file and try again.",
 }));
 
-import { fetchImportedRows } from "../components/user/bank-statements/statementApi";
+vi.mock("../components/user/bank-statements/bankAccountsApi", () => ({
+  listBankAccounts: vi.fn(),
+}));
+
+import { listBankAccounts } from "../components/user/bank-statements/bankAccountsApi";
+import {
+  assignStatementAccount,
+  fetchImportedRows,
+} from "../components/user/bank-statements/statementApi";
 import { ImportedStatements } from "../components/user/bank-statements/ImportedStatements";
 
 // Saved statement rows name the account they came from, and the totals show
@@ -55,6 +64,7 @@ const payload = {
 describe("ImportedStatements", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    listBankAccounts.mockResolvedValue({ data: { data: [account] } });
   });
 
   test("shows the account and the total for each account", async () => {
@@ -84,6 +94,29 @@ describe("ImportedStatements", () => {
     expect(
       await screen.findByText(/No statement rows are saved yet/),
     ).toBeInTheDocument();
+  });
+
+  test("sets one saved account on the rows without one", async () => {
+    fetchImportedRows.mockResolvedValue({ data: { data: payload } });
+    assignStatementAccount.mockResolvedValue({
+      data: { data: { updated: 1, account } },
+    });
+
+    render(<ImportedStatements />);
+
+    fireEvent.change(
+      await screen.findByLabelText("Account for rows without one"),
+      { target: { value: "a1" } },
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Set account/i }));
+
+    await waitFor(() =>
+      expect(assignStatementAccount).toHaveBeenCalledWith("a1"),
+    );
+    expect(
+      await screen.findByText(/1 row set to HDFC Bank •••• 5678\./),
+    ).toBeInTheDocument();
+    expect(fetchImportedRows).toHaveBeenCalledTimes(2);
   });
 
   test("shows the server message when the list fails", async () => {

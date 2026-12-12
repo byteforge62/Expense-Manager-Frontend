@@ -76,6 +76,10 @@ export const confirmStatementRows = (payload) =>
 export const fetchImportedRows = (params) =>
   axiosInstance.get("/bank-statements/imports", { params });
 
+/** Names one saved account on the saved rows that have none. */
+export const assignStatementAccount = (accountID) =>
+  axiosInstance.patch("/bank-statements/imports/account", { accountID });
+
 /** Reads the machine code an import failure carries, if any. */
 export const statementErrorCode = (error) =>
   error?.response?.data?.code || "";
