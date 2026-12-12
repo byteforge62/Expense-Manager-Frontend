@@ -80,6 +80,12 @@ export const fetchImportedRows = (params) =>
 export const assignStatementAccount = (accountID, params) =>
   axiosInstance.patch("/bank-statements/imports/account", { accountID }, { params });
 
+/** Names one saved account on one saved row. */
+export const assignRowAccount = (rowID, accountID) =>
+  axiosInstance.patch(`/bank-statements/imports/${rowID}/account`, {
+    accountID,
+  });
+
 /** Reads the machine code an import failure carries, if any. */
 export const statementErrorCode = (error) =>
   error?.response?.data?.code || "";

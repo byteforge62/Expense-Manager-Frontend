@@ -3,6 +3,7 @@ import { FiCreditCard } from "react-icons/fi";
 
 import { listBankAccounts } from "./bankAccountsApi";
 import {
+  assignRowAccount,
   assignStatementAccount,
   fetchImportedRows,
   statementErrorMessage,
@@ -45,6 +46,7 @@ export const ImportedStatements = () => {
   const [savedAccounts, setSavedAccounts] = useState([]);
   const [chosenAccount, setChosenAccount] = useState("");
   const [assigning, setAssigning] = useState(false);
+  const [savingRow, setSavingRow] = useState("");
   const [draft, setDraft] = useState(EMPTY_FILTERS);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [error, setError] = useState("");
@@ -125,6 +127,28 @@ export const ImportedStatements = () => {
       setNote({ tone: "error", text: statementErrorMessage(requestError) });
     } finally {
       setAssigning(false);
+    }
+  };
+
+  const handleRowAccount = async (rowId, accountId) => {
+    if (!accountId) return;
+
+    setSavingRow(rowId);
+    setNote(null);
+
+    try {
+      const response = await assignRowAccount(rowId, accountId);
+      const result = response?.data?.data;
+
+      setNote({
+        tone: "success",
+        text: `Row set to ${accountLabel(result?.account)}.`,
+      });
+      await load();
+    } catch (requestError) {
+      setNote({ tone: "error", text: statementErrorMessage(requestError) });
+    } finally {
+      setSavingRow("");
     }
   };
 
@@ -292,8 +316,8 @@ export const ImportedStatements = () => {
             no account
           </p>
           <p className="mt-0.5 text-[10px] leading-snug text-muted-foreground">
-            Older imports have no account. Set one saved account on the rows
-            without one, so they show where they came from.
+            Older imports have no account. Set one saved account on all of
+            them here, or pick an account on a single row in the list below.
           </p>
 
           {savedAccounts.length === 0 ? (
@@ -371,8 +395,37 @@ export const ImportedStatements = () => {
                       </p>
                     )}
                   </td>
-                  <td className="whitespace-nowrap px-2 py-2 text-[11px] text-muted-foreground">
-                    {accountLabel(row.account)}
+                  <td className="px-2 py-2">
+                    {savedAccounts.length === 0 ? (
+                      <span className="whitespace-nowrap text-[11px] text-muted-foreground">
+                        {accountLabel(row.account)}
+                      </span>
+                    ) : (
+                      <select
+                        value={row.account?.id || ""}
+                        onChange={(event) =>
+                          handleRowAccount(row.id, event.target.value)
+                        }
+                        disabled={savingRow === row.id}
+                        aria-label={`Account for the row on ${formatDate(row.date)}`}
+                        className="w-44 rounded-md border border-border bg-card px-1.5 py-1 text-[11px] text-card-foreground focus:border-primary focus:outline-none disabled:opacity-50"
+                      >
+                        <option value="">No account</option>
+                        {row.account &&
+                        !savedAccounts.some(
+                          (account) => account.id === row.account.id,
+                        ) ? (
+                          <option value={row.account.id}>
+                            {row.account.bankName}
+                          </option>
+                        ) : null}
+                        {savedAccounts.map((account) => (
+                          <option key={account.id} value={account.id}>
+                            {account.bankName} {account.maskedNumber}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                   </td>
                   <td
                     className={`whitespace-nowrap px-2 py-2 text-right font-semibold tabular-nums ${

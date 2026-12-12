@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 vi.mock("../components/user/bank-statements/statementApi", () => ({
   fetchImportedRows: vi.fn(),
   assignStatementAccount: vi.fn(),
+  assignRowAccount: vi.fn(),
   statementErrorMessage: (error) =>
     error?.response?.data?.message ||
     "The statement could not be parsed. Check the file and try again.",
@@ -15,6 +16,7 @@ vi.mock("../components/user/bank-statements/bankAccountsApi", () => ({
 
 import { listBankAccounts } from "../components/user/bank-statements/bankAccountsApi";
 import {
+  assignRowAccount,
   assignStatementAccount,
   fetchImportedRows,
 } from "../components/user/bank-statements/statementApi";
@@ -117,6 +119,26 @@ describe("ImportedStatements", () => {
       await screen.findByText(/1 row set to HDFC Bank •••• 5678\./),
     ).toBeInTheDocument();
     expect(fetchImportedRows).toHaveBeenCalledTimes(2);
+  });
+
+  test("sets the account on one row", async () => {
+    fetchImportedRows.mockResolvedValue({ data: { data: payload } });
+    assignRowAccount.mockResolvedValue({
+      data: { data: { updated: 1, account } },
+    });
+
+    render(<ImportedStatements />);
+
+    const selects = await screen.findAllByLabelText(/Account for the row on/);
+
+    fireEvent.change(selects[selects.length - 1], {
+      target: { value: "a1" },
+    });
+
+    await waitFor(() => expect(assignRowAccount).toHaveBeenCalledWith("r2", "a1"));
+    expect(
+      await screen.findByText(/Row set to HDFC Bank •••• 5678\./),
+    ).toBeInTheDocument();
   });
 
   test("sends the chosen filters and clears them", async () => {
