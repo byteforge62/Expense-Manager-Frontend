@@ -17,7 +17,6 @@ import AccountPicker from "./AccountPicker";
 import UploadCard from "./UploadCard";
 import GmailImportCard from "./GmailImportCard";
 import PreviewTable from "./PreviewTable";
-import { markMailImported } from "./gmailImportApi";
 import {
   AUTO_DETECT_BANK,
   CONFIRM_BATCH_SIZE,
@@ -275,6 +274,9 @@ export const ImportStatement = () => {
           bankName,
           fileName: file?.name,
           ...(accountID ? { bankAccountID: accountID } : {}),
+          // The server writes the Imported mark with the rows, so the page
+          // does not need a second request that a closed tab could lose.
+          ...(mailSource ? { sourceMail: mailSource } : {}),
           transactions: batch.map((row) => ({
             date: row.date,
             type: row.type,
@@ -298,18 +300,14 @@ export const ImportStatement = () => {
         totals.failed += data?.failed || 0;
       }
 
+      // The server already saved the mark with the rows. This only updates
+      // the badge on the page without a reload.
       if (totals.imported > 0 && mailSource) {
         const key = `${mailSource.messageId}:${mailSource.attachmentId}`;
 
         setImportedMailKeys((current) =>
           current.includes(key) ? current : [...current, key],
         );
-
-        try {
-          await markMailImported(mailSource);
-        } catch {
-          // The rows are saved. A missed mark only hides the Imported badge.
-        }
       }
 
       setMailSource(null);
