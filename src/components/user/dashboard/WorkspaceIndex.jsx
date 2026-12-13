@@ -195,8 +195,8 @@ export const WorkspaceIndex = () => (
         display: "grid",
         gridTemplateColumns: {
           xs: "repeat(2, minmax(0, 1fr))",
-          md: "repeat(3, minmax(0, 1fr))",
-          xl: "repeat(4, minmax(0, 1fr))",
+          sm: "repeat(3, minmax(0, 1fr))",
+          lg: "repeat(4, minmax(0, 1fr))",
         },
         gap: { xs: 0.75, md: 1 },
         mt: 1,
