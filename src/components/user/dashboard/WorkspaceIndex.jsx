@@ -114,7 +114,7 @@ const Group = ({ group, startIndex }) => (
               gridTemplateColumns: "18px minmax(0, 1fr) 12px",
               columnGap: 0.75,
               alignItems: "center",
-              py: 0.55,
+              py: { xs: 0.8, sm: 0.55 },
               borderBottom: 1,
               borderColor: "divider",
               color: "text.primary",
