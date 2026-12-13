@@ -75,11 +75,9 @@ const GROUPS = [
   },
 ];
 
-// The four writes a statement usually starts with, kept as text links so the
+// The writes the masthead does not already offer, kept as text links so the
 // index stays a page of entries and not a row of buttons.
 const CREATE_ACTIONS = [
-  { label: "Expense", to: "/private/expenses?action=add" },
-  { label: "Income", to: "/private/income?action=add" },
   { label: "Budget", to: "/private/budget?action=add" },
   { label: "Bill", to: "/private/bills" },
   { label: "Purchase", to: "/private/purchases?action=add" },
