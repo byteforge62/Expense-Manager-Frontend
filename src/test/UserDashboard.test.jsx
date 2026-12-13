@@ -326,6 +326,8 @@ describe("UserDashboard", () => {
     expect(screen.getByText(/cap weekly dining spend/i)).toBeInTheDocument();
   });
 
+  // Four insight cards are checked one after the other, and the suite is slow
+  // under coverage with two workers. It needs more than 20 s in CI.
   test("each text insight card calls its own endpoint", async () => {
     mockHappyPath();
     renderDashboard();
@@ -350,7 +352,7 @@ describe("UserDashboard", () => {
       expect(await screen.findByText(item.reply)).toBeInTheDocument();
       expect(get).toHaveBeenCalledWith(item.url, { skipGlobalLoader: true });
     }
-  }, 20000);
+  }, 60000);
 
   test("sends a chat message and shows the assistant reply", async () => {
     mockHappyPath();
