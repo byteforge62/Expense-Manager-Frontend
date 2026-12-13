@@ -41,6 +41,24 @@ import { RecentPurchases } from "./dashboard/RecentPurchases";
 
 // The central nervous system of the application
 
+// One panel language for the data bands. A wrapped section drops its own top
+// rule, so the panel edge is the only line at the top.
+const Band = ({ children, sx }) => (
+  <Box
+    sx={{
+      border: 1,
+      borderColor: "divider",
+      borderRadius: "14px",
+      bgcolor: "background.paper",
+      p: { xs: 1.75, sm: 2 },
+      "& > section": { borderTopWidth: 0, pt: 0 },
+      ...sx,
+    }}
+  >
+    {children}
+  </Box>
+);
+
 export const UserDashboard = () => {
   const dispatch = useAppDispatch();
   // A primitive, not the whole user object: profile edits cannot re-render
@@ -331,12 +349,14 @@ export const UserDashboard = () => {
         />
       ) : (
         (totalIncome > 0 || totalExpenses > 0) && (
-          <AnalysisSheet
-            trendData={trendData}
-            totalIncome={totalIncome}
-            totalExpenses={totalExpenses}
-            categoryData={categoryData}
-          />
+          <Band>
+            <AnalysisSheet
+              trendData={trendData}
+              totalIncome={totalIncome}
+              totalExpenses={totalExpenses}
+              categoryData={categoryData}
+            />
+          </Band>
         )
       )}
 
@@ -354,29 +374,28 @@ export const UserDashboard = () => {
           alignItems: "start",
         }}
       >
-        <Stack
-          spacing={{ xs: 1.75, md: 2 }}
-          sx={{ gridColumn: { lg: "span 5" }, minWidth: 0 }}
-        >
-          <MoneyFlow
-            bills={upcomingBills}
-            billsLoading={loadingPlanning}
-            purchaseSummary={purchaseSummary}
-            purchasesLoading={loadingPlanning}
-            formatCurrency={formatCurrency}
-            monthLabel={new Date().toLocaleDateString("en-IN", {
-              month: "long",
-              year: "numeric",
-            })}
-          />
+        <Band sx={{ gridColumn: { lg: "span 5" }, minWidth: 0 }}>
+          <Stack spacing={{ xs: 1.75, md: 2 }}>
+            <MoneyFlow
+              bills={upcomingBills}
+              billsLoading={loadingPlanning}
+              purchaseSummary={purchaseSummary}
+              purchasesLoading={loadingPlanning}
+              formatCurrency={formatCurrency}
+              monthLabel={new Date().toLocaleDateString("en-IN", {
+                month: "long",
+                year: "numeric",
+              })}
+            />
 
-          <RecurringOperationsCard
-            items={upcomingRecurring}
-            isLoading={loadingSecondary}
-          />
-        </Stack>
+            <RecurringOperationsCard
+              items={upcomingRecurring}
+              isLoading={loadingSecondary}
+            />
+          </Stack>
+        </Band>
 
-        <Box sx={{ gridColumn: { lg: "span 7" }, minWidth: 0 }}>
+        <Band sx={{ gridColumn: { lg: "span 7" }, minWidth: 0 }}>
           <RecentPurchases
             purchases={recentPurchases}
             summary={purchaseSummary}
@@ -384,9 +403,9 @@ export const UserDashboard = () => {
             isLoading={loadingPlanning}
             formatCurrency={formatCurrency}
           />
-        </Box>
+        </Band>
 
-        <Box sx={{ gridColumn: { lg: "span 5" }, minWidth: 0 }}>
+        <Band sx={{ gridColumn: { lg: "span 5" }, minWidth: 0 }}>
           <InsightsPanel
             riskData={riskData}
             loadingRisk={loadingRisk}
@@ -404,17 +423,19 @@ export const UserDashboard = () => {
             loadingSavings={loadingSavings}
             fetchSavingOpportunities={fetchSavingOpportunities}
           />
-        </Box>
+        </Band>
 
         <Stack
           spacing={{ xs: 1.75, md: 2 }}
           sx={{ gridColumn: { lg: "span 7" }, minWidth: 0 }}
         >
-          <InsightsHistoryCard
-            insights={allInsights}
-            isLoading={loadingHistory}
-            onRefresh={fetchAllInsights}
-          />
+          <Band>
+            <InsightsHistoryCard
+              insights={allInsights}
+              isLoading={loadingHistory}
+              onRefresh={fetchAllInsights}
+            />
+          </Band>
 
           <AssistantChatCard />
         </Stack>
