@@ -93,6 +93,14 @@ describe("ImportStatement upload failures", () => {
     expect(await screen.findByText("Not linked")).toBeInTheDocument();
   });
 
+  test("shows Could not check on the switch when the status fails", async () => {
+    getGmailStatus.mockRejectedValueOnce(new Error("Network Error"));
+
+    renderPage();
+
+    expect(await screen.findByText("Could not check")).toBeInTheDocument();
+  });
+
   test("names the file and the server code when the file never arrived", async () => {
     parseStatementFile.mockRejectedValue({
       response: {

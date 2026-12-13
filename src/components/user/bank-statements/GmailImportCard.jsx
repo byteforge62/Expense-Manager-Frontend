@@ -66,11 +66,14 @@ export const GmailImportCard = ({
       const next = response?.data?.data || null;
 
       setStatus(next);
-      statusListener.current?.(next);
+      statusListener.current?.(next, false);
     } catch (error) {
       setStatus(null);
-      statusListener.current?.(null);
-      setNote({ tone: "error", text: mailImportMessage(error) });
+      statusListener.current?.(null, true);
+      setNote({
+        tone: "error",
+        text: `Could not check the Gmail status. ${mailImportMessage(error)}`,
+      });
     }
   }, []);
 

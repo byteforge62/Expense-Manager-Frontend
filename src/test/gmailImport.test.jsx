@@ -90,8 +90,27 @@ describe("GmailImportCard", () => {
     await waitFor(() =>
       expect(onStatusChange).toHaveBeenCalledWith(
         expect.objectContaining({ connected: true, email: "me@mail.com" }),
+        false,
       ),
     );
+  });
+
+  test("reports a failed status check with the reason", async () => {
+    getGmailStatus.mockRejectedValueOnce({
+      response: { data: { message: "The mail service is down." } },
+    });
+
+    const onStatusChange = vi.fn();
+
+    renderCard({ onStatusChange });
+
+    await waitFor(() =>
+      expect(onStatusChange).toHaveBeenCalledWith(null, true),
+    );
+
+    const note = await screen.findByText(/Could not check the Gmail status/);
+
+    expect(note).toHaveTextContent(/The mail service is down\./);
   });
 
   test("hides the sign-in when the server has no Google keys", async () => {

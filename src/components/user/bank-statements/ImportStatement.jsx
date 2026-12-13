@@ -84,8 +84,9 @@ export const ImportStatement = () => {
   // One statement source at a time: an uploaded file, or a mail attachment.
   const [source, setSource] = useState("file");
   // The Gmail card tells the page when a mailbox is linked, so the switch can
-  // say so without opening the card. Null means the answer is not in yet.
-  const [gmailLinked, setGmailLinked] = useState(null);
+  // say so without opening the card. The states are "checking", "linked",
+  // "not-linked" and "failed".
+  const [gmailState, setGmailState] = useState("checking");
   const [retryPassword, setRetryPassword] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -489,7 +490,7 @@ export const ImportStatement = () => {
             type="button"
             onClick={() => setSource("file")}
             aria-pressed={source === "file"}
-            className={`inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 text-xs font-semibold transition-colors sm:min-h-0 sm:flex-none sm:py-1.5 ${
+            className={`inline-flex min-h-10 flex-1 flex-wrap items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 text-xs font-semibold transition-colors sm:min-h-0 sm:flex-none sm:py-1.5 ${
               source === "file"
                 ? "bg-card text-card-foreground shadow-sm"
                 : "text-muted-foreground hover:text-card-foreground"
@@ -502,7 +503,7 @@ export const ImportStatement = () => {
             type="button"
             onClick={() => setSource("gmail")}
             aria-pressed={source === "gmail"}
-            className={`inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 text-xs font-semibold transition-colors sm:min-h-0 sm:flex-none sm:py-1.5 ${
+            className={`inline-flex min-h-10 flex-1 flex-wrap items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 text-xs font-semibold transition-colors sm:min-h-0 sm:flex-none sm:py-1.5 ${
               source === "gmail"
                 ? "bg-card text-card-foreground shadow-sm"
                 : "text-muted-foreground hover:text-card-foreground"
@@ -511,25 +512,27 @@ export const ImportStatement = () => {
             <FiInbox size={11} />
             From Gmail
             <span
-              className={`ml-0.5 inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide ${
-                gmailLinked === true
+              className={`ml-0.5 inline-flex max-w-full items-center justify-center gap-1 rounded-full border px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide ${
+                gmailState === "linked"
                   ? "border-emerald-200 bg-emerald-50 text-emerald-700"
                   : "border-border bg-muted text-muted-foreground"
               }`}
             >
               <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  gmailLinked === true
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                  gmailState === "linked"
                     ? "bg-emerald-500"
                     : "bg-muted-foreground/60"
                 }`}
                 aria-hidden="true"
               />
-              {gmailLinked === true
+              {gmailState === "linked"
                 ? "Linked"
-                : gmailLinked === false
+                : gmailState === "not-linked"
                   ? "Not linked"
-                  : "Checking"}
+                  : gmailState === "failed"
+                    ? "Could not check"
+                    : "Checking"}
             </span>
           </button>
         </div>
@@ -577,8 +580,10 @@ export const ImportStatement = () => {
           bankName={bankName}
           password={password}
           importedKeys={importedMailKeys}
-          onStatusChange={(next) =>
-            setGmailLinked(next ? Boolean(next.connected) : null)
+          onStatusChange={(next, failed) =>
+            setGmailState(
+              failed ? "failed" : next?.connected ? "linked" : "not-linked",
+            )
           }
           onPreview={(data, mail) => {
             applyPreview(data);
