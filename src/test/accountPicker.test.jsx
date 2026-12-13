@@ -56,8 +56,16 @@ describe("AccountPicker", () => {
     });
 
     const onChange = vi.fn();
+    const onAccountsChanged = vi.fn();
 
-    render(<AccountPicker bankName="HDFC Bank" value="" onChange={onChange} />);
+    render(
+      <AccountPicker
+        bankName="HDFC Bank"
+        value=""
+        onChange={onChange}
+        onAccountsChanged={onAccountsChanged}
+      />,
+    );
 
     fireEvent.click(
       await screen.findByRole("button", { name: /Add account/i }),
@@ -74,6 +82,7 @@ describe("AccountPicker", () => {
       }),
     );
     expect(onChange).toHaveBeenCalledWith("a2");
+    expect(onAccountsChanged).toHaveBeenCalledTimes(1);
     expect(await screen.findByText(/5678 saved\./i)).toBeInTheDocument();
   });
 

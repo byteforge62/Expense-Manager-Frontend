@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useState,
+} from "react";
 import { FiCreditCard } from "react-icons/fi";
 
 import { listBankAccounts } from "./bankAccountsApi";
@@ -41,7 +47,10 @@ const accountLabel = (account) => {
 
 const EMPTY_FILTERS = { account: "", type: "", from: "", to: "", search: "" };
 
-export const ImportedStatements = () => {
+export const ImportedStatements = forwardRef(function ImportedStatements(
+  _props,
+  ref,
+) {
   const [data, setData] = useState(null);
   const [savedAccounts, setSavedAccounts] = useState([]);
   const [chosenAccount, setChosenAccount] = useState("");
@@ -97,6 +106,19 @@ export const ImportedStatements = () => {
     load();
     loadAccounts();
   }, [load, loadAccounts]);
+
+  // The account card calls this after a save or a remove, so the account
+  // lists here and in the filter show the new account at once.
+  useImperativeHandle(
+    ref,
+    () => ({
+      reload: () => {
+        loadAccounts();
+        load();
+      },
+    }),
+    [load, loadAccounts],
+  );
 
   const handleAssign = async () => {
     if (!chosenAccount) return;
@@ -489,6 +511,6 @@ export const ImportedStatements = () => {
       )}
     </section>
   );
-};
+});
 
 export default ImportedStatements;

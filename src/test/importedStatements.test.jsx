@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { createRef } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 vi.mock("../components/user/bank-statements/statementApi", () => ({
@@ -82,6 +83,21 @@ describe("ImportedStatements", () => {
     expect(screen.getByText(/Received ₹900/)).toBeInTheDocument();
     expect(screen.getAllByText("Cafe Coffee Day").length).toBeGreaterThan(0);
     expect(screen.getByText(/Showing the latest 2 of 3/)).toBeInTheDocument();
+  });
+
+  test("reloads the account lists when the page asks", async () => {
+    fetchImportedRows.mockResolvedValue({ data: { data: payload } });
+
+    const ref = createRef();
+
+    render(<ImportedStatements ref={ref} />);
+
+    await screen.findAllByText("HDFC Bank •••• 5678");
+    expect(listBankAccounts).toHaveBeenCalledTimes(1);
+
+    act(() => ref.current.reload());
+
+    await waitFor(() => expect(listBankAccounts).toHaveBeenCalledTimes(2));
   });
 
   test("says when no rows are saved", async () => {

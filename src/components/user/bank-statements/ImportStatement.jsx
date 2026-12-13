@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   FiCheckCircle,
   FiFileText,
@@ -81,6 +81,8 @@ export const ImportStatement = () => {
   const [importedMailKeys, setImportedMailKeys] = useState([]);
   // Bumped after a confirm so the saved rows and totals reload.
   const [ledgerRefresh, setLedgerRefresh] = useState(0);
+  // The saved rows section reloads its account lists when an account changes.
+  const savedRowsRef = useRef(null);
   // One statement source at a time: an uploaded file, or a mail attachment.
   const [source, setSource] = useState("file");
   // The Gmail card tells the page when a mailbox is linked, so the switch can
@@ -477,6 +479,7 @@ export const ImportStatement = () => {
         bankName={bankName}
         value={accountID}
         onChange={setAccountID}
+        onAccountsChanged={() => savedRowsRef.current?.reload()}
         disabled={busy}
       />
 
@@ -611,7 +614,7 @@ export const ImportStatement = () => {
       )}
 
       {/* A new key reloads the saved rows after each confirm. */}
-      <ImportedStatements key={ledgerRefresh} />
+      <ImportedStatements key={ledgerRefresh} ref={savedRowsRef} />
     </div>
   );
 };

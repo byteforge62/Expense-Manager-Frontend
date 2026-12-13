@@ -25,6 +25,7 @@ export const AccountPicker = ({
   bankName,
   value,
   onChange,
+  onAccountsChanged,
   disabled = false,
 }) => {
   const [accounts, setAccounts] = useState([]);
@@ -79,6 +80,7 @@ export const AccountPicker = ({
 
       setAccounts((current) => sortAccounts([...current, account]));
       onChange?.(account.id);
+      onAccountsChanged?.();
       setAdding(false);
       setLast4("");
       setNote({
@@ -106,6 +108,7 @@ export const AccountPicker = ({
         current.filter((item) => item.id !== account.id),
       );
       onChange?.("");
+      onAccountsChanged?.();
       setNote({
         tone: "success",
         text: `${account.maskedNumber} removed from your accounts.`,
