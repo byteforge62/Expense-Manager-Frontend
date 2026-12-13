@@ -64,8 +64,8 @@ export const AssistantChatCard = () => {
       <Box
         sx={{
           flex: 1,
-          minHeight: 60,
-          maxHeight: 70,
+          minHeight: 96,
+          maxHeight: 200,
           overflowY: "auto",
           pr: 1,
           display: "flex",
@@ -142,6 +142,7 @@ export const AssistantChatCard = () => {
         <TextField
           fullWidth
           size="small"
+          sx={{ minWidth: 0 }}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && sendMessage()}

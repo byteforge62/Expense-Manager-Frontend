@@ -35,7 +35,7 @@ import { AssistantChatCard } from "./dashboard/AssistantChatCard";
 import { AnalysisSheet } from "./dashboard/AnalyticsCharts";
 import { RecurringOperationsCard } from "./dashboard/RecurringOperationsCard";
 import { InsightsHistoryCard } from "./dashboard/InsightsHistoryCard";
-import { QuickActions } from "./dashboard/QuickActions";
+import { WorkspaceIndex } from "./dashboard/WorkspaceIndex";
 import { MoneyFlow } from "./dashboard/MoneyFlow";
 import { RecentPurchases } from "./dashboard/RecentPurchases";
 
@@ -310,23 +310,22 @@ export const UserDashboard = () => {
 
       <DashboardHeader />
 
-      <QuickActions />
+      <WorkspaceIndex />
 
       <Box
         sx={{
           display: "grid",
           gridTemplateColumns: {
             xs: "minmax(0, 1fr)",
-            lg: "repeat(12, minmax(0, 1fr))",
+            lg: "minmax(0, 1.9fr) minmax(0, 1fr)",
           },
-          gap: { xs: 1.5, md: 1.25 },
+          columnGap: { lg: 2.5 },
+          rowGap: { xs: 1.75, md: 2 },
           alignItems: "start",
         }}
       >
-        <Stack
-          spacing={{ xs: 1.5, md: 1.25 }}
-          sx={{ gridColumn: { lg: "span 6" }, minWidth: 0 }}
-        >
+        {/* The main sheet: position, analysis and the purchase log. */}
+        <Stack spacing={{ xs: 1.75, md: 2 }} sx={{ minWidth: 0 }}>
           <LedgerStatement
             hasActivity={hasActivity}
             netSavings={netSavings}
@@ -364,9 +363,15 @@ export const UserDashboard = () => {
           />
         </Stack>
 
+        {/* The margin column: what is due next and what the assistant sees. */}
         <Stack
-          spacing={{ xs: 1.5, md: 1.25 }}
-          sx={{ gridColumn: { lg: "span 3" }, minWidth: 0 }}
+          spacing={{ xs: 1.75, md: 2 }}
+          sx={{
+            minWidth: 0,
+            pl: { lg: 2.5 },
+            borderLeft: { lg: 1 },
+            borderColor: "divider",
+          }}
         >
           <MoneyFlow
             bills={upcomingBills}
@@ -384,12 +389,7 @@ export const UserDashboard = () => {
             items={upcomingRecurring}
             isLoading={loadingSecondary}
           />
-        </Stack>
 
-        <Stack
-          spacing={{ xs: 1.5, md: 1.25 }}
-          sx={{ gridColumn: { lg: "span 3" }, minWidth: 0 }}
-        >
           <InsightsPanel
             riskData={riskData}
             loadingRisk={loadingRisk}
