@@ -54,6 +54,24 @@ const ModeBadge = ({ mode }) => (
   </span>
 );
 
+const DuplicateChip = () => (
+  <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+    <FiAlertTriangle size={10} />
+    Already imported (duplicate)
+  </span>
+);
+
+const Amount = ({ row, className = "" }) => (
+  <p
+    className={`shrink-0 whitespace-nowrap font-semibold tabular-nums ${
+      row.type === "CREDIT" ? "text-emerald-600" : "text-destructive"
+    } ${className}`}
+  >
+    {row.type === "CREDIT" ? "+" : "−"}
+    {rupees.format(row.amount)}
+  </p>
+);
+
 export const PreviewTable = ({
   step,
   rows,
@@ -69,6 +87,26 @@ export const PreviewTable = ({
 }) => {
   const expenseCategories = categories.filter(
     (category) => category.type !== "income",
+  );
+
+  // One category list for a row, used by the phone cards and the table.
+  const renderCategory = (row, className) => (
+    <select
+      value={row.category}
+      onChange={(event) => onCategoryChange(row.index, event.target.value)}
+      aria-label={`Category for row ${row.index + 1}`}
+      className={`rounded border border-border bg-background px-1.5 text-[11px] text-card-foreground focus:border-primary focus:outline-none ${className}`}
+    >
+      {!expenseCategories.some(
+        (category) =>
+          category.name.toLowerCase() === row.category.toLowerCase(),
+      ) && <option value={row.category}>{row.category}</option>}
+      {expenseCategories.map((category) => (
+        <option key={category._id} value={category.name}>
+          {category.name}
+        </option>
+      ))}
+    </select>
   );
 
   return (
@@ -99,16 +137,80 @@ export const PreviewTable = ({
         </div>
       </div>
 
-      <div className="max-h-[520px] overflow-auto">
+      {/* Phone: one card per row, so the mode, the category and the amount
+          stay in view without a sideways scroll. */}
+      <ul className="divide-y divide-border sm:hidden">
+        {rows.map((row) => (
+          <li
+            key={row.index}
+            className={`flex items-start gap-2 px-2 py-2.5 ${
+              row.isDuplicate ? "bg-muted/30" : ""
+            }`}
+          >
+            <label className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-md hover:bg-muted has-[:disabled]:cursor-not-allowed">
+              <input
+                type="checkbox"
+                checked={row.selected}
+                disabled={row.isDuplicate}
+                onChange={() => onToggle(row.index)}
+                aria-label={`Include row ${row.index + 1}`}
+                className="h-4 w-4 accent-[var(--primary)] disabled:opacity-40"
+              />
+            </label>
+
+            <div className="min-w-0 flex-1">
+              <div className="flex items-start justify-between gap-2">
+                <input
+                  value={row.merchantOrPayee || ""}
+                  onChange={(event) =>
+                    onMerchantChange(row.index, event.target.value)
+                  }
+                  placeholder="Unnamed"
+                  aria-label={`Merchant or payee for row ${row.index + 1}`}
+                  className="min-h-10 w-full min-w-0 rounded border border-transparent bg-transparent px-1 text-sm font-medium text-card-foreground hover:border-border focus:border-primary focus:bg-background focus:outline-none"
+                />
+                <Amount row={row} className="pt-2.5 text-sm" />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5 px-1">
+                <span className="text-[11px] text-muted-foreground">
+                  {formatDate(row.date)}
+                </span>
+                <ModeBadge mode={row.paymentMode} />
+              </div>
+
+              {row.description ? (
+                <p className="mt-1 line-clamp-2 px-1 text-[10px] leading-snug text-muted-foreground">
+                  {row.description}
+                </p>
+              ) : null}
+
+              {row.isDuplicate ? (
+                <div className="mt-1 px-1">
+                  <DuplicateChip />
+                </div>
+              ) : null}
+
+              <div className="mt-1.5 px-1">
+                {renderCategory(row, "min-h-10 w-full text-xs")}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <div className="hidden max-h-[520px] overflow-auto sm:block">
         <table className="w-full min-w-[820px] border-collapse text-xs">
           <thead className="sticky top-0 z-10 bg-muted text-left text-[10px] uppercase tracking-wide text-muted-foreground">
             <tr>
               <th className="w-9 px-3 py-2 font-semibold"> </th>
               <th className="px-2 py-2 font-semibold">Date</th>
               <th className="px-2 py-2 font-semibold">Merchant / payee</th>
-              <th className="px-2 py-2 font-semibold">Mode</th>
-              <th className="px-2 py-2 font-semibold">Category</th>
-              <th className="px-2 py-2 text-right font-semibold">Amount</th>
+              <th className="w-[110px] px-2 py-2 font-semibold">Mode</th>
+              <th className="w-[150px] px-2 py-2 font-semibold">Category</th>
+              <th className="w-[116px] px-2 py-2 text-right font-semibold">
+                Amount
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -144,16 +246,16 @@ export const PreviewTable = ({
                       onMerchantChange(row.index, event.target.value)
                     }
                     placeholder="Unnamed"
+                    aria-label={`Merchant or payee for row ${row.index + 1}`}
                     className="w-full rounded border border-transparent bg-transparent px-1 py-0.5 text-xs font-medium text-card-foreground hover:border-border focus:border-primary focus:bg-background focus:outline-none"
                   />
                   <p className="mt-0.5 line-clamp-2 px-1 text-[10px] leading-snug text-muted-foreground">
                     {row.description}
                   </p>
                   {row.isDuplicate && (
-                    <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
-                      <FiAlertTriangle size={10} />
-                      Already imported (duplicate)
-                    </span>
+                    <div className="mt-1">
+                      <DuplicateChip />
+                    </div>
                   )}
                 </td>
 
@@ -162,32 +264,11 @@ export const PreviewTable = ({
                 </td>
 
                 <td className="px-2 py-2">
-                  <select
-                    value={row.category}
-                    onChange={(event) =>
-                      onCategoryChange(row.index, event.target.value)
-                    }
-                    className="w-full rounded border border-border bg-background px-1.5 py-1 text-[11px] text-card-foreground focus:border-primary focus:outline-none"
-                  >
-                    {!expenseCategories.some(
-                      (category) =>
-                        category.name.toLowerCase() === row.category.toLowerCase(),
-                    ) && <option value={row.category}>{row.category}</option>}
-                    {expenseCategories.map((category) => (
-                      <option key={category._id} value={category.name}>
-                        {category.name}
-                      </option>
-                    ))}
-                  </select>
+                  {renderCategory(row, "w-full py-1")}
                 </td>
 
-                <td
-                  className={`whitespace-nowrap px-2 py-2 text-right font-semibold tabular-nums ${
-                    row.type === "CREDIT" ? "text-emerald-600" : "text-destructive"
-                  }`}
-                >
-                  {row.type === "CREDIT" ? "+" : "−"}
-                  {rupees.format(row.amount)}
+                <td className="px-2 py-2 text-right">
+                  <Amount row={row} className="text-xs" />
                 </td>
               </tr>
             ))}
