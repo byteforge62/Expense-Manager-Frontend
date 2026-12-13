@@ -490,7 +490,7 @@ export const ImportStatement = () => {
             type="button"
             onClick={() => setSource("file")}
             aria-pressed={source === "file"}
-            className={`inline-flex min-h-10 flex-1 flex-wrap items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 text-xs font-semibold transition-colors sm:min-h-0 sm:flex-none sm:py-1.5 ${
+            className={`inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 text-xs font-semibold transition-colors sm:min-h-0 sm:flex-none sm:py-1.5 ${
               source === "file"
                 ? "bg-card text-card-foreground shadow-sm"
                 : "text-muted-foreground hover:text-card-foreground"
@@ -503,16 +503,17 @@ export const ImportStatement = () => {
             type="button"
             onClick={() => setSource("gmail")}
             aria-pressed={source === "gmail"}
-            className={`inline-flex min-h-10 flex-1 flex-wrap items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 text-xs font-semibold transition-colors sm:min-h-0 sm:flex-none sm:py-1.5 ${
+            className={`inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 text-xs font-semibold transition-colors sm:min-h-0 sm:flex-none sm:py-1.5 ${
               source === "gmail"
                 ? "bg-card text-card-foreground shadow-sm"
                 : "text-muted-foreground hover:text-card-foreground"
             }`}
           >
             <FiInbox size={11} />
-            From Gmail
+            <span className="hidden sm:inline">From Gmail</span>
+            <span className="sm:hidden">Gmail</span>
             <span
-              className={`ml-0.5 inline-flex max-w-full items-center justify-center gap-1 rounded-full border px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide ${
+              className={`ml-0.5 inline-flex max-w-full items-center justify-center gap-1 whitespace-nowrap rounded-full border px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wide ${
                 gmailState === "linked"
                   ? "border-emerald-200 bg-emerald-50 text-emerald-700"
                   : "border-border bg-muted text-muted-foreground"
