@@ -298,7 +298,7 @@ export const UserDashboard = () => {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      sx={{ display: "flex", flexDirection: "column", gap: { xs: 1.25, md: 1 } }}
+      sx={{ display: "flex", flexDirection: "column", gap: { xs: 1.75, md: 2 } }}
     >
 
       <WelcomeNotice
@@ -310,68 +310,53 @@ export const UserDashboard = () => {
 
       <DashboardHeader />
 
+      <LedgerStatement
+        hasActivity={hasActivity}
+        netSavings={netSavings}
+        totalIncome={totalIncome}
+        totalExpenses={totalExpenses}
+        savingsRate={savingsRate}
+        totalBudget={totalBudget}
+        hasFinancialData={hasFinancialData}
+        formatCurrency={formatCurrency}
+      />
+
       <WorkspaceIndex />
 
+      {loadingCharts ? (
+        <Skeleton
+          variant="rectangular"
+          height={200}
+          sx={{ borderRadius: "12px" }}
+        />
+      ) : (
+        (totalIncome > 0 || totalExpenses > 0) && (
+          <AnalysisSheet
+            trendData={trendData}
+            totalIncome={totalIncome}
+            totalExpenses={totalExpenses}
+            categoryData={categoryData}
+          />
+        )
+      )}
+
+      {/* A mosaic of uneven bands, so the page does not read as three equal
+          columns of small cards. */}
       <Box
         sx={{
           display: "grid",
           gridTemplateColumns: {
             xs: "minmax(0, 1fr)",
-            lg: "minmax(0, 1.9fr) minmax(0, 1fr)",
+            lg: "repeat(12, minmax(0, 1fr))",
           },
           columnGap: { lg: 2.5 },
-          rowGap: { xs: 1.75, md: 2 },
+          rowGap: { xs: 2, md: 2.5 },
           alignItems: "start",
         }}
       >
-        {/* The main sheet: position, analysis and the purchase log. */}
-        <Stack spacing={{ xs: 1.75, md: 2 }} sx={{ minWidth: 0 }}>
-          <LedgerStatement
-            hasActivity={hasActivity}
-            netSavings={netSavings}
-            totalIncome={totalIncome}
-            totalExpenses={totalExpenses}
-            savingsRate={savingsRate}
-            totalBudget={totalBudget}
-            hasFinancialData={hasFinancialData}
-            formatCurrency={formatCurrency}
-          />
-
-          {loadingCharts ? (
-            <Skeleton
-              variant="rectangular"
-              height={200}
-              sx={{ borderRadius: "12px" }}
-            />
-          ) : (
-            (totalIncome > 0 || totalExpenses > 0) && (
-              <AnalysisSheet
-                trendData={trendData}
-                totalIncome={totalIncome}
-                totalExpenses={totalExpenses}
-                categoryData={categoryData}
-              />
-            )
-          )}
-
-          <RecentPurchases
-            purchases={recentPurchases}
-            summary={purchaseSummary}
-            monthIncome={monthIncome}
-            isLoading={loadingPlanning}
-            formatCurrency={formatCurrency}
-          />
-        </Stack>
-
-        {/* The margin column: what is due next and what the assistant sees. */}
         <Stack
           spacing={{ xs: 1.75, md: 2 }}
-          sx={{
-            minWidth: 0,
-            pl: { lg: 2.5 },
-            borderLeft: { lg: 1 },
-            borderColor: "divider",
-          }}
+          sx={{ gridColumn: { lg: "span 5" }, minWidth: 0 }}
         >
           <MoneyFlow
             bills={upcomingBills}
@@ -389,7 +374,19 @@ export const UserDashboard = () => {
             items={upcomingRecurring}
             isLoading={loadingSecondary}
           />
+        </Stack>
 
+        <Box sx={{ gridColumn: { lg: "span 7" }, minWidth: 0 }}>
+          <RecentPurchases
+            purchases={recentPurchases}
+            summary={purchaseSummary}
+            monthIncome={monthIncome}
+            isLoading={loadingPlanning}
+            formatCurrency={formatCurrency}
+          />
+        </Box>
+
+        <Box sx={{ gridColumn: { lg: "span 5" }, minWidth: 0 }}>
           <InsightsPanel
             riskData={riskData}
             loadingRisk={loadingRisk}
@@ -407,7 +404,12 @@ export const UserDashboard = () => {
             loadingSavings={loadingSavings}
             fetchSavingOpportunities={fetchSavingOpportunities}
           />
+        </Box>
 
+        <Stack
+          spacing={{ xs: 1.75, md: 2 }}
+          sx={{ gridColumn: { lg: "span 7" }, minWidth: 0 }}
+        >
           <InsightsHistoryCard
             insights={allInsights}
             isLoading={loadingHistory}

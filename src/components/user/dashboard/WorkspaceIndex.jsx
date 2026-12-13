@@ -22,94 +22,94 @@ import {
 
 import { prefetchRoute } from "../../../routes/prefetch";
 
-// A launcher for the whole workspace: every page of FinTrack as one icon
-// tile, so the dashboard is the only map the user needs. The order follows
-// the sidebar groups so the two never disagree.
+// A dock for the whole workspace: every page of FinTrack as one icon key,
+// seven to a row, so the dashboard is the only map the user needs. Each group
+// of pages keeps its own tint so the dock has colour without noise.
 
 const FEATURES = [
   {
     label: "Income",
-    note: "Money coming in",
     to: "/private/income",
-    icon: <FiTrendingUp size={15} />,
+    icon: <FiTrendingUp size={17} />,
+    tone: "var(--positive)",
   },
   {
     label: "Expenses",
-    note: "Money going out",
     to: "/private/expenses",
-    icon: <FiTrendingDown size={15} />,
+    icon: <FiTrendingDown size={17} />,
+    tone: "var(--positive)",
   },
   {
     label: "Transactions",
-    note: "Complete statement",
     to: "/private/transactions",
-    icon: <FiList size={15} />,
+    icon: <FiList size={17} />,
+    tone: "var(--positive)",
   },
   {
     label: "Import statement",
-    note: "Read a bank file",
     to: "/private/import",
-    icon: <FiUpload size={15} />,
+    icon: <FiUpload size={17} />,
+    tone: "var(--positive)",
   },
   {
     label: "Split & groups",
-    note: "Share a cost",
     to: "/private/split-groups",
-    icon: <FiUsers size={15} />,
+    icon: <FiUsers size={17} />,
+    tone: "var(--positive)",
   },
   {
     label: "Recurring",
-    note: "Automatic entries",
     to: "/private/recurring",
-    icon: <FiRepeat size={15} />,
+    icon: <FiRepeat size={17} />,
+    tone: "var(--primary)",
   },
   {
     label: "Budgets",
-    note: "Monthly limits",
     to: "/private/budget",
-    icon: <FiTarget size={15} />,
+    icon: <FiTarget size={17} />,
+    tone: "var(--primary)",
   },
   {
     label: "Bills",
-    note: "What is due",
     to: "/private/bills",
-    icon: <FiCalendar size={15} />,
+    icon: <FiCalendar size={17} />,
+    tone: "var(--primary)",
   },
   {
     label: "Forecast",
-    note: "The next 90 days",
     to: "/private/forecast",
-    icon: <FiBarChart2 size={15} />,
+    icon: <FiBarChart2 size={17} />,
+    tone: "var(--primary)",
   },
   {
     label: "Investments",
-    note: "Holdings and returns",
     to: "/private/investments",
-    icon: <FiPieChart size={15} />,
+    icon: <FiPieChart size={17} />,
+    tone: "var(--primary)",
   },
   {
     label: "Purchases",
-    note: "What you bought",
     to: "/private/purchases",
-    icon: <FiShoppingBag size={15} />,
+    icon: <FiShoppingBag size={17} />,
+    tone: "var(--primary)",
   },
   {
     label: "Intelligence",
-    note: "Patterns and scores",
     to: "/private/financial-intelligence",
-    icon: <FiCpu size={15} />,
+    icon: <FiCpu size={17} />,
+    tone: "var(--warning)",
   },
   {
     label: "Reports",
-    note: "Export and share",
     to: "/private/reports",
-    icon: <FiFileText size={15} />,
+    icon: <FiFileText size={17} />,
+    tone: "var(--warning)",
   },
   {
     label: "Settings",
-    note: "Profile and theme",
     to: "/private/settings",
-    icon: <FiSettings size={15} />,
+    icon: <FiSettings size={17} />,
+    tone: "var(--text-muted)",
   },
 ];
 
@@ -121,11 +121,7 @@ const CREATE_ACTIONS = [
 ];
 
 export const WorkspaceIndex = () => (
-  <Box
-    component="section"
-    aria-labelledby="workspace-contents-heading"
-    sx={{ borderTop: 1, borderColor: "divider", pt: 1 }}
-  >
+  <Box component="section" aria-labelledby="workspace-contents-heading">
     <Stack
       direction={{ xs: "column", sm: "row" }}
       justifyContent="space-between"
@@ -143,7 +139,7 @@ export const WorkspaceIndex = () => (
             letterSpacing: "-0.02em",
           }}
         >
-          All features
+          Jump to
         </Typography>
         <Typography sx={{ mt: 0.15, fontSize: 11, color: "text.secondary" }}>
           Every part of FinTrack, one tap from here
@@ -166,24 +162,26 @@ export const WorkspaceIndex = () => (
               alignItems: "center",
               gap: 0.5,
               minHeight: 40,
-              px: 1.1,
+              px: 1.2,
               border: 1,
               borderColor: "divider",
-              borderRadius: "8px",
+              borderRadius: "999px",
               bgcolor: "background.paper",
               color: "text.secondary",
               fontSize: 11.5,
               fontWeight: 600,
               textDecoration: "none",
               whiteSpace: "nowrap",
-              transition: "color 140ms ease, border-color 140ms ease",
+              transition:
+                "color 140ms ease, border-color 140ms ease, background-color 140ms ease",
               "&:hover, &:focus-visible": {
-                color: "primary.main",
+                color: "primary.contrastText",
+                bgcolor: "primary.main",
                 borderColor: "primary.main",
               },
             }}
           >
-            <FiPlus size={11} aria-hidden="true" />
+            <FiPlus size={12} aria-hidden="true" />
             {action.label}
           </Box>
         ))}
@@ -194,12 +192,12 @@ export const WorkspaceIndex = () => (
       sx={{
         display: "grid",
         gridTemplateColumns: {
-          xs: "repeat(2, minmax(0, 1fr))",
-          sm: "repeat(3, minmax(0, 1fr))",
-          lg: "repeat(4, minmax(0, 1fr))",
+          xs: "repeat(4, minmax(0, 1fr))",
+          sm: "repeat(5, minmax(0, 1fr))",
+          lg: "repeat(7, minmax(0, 1fr))",
         },
-        gap: { xs: 0.75, md: 1 },
-        mt: 1,
+        gap: { xs: 0.75, sm: 1 },
+        mt: 1.25,
       }}
     >
       {FEATURES.map((item) => (
@@ -207,66 +205,67 @@ export const WorkspaceIndex = () => (
           component={RouterLink}
           key={item.to}
           to={item.to}
+          title={item.label}
           onMouseEnter={() => prefetchRoute(item.to)}
           onFocus={() => prefetchRoute(item.to)}
           sx={{
-            display: "grid",
-            gridTemplateColumns: "32px minmax(0, 1fr)",
+            display: "flex",
+            flexDirection: "column",
             alignItems: "center",
-            columnGap: 1.1,
-            minHeight: 56,
-            p: 1,
+            justifyContent: "flex-start",
+            gap: 0.9,
+            px: 0.5,
+            py: 1.25,
+            minHeight: 84,
             border: 1,
             borderColor: "divider",
-            borderRadius: "10px",
+            borderRadius: "12px",
             bgcolor: "background.paper",
             color: "text.primary",
             textDecoration: "none",
             transition:
-              "border-color 140ms ease, background-color 140ms ease, transform 140ms ease",
-            "& .feature-icon": {
-              bgcolor: "var(--surface-secondary)",
-              color: "primary.main",
-              transition: "background-color 140ms ease, color 140ms ease",
+              "transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease",
+            "& .dock-icon": {
+              color: item.tone,
+              bgcolor: `color-mix(in srgb, ${item.tone} 14%, transparent)`,
             },
             "&:hover, &:focus-visible": {
-              borderColor: "primary.main",
-              bgcolor: "action.hover",
+              transform: "translateY(-2px)",
+              borderColor: item.tone,
+              boxShadow: "0 8px 18px rgb(0 0 0 / 18%)",
             },
-            "&:hover .feature-icon, &:focus-visible .feature-icon": {
-              bgcolor: "primary.main",
-              color: "primary.contrastText",
+            "&:hover .dock-icon, &:focus-visible .dock-icon": {
+              color: "var(--background)",
+              bgcolor: item.tone,
             },
           }}
         >
           <Box
-            className="feature-icon"
+            className="dock-icon"
             aria-hidden="true"
             sx={{
-              width: 32,
-              height: 32,
-              borderRadius: "8px",
+              width: 40,
+              height: 40,
+              borderRadius: "12px",
               display: "grid",
               placeItems: "center",
+              transition:
+                "background-color 160ms ease, color 160ms ease",
             }}
           >
             {item.icon}
           </Box>
 
-          <Box sx={{ minWidth: 0 }}>
-            <Typography
-              sx={{ fontSize: 12.5, fontWeight: 600, lineHeight: 1.25 }}
-              noWrap
-            >
-              {item.label}
-            </Typography>
-            <Typography
-              sx={{ fontSize: 10, color: "text.secondary", lineHeight: 1.3 }}
-              noWrap
-            >
-              {item.note}
-            </Typography>
-          </Box>
+          <Typography
+            sx={{
+              fontSize: 10.5,
+              fontWeight: 600,
+              lineHeight: 1.2,
+              textAlign: "center",
+            }}
+          >
+            {item.label}
+          </Typography>
         </Box>
       ))}
     </Box>
