@@ -388,7 +388,7 @@ export const ImportStatement = () => {
           </div>
 
           {result && (
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-medium text-emerald-700">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-medium text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
               <FiCheckCircle size={12} />
               Last import: {result.imported} saved · {result.duplicates}{" "}
               duplicates · {result.failed} failed
@@ -416,8 +416,8 @@ export const ImportStatement = () => {
             notice.tone === "error"
               ? "border-destructive/30 bg-destructive/5 text-destructive"
               : notice.tone === "warning"
-                ? "border-amber-200 bg-amber-50 text-amber-700"
-                : "border-emerald-200 bg-emerald-50 text-emerald-700"
+                ? "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300"
+                : "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
           }`}
         >
           {notice.text}
@@ -425,7 +425,7 @@ export const ImportStatement = () => {
       )}
 
       {passwordPrompt && (
-        <section className="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+        <section className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 dark:border-amber-500/30 dark:bg-amber-500/10">
           <div className="flex items-start gap-2">
             <FiKey size={15} className="mt-0.5 shrink-0 text-amber-700" />
             <div className="min-w-0 flex-1">
@@ -450,13 +450,13 @@ export const ImportStatement = () => {
                   }}
                   placeholder="Enter the PDF password"
                   autoComplete="new-password"
-                  className="w-56 rounded-md border border-amber-300 bg-white px-2.5 py-1.5 text-xs text-card-foreground focus:border-primary focus:outline-none"
+                  className="min-h-10 w-full rounded-md border border-amber-300 bg-card px-2.5 py-1.5 text-xs text-card-foreground focus:border-primary focus:outline-none dark:border-amber-500/40 sm:w-56"
                 />
                 <button
                   type="button"
                   onClick={() => handleParse(retryPassword)}
                   disabled={busy || !retryPassword}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-50"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-50"
                 >
                   <FiUnlock size={12} />
                   {busy ? "Unlocking…" : "Unlock and parse"}
@@ -464,7 +464,7 @@ export const ImportStatement = () => {
                 <button
                   type="button"
                   onClick={() => setPasswordPrompt(null)}
-                  className="text-[11px] font-medium text-amber-700 hover:underline"
+                  className="inline-flex min-h-10 items-center px-1 text-[11px] font-medium text-amber-700 hover:underline dark:text-amber-300"
                 >
                   Dismiss
                 </button>
@@ -518,7 +518,7 @@ export const ImportStatement = () => {
             <span
               className={`ml-0.5 inline-flex max-w-full items-center justify-center gap-1 whitespace-nowrap rounded-full border px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wide ${
                 gmailState === "linked"
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
                   : "border-border bg-muted text-muted-foreground"
               }`}
             >

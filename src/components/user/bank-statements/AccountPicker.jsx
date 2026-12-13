@@ -190,7 +190,7 @@ export const AccountPicker = ({
             onChange={(event) => setNewBank(event.target.value)}
             placeholder="Bank name"
             aria-label="Bank name"
-            className="w-44 rounded-md border border-border bg-card px-2.5 py-1.5 text-xs text-card-foreground focus:border-primary focus:outline-none"
+            className="min-h-10 w-full rounded-md border border-border bg-card px-2.5 py-1.5 text-xs text-card-foreground focus:border-primary focus:outline-none sm:min-h-0 sm:w-44"
           />
           <input
             type="text"
@@ -205,13 +205,13 @@ export const AccountPicker = ({
             }}
             placeholder="Last 4 digits"
             aria-label="Last 4 digits"
-            className="w-32 rounded-md border border-border bg-card px-2.5 py-1.5 text-xs text-card-foreground focus:border-primary focus:outline-none"
+            className="min-h-10 w-28 rounded-md border border-border bg-card px-2.5 py-1.5 text-xs text-card-foreground focus:border-primary focus:outline-none sm:min-h-0 sm:w-32"
           />
           <button
             type="button"
             onClick={handleAdd}
             disabled={busy}
-            className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-50"
+            className="inline-flex min-h-10 items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-50 sm:min-h-0"
           >
             {busy ? "Saving…" : "Save account"}
           </button>
@@ -221,7 +221,7 @@ export const AccountPicker = ({
               setAdding(false);
               setNote(null);
             }}
-            className="text-[11px] font-medium text-muted-foreground hover:underline"
+            className="inline-flex min-h-10 items-center px-1 text-[11px] font-medium text-muted-foreground hover:underline sm:min-h-0"
           >
             Cancel
           </button>
@@ -234,7 +234,7 @@ export const AccountPicker = ({
           className={`mt-2 rounded-md border px-2.5 py-1.5 text-[11px] leading-snug ${
             note.tone === "error"
               ? "border-destructive/30 bg-destructive/5 text-destructive"
-              : "border-emerald-200 bg-emerald-50 text-emerald-700"
+              : "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
           }`}
         >
           {note.text}

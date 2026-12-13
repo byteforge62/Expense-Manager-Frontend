@@ -85,7 +85,7 @@ export const UploadCard = ({
             vaults.map((entry) => (
               <span
                 key={entry.bankName}
-                className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-700"
+                className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
                 title={entry.passwordHint || "Saved password"}
               >
                 <FiLock size={10} />
@@ -94,7 +94,7 @@ export const UploadCard = ({
                   type="button"
                   onClick={() => onDeleteVault(entry.bankName)}
                   aria-label={`Delete saved password for ${entry.bankName}`}
-                  className="ml-0.5 rounded-full p-1 text-emerald-700 hover:bg-emerald-100 hover:text-destructive"
+                  className="ml-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-emerald-700 hover:bg-emerald-100 hover:text-destructive dark:hover:bg-emerald-500/20"
                 >
                   <FiTrash2 size={10} />
                 </button>

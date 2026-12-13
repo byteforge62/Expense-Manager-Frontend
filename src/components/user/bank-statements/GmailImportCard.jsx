@@ -237,7 +237,7 @@ export const GmailImportCard = ({
         </div>
 
         {connected && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700">
+          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
             <FiMail size={11} />
             {status?.email || "Gmail linked"}
           </span>
@@ -245,7 +245,7 @@ export const GmailImportCard = ({
       </div>
 
       {!configured && status && (
-        <p className="mt-3 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] leading-snug text-amber-800">
+        <p className="mt-3 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] leading-snug text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
           Gmail import is not set up on this server yet. Add the Google keys to
           the backend, then reload this page.
         </p>
@@ -293,7 +293,7 @@ export const GmailImportCard = ({
             note.tone === "error"
               ? "border-destructive/30 bg-destructive/5 text-destructive"
               : note.tone === "success"
-                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
                 : "border-border bg-muted/50 text-muted-foreground"
           }`}
         >
@@ -354,7 +354,7 @@ export const GmailImportCard = ({
                           : `${attachment.fileName} ${formatSize(attachment.size)}`}
                       </button>
                       {done && (
-                        <span className="inline-flex items-center gap-0.5 rounded-full border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+                        <span className="inline-flex items-center gap-0.5 rounded-full border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
                           <FiCheckCircle size={9} />
                           Imported
                         </span>

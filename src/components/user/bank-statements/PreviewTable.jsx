@@ -2,19 +2,27 @@ import { FiAlertTriangle, FiCheck } from "react-icons/fi";
 
 // Interactive preview: nothing is saved until the user confirms.
 
+// Each mode keeps its tint in dark mode: a light pastel chip would glare on
+// the dark card. The dark pairs use a low-alpha fill and a light label.
 const MODE_STYLES = {
-  GPay: "border-sky-200 bg-sky-50 text-sky-700",
-  PhonePe: "border-violet-200 bg-violet-50 text-violet-700",
-  Paytm: "border-cyan-200 bg-cyan-50 text-cyan-700",
-  CRED: "border-slate-300 bg-slate-100 text-slate-700",
-  UPI: "border-indigo-200 bg-indigo-50 text-indigo-700",
-  IMPS: "border-amber-200 bg-amber-50 text-amber-700",
-  NEFT: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  RTGS: "border-teal-200 bg-teal-50 text-teal-700",
-  "NACH/ECS": "border-lime-200 bg-lime-50 text-lime-700",
-  "ATM Cash": "border-orange-200 bg-orange-50 text-orange-700",
-  "POS/Debit Card": "border-pink-200 bg-pink-50 text-pink-700",
-  Cheque: "border-stone-300 bg-stone-100 text-stone-700",
+  GPay: "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300",
+  PhonePe:
+    "border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-300",
+  Paytm:
+    "border-cyan-200 bg-cyan-50 text-cyan-700 dark:border-cyan-500/30 dark:bg-cyan-500/10 dark:text-cyan-300",
+  CRED: "border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-500/30 dark:bg-slate-500/15 dark:text-slate-300",
+  UPI: "border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300",
+  IMPS: "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300",
+  NEFT: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300",
+  RTGS: "border-teal-200 bg-teal-50 text-teal-700 dark:border-teal-500/30 dark:bg-teal-500/10 dark:text-teal-300",
+  "NACH/ECS":
+    "border-lime-200 bg-lime-50 text-lime-700 dark:border-lime-500/30 dark:bg-lime-500/10 dark:text-lime-300",
+  "ATM Cash":
+    "border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-orange-300",
+  "POS/Debit Card":
+    "border-pink-200 bg-pink-50 text-pink-700 dark:border-pink-500/30 dark:bg-pink-500/10 dark:text-pink-300",
+  Cheque:
+    "border-stone-300 bg-stone-100 text-stone-700 dark:border-stone-500/30 dark:bg-stone-500/15 dark:text-stone-300",
   "Bank Transfer": "border-border bg-muted text-muted-foreground",
 };
 
@@ -85,7 +93,7 @@ export const PreviewTable = ({
           <span className="rounded-md border border-border bg-muted px-2 py-1 font-medium text-muted-foreground">
             Debits {rupees.format(summary?.totalDebit || 0)}
           </span>
-          <span className="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 font-medium text-emerald-700">
+          <span className="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 font-medium text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
             Credits {rupees.format(summary?.totalCredit || 0)}
           </span>
         </div>
@@ -111,15 +119,18 @@ export const PreviewTable = ({
                   row.isDuplicate ? "bg-muted/40 text-muted-foreground" : ""
                 }`}
               >
-                <td className="px-3 py-2">
-                  <input
-                    type="checkbox"
-                    checked={row.selected}
-                    disabled={row.isDuplicate}
-                    onChange={() => onToggle(row.index)}
-                    aria-label={`Include row ${row.index + 1}`}
-                    className="h-3.5 w-3.5 accent-[var(--primary)] disabled:opacity-40"
-                  />
+                <td className="px-2 py-2 sm:px-3">
+                  {/* The label gives the small checkbox a full 32 px tap area. */}
+                  <label className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md hover:bg-muted has-[:disabled]:cursor-not-allowed">
+                    <input
+                      type="checkbox"
+                      checked={row.selected}
+                      disabled={row.isDuplicate}
+                      onChange={() => onToggle(row.index)}
+                      aria-label={`Include row ${row.index + 1}`}
+                      className="h-4 w-4 accent-[var(--primary)] disabled:opacity-40"
+                    />
+                  </label>
                 </td>
 
                 <td className="whitespace-nowrap px-2 py-2 text-[11px]">
@@ -139,7 +150,7 @@ export const PreviewTable = ({
                     {row.description}
                   </p>
                   {row.isDuplicate && (
-                    <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                    <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
                       <FiAlertTriangle size={10} />
                       Already imported (duplicate)
                     </span>
