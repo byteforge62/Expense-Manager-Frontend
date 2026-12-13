@@ -59,6 +59,8 @@ export const GmailImportCard = ({
   const [note, setNote] = useState(null);
   const [busy, setBusy] = useState("");
   const [parsingKey, setParsingKey] = useState("");
+  const [checkingStatus, setCheckingStatus] = useState(false);
+  const [statusFailed, setStatusFailed] = useState(false);
 
   const loadStatus = useCallback(async () => {
     try {
@@ -66,9 +68,11 @@ export const GmailImportCard = ({
       const next = response?.data?.data || null;
 
       setStatus(next);
+      setStatusFailed(false);
       statusListener.current?.(next, false);
     } catch (error) {
       setStatus(null);
+      setStatusFailed(true);
       statusListener.current?.(null, true);
       setNote({
         tone: "error",
@@ -80,6 +84,18 @@ export const GmailImportCard = ({
   useEffect(() => {
     loadStatus();
   }, [loadStatus]);
+
+  // A failed status check can be tried again here, without a page reload.
+  const handleRetryStatus = async () => {
+    setCheckingStatus(true);
+    setNote(null);
+
+    try {
+      await loadStatus();
+    } finally {
+      setCheckingStatus(false);
+    }
+  };
 
   const handleConnect = async () => {
     setBusy("connect");
@@ -283,6 +299,21 @@ export const GmailImportCard = ({
         >
           {note.text}
         </p>
+      )}
+
+      {statusFailed && (
+        <button
+          type="button"
+          onClick={handleRetryStatus}
+          disabled={checkingStatus}
+          className="mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-card-foreground hover:border-primary/40 hover:text-primary disabled:opacity-50 sm:min-h-0"
+        >
+          <FiRefreshCw
+            size={12}
+            className={checkingStatus ? "animate-spin" : ""}
+          />
+          {checkingStatus ? "Checking…" : "Try the status check again"}
+        </button>
       )}
 
       {connected && mails.length > 0 && (

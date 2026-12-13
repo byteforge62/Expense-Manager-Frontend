@@ -113,6 +113,38 @@ describe("GmailImportCard", () => {
     expect(note).toHaveTextContent(/The mail service is down\./);
   });
 
+  test("retries a failed status check from the card", async () => {
+    getGmailStatus
+      .mockRejectedValueOnce({
+        response: { data: { message: "The mail service is down." } },
+      })
+      .mockResolvedValueOnce({
+        data: {
+          data: {
+            provider: "gmail",
+            configured: true,
+            connected: true,
+            email: "me@mail.com",
+          },
+        },
+      });
+
+    renderCard();
+
+    expect(
+      await screen.findByText(/Could not check the Gmail status/),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: /try the status check again/i }),
+    );
+
+    expect(
+      await screen.findByRole("button", { name: /check statement mails/i }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Could not check the Gmail status/)).toBeNull();
+  });
+
   test("hides the sign-in when the server has no Google keys", async () => {
     getGmailStatus.mockResolvedValue({
       data: { data: { provider: "gmail", configured: false, connected: false } },

@@ -99,6 +99,12 @@ describe("ImportStatement upload failures", () => {
     renderPage();
 
     expect(await screen.findByText("Could not check")).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /try the status check again/i }),
+    );
+
+    expect(await screen.findByText("Linked")).toBeInTheDocument();
   });
 
   test("names the file and the server code when the file never arrived", async () => {
