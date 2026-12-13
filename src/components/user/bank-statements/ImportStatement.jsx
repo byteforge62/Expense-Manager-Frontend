@@ -84,8 +84,8 @@ export const ImportStatement = () => {
   // One statement source at a time: an uploaded file, or a mail attachment.
   const [source, setSource] = useState("file");
   // The Gmail card tells the page when a mailbox is linked, so the switch can
-  // say so without opening the card.
-  const [gmailLinked, setGmailLinked] = useState(false);
+  // say so without opening the card. Null means the answer is not in yet.
+  const [gmailLinked, setGmailLinked] = useState(null);
   const [retryPassword, setRetryPassword] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -510,15 +510,27 @@ export const ImportStatement = () => {
           >
             <FiInbox size={11} />
             From Gmail
-            {gmailLinked && (
-              <span className="ml-0.5 inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-emerald-700">
-                <span
-                  className="h-1.5 w-1.5 rounded-full bg-emerald-500"
-                  aria-hidden="true"
-                />
-                Linked
-              </span>
-            )}
+            <span
+              className={`ml-0.5 inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide ${
+                gmailLinked === true
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                  : "border-border bg-muted text-muted-foreground"
+              }`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  gmailLinked === true
+                    ? "bg-emerald-500"
+                    : "bg-muted-foreground/60"
+                }`}
+                aria-hidden="true"
+              />
+              {gmailLinked === true
+                ? "Linked"
+                : gmailLinked === false
+                  ? "Not linked"
+                  : "Checking"}
+            </span>
           </button>
         </div>
 
@@ -565,7 +577,9 @@ export const ImportStatement = () => {
           bankName={bankName}
           password={password}
           importedKeys={importedMailKeys}
-          onStatusChange={(next) => setGmailLinked(Boolean(next?.connected))}
+          onStatusChange={(next) =>
+            setGmailLinked(next ? Boolean(next.connected) : null)
+          }
           onPreview={(data, mail) => {
             applyPreview(data);
             setMailSource(mail || null);

@@ -34,6 +34,7 @@ vi.mock("../components/user/bank-statements/gmailImportApi", async (importOrigin
   };
 });
 
+import { getGmailStatus } from "../components/user/bank-statements/gmailImportApi";
 import authReducer from "../store/slices/authSlice";
 import categoryReducer from "../store/slices/categorySlice";
 import ImportStatement from "../components/user/bank-statements/ImportStatement";
@@ -80,6 +81,16 @@ describe("ImportStatement upload failures", () => {
     renderPage();
 
     expect(await screen.findByText("Linked")).toBeInTheDocument();
+  });
+
+  test("shows Not linked on the switch when no mailbox is linked", async () => {
+    getGmailStatus.mockResolvedValueOnce({
+      data: { data: { provider: "gmail", configured: true, connected: false } },
+    });
+
+    renderPage();
+
+    expect(await screen.findByText("Not linked")).toBeInTheDocument();
   });
 
   test("names the file and the server code when the file never arrived", async () => {
