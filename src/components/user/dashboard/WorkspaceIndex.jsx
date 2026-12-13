@@ -2,171 +2,123 @@ import { Link as RouterLink } from "react-router-dom";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { FiArrowUpRight, FiPlus } from "react-icons/fi";
+import {
+  FiBarChart2,
+  FiCalendar,
+  FiCpu,
+  FiFileText,
+  FiList,
+  FiPieChart,
+  FiPlus,
+  FiRepeat,
+  FiSettings,
+  FiShoppingBag,
+  FiTarget,
+  FiTrendingDown,
+  FiTrendingUp,
+  FiUpload,
+  FiUsers,
+} from "react-icons/fi";
 
 import { prefetchRoute } from "../../../routes/prefetch";
 
-// A contents page for the workspace: every page of FinTrack on one ruled
-// index, so the dashboard is the only map the user needs. The entries follow
+// A launcher for the whole workspace: every page of FinTrack as one icon
+// tile, so the dashboard is the only map the user needs. The order follows
 // the sidebar groups so the two never disagree.
 
-const GROUPS = [
+const FEATURES = [
   {
-    title: "Money",
-    items: [
-      { label: "Income", note: "Money coming in", to: "/private/income" },
-      { label: "Expenses", note: "Money going out", to: "/private/expenses" },
-      {
-        label: "Transactions",
-        note: "Complete statement",
-        to: "/private/transactions",
-      },
-      {
-        label: "Import statement",
-        note: "Read a bank file",
-        to: "/private/import",
-      },
-      {
-        label: "Split & groups",
-        note: "Share a cost",
-        to: "/private/split-groups",
-      },
-    ],
+    label: "Income",
+    note: "Money coming in",
+    to: "/private/income",
+    icon: <FiTrendingUp size={15} />,
   },
   {
-    title: "Planning",
-    items: [
-      {
-        label: "Recurring",
-        note: "Automatic entries",
-        to: "/private/recurring",
-      },
-      { label: "Budgets", note: "Monthly limits", to: "/private/budget" },
-      { label: "Bills", note: "What is due", to: "/private/bills" },
-      { label: "Forecast", note: "The next 90 days", to: "/private/forecast" },
-      {
-        label: "Investments",
-        note: "Holdings and returns",
-        to: "/private/investments",
-      },
-      {
-        label: "Purchases",
-        note: "What you bought",
-        to: "/private/purchases",
-      },
-    ],
+    label: "Expenses",
+    note: "Money going out",
+    to: "/private/expenses",
+    icon: <FiTrendingDown size={15} />,
   },
   {
-    title: "Analysis",
-    items: [
-      {
-        label: "Intelligence",
-        note: "Patterns and scores",
-        to: "/private/financial-intelligence",
-      },
-      { label: "Reports", note: "Export and share", to: "/private/reports" },
-    ],
+    label: "Transactions",
+    note: "Complete statement",
+    to: "/private/transactions",
+    icon: <FiList size={15} />,
   },
   {
-    title: "Account",
-    items: [
-      { label: "Settings", note: "Profile and theme", to: "/private/settings" },
-    ],
+    label: "Import statement",
+    note: "Read a bank file",
+    to: "/private/import",
+    icon: <FiUpload size={15} />,
+  },
+  {
+    label: "Split & groups",
+    note: "Share a cost",
+    to: "/private/split-groups",
+    icon: <FiUsers size={15} />,
+  },
+  {
+    label: "Recurring",
+    note: "Automatic entries",
+    to: "/private/recurring",
+    icon: <FiRepeat size={15} />,
+  },
+  {
+    label: "Budgets",
+    note: "Monthly limits",
+    to: "/private/budget",
+    icon: <FiTarget size={15} />,
+  },
+  {
+    label: "Bills",
+    note: "What is due",
+    to: "/private/bills",
+    icon: <FiCalendar size={15} />,
+  },
+  {
+    label: "Forecast",
+    note: "The next 90 days",
+    to: "/private/forecast",
+    icon: <FiBarChart2 size={15} />,
+  },
+  {
+    label: "Investments",
+    note: "Holdings and returns",
+    to: "/private/investments",
+    icon: <FiPieChart size={15} />,
+  },
+  {
+    label: "Purchases",
+    note: "What you bought",
+    to: "/private/purchases",
+    icon: <FiShoppingBag size={15} />,
+  },
+  {
+    label: "Intelligence",
+    note: "Patterns and scores",
+    to: "/private/financial-intelligence",
+    icon: <FiCpu size={15} />,
+  },
+  {
+    label: "Reports",
+    note: "Export and share",
+    to: "/private/reports",
+    icon: <FiFileText size={15} />,
+  },
+  {
+    label: "Settings",
+    note: "Profile and theme",
+    to: "/private/settings",
+    icon: <FiSettings size={15} />,
   },
 ];
 
-// The writes the masthead does not already offer, kept as text links so the
-// index stays a page of entries and not a row of buttons.
+// The writes the masthead does not already offer.
 const CREATE_ACTIONS = [
   { label: "Budget", to: "/private/budget?action=add" },
   { label: "Bill", to: "/private/bills" },
   { label: "Purchase", to: "/private/purchases?action=add" },
 ];
-
-const Group = ({ group, startIndex }) => (
-  <Box sx={{ minWidth: 0 }}>
-    <Typography
-      component="h3"
-      sx={{
-        pb: 0.45,
-        borderBottom: 1,
-        borderColor: "divider",
-        fontSize: 9.5,
-        fontWeight: 700,
-        letterSpacing: "0.1em",
-        textTransform: "uppercase",
-        color: "text.secondary",
-      }}
-    >
-      {group.title}
-    </Typography>
-
-    <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
-      {group.items.map((item, index) => (
-        <Box component="li" key={item.to}>
-          <Box
-            component={RouterLink}
-            to={item.to}
-            onMouseEnter={() => prefetchRoute(item.to)}
-            onFocus={() => prefetchRoute(item.to)}
-            sx={{
-              display: "grid",
-              gridTemplateColumns: "18px minmax(0, 1fr) 12px",
-              columnGap: 0.75,
-              alignItems: "center",
-              py: { xs: 0.8, sm: 0.55 },
-              borderBottom: 1,
-              borderColor: "divider",
-              color: "text.primary",
-              textDecoration: "none",
-              transition: "color 140ms ease",
-              "&:hover, &:focus-visible": { color: "primary.main" },
-              "&:hover .contents-arrow, &:focus-visible .contents-arrow": {
-                opacity: 1,
-              },
-            }}
-          >
-            <Typography
-              sx={{
-                fontSize: 9.5,
-                color: "text.secondary",
-                fontVariantNumeric: "tabular-nums",
-              }}
-            >
-              {String(startIndex + index + 1).padStart(2, "0")}
-            </Typography>
-
-            <Box sx={{ minWidth: 0 }}>
-              <Typography
-                sx={{ fontSize: 12, fontWeight: 600, lineHeight: 1.25 }}
-                noWrap
-              >
-                {item.label}
-              </Typography>
-              <Typography
-                sx={{ fontSize: 10, color: "text.secondary", lineHeight: 1.3 }}
-                noWrap
-              >
-                {item.note}
-              </Typography>
-            </Box>
-
-            <Box
-              className="contents-arrow"
-              sx={{
-                display: "flex",
-                opacity: 0.25,
-                transition: "opacity 140ms ease",
-              }}
-            >
-              <FiArrowUpRight size={11} aria-hidden="true" />
-            </Box>
-          </Box>
-        </Box>
-      ))}
-    </Box>
-  </Box>
-);
 
 export const WorkspaceIndex = () => (
   <Box
@@ -177,7 +129,7 @@ export const WorkspaceIndex = () => (
     <Stack
       direction={{ xs: "column", sm: "row" }}
       justifyContent="space-between"
-      alignItems={{ xs: "flex-start", sm: "baseline" }}
+      alignItems={{ xs: "flex-start", sm: "center" }}
       spacing={{ xs: 0.75, sm: 2 }}
     >
       <Box sx={{ minWidth: 0 }}>
@@ -191,17 +143,17 @@ export const WorkspaceIndex = () => (
             letterSpacing: "-0.02em",
           }}
         >
-          Contents
+          All features
         </Typography>
         <Typography sx={{ mt: 0.15, fontSize: 11, color: "text.secondary" }}>
-          Every part of FinTrack, one step from here
+          Every part of FinTrack, one tap from here
         </Typography>
       </Box>
 
       <Stack
         direction="row"
         aria-label="New entries"
-        sx={{ flexWrap: "wrap", columnGap: 1.75, rowGap: 0.25 }}
+        sx={{ flexWrap: "wrap", columnGap: 0.75, rowGap: 0.75 }}
       >
         {CREATE_ACTIONS.map((action) => (
           <Box
@@ -212,14 +164,23 @@ export const WorkspaceIndex = () => (
             sx={{
               display: "inline-flex",
               alignItems: "center",
-              gap: 0.4,
-              minHeight: 40,
+              gap: 0.5,
+              minHeight: 34,
+              px: 1.1,
+              border: 1,
+              borderColor: "divider",
+              borderRadius: "8px",
+              bgcolor: "background.paper",
+              color: "text.secondary",
               fontSize: 11.5,
               fontWeight: 600,
-              color: "text.secondary",
               textDecoration: "none",
               whiteSpace: "nowrap",
-              "&:hover, &:focus-visible": { color: "primary.main" },
+              transition: "color 140ms ease, border-color 140ms ease",
+              "&:hover, &:focus-visible": {
+                color: "primary.main",
+                borderColor: "primary.main",
+              },
             }}
           >
             <FiPlus size={11} aria-hidden="true" />
@@ -233,30 +194,81 @@ export const WorkspaceIndex = () => (
       sx={{
         display: "grid",
         gridTemplateColumns: {
-          xs: "minmax(0, 1fr)",
-          sm: "repeat(2, minmax(0, 1fr))",
-          lg: "repeat(3, minmax(0, 1fr))",
+          xs: "repeat(2, minmax(0, 1fr))",
+          md: "repeat(3, minmax(0, 1fr))",
+          xl: "repeat(4, minmax(0, 1fr))",
         },
-        columnGap: { xs: 0, sm: 2.5 },
-        rowGap: { xs: 1.25, lg: 0 },
-        mt: 0.75,
+        gap: { xs: 0.75, md: 1 },
+        mt: 1,
       }}
     >
-      <Group group={GROUPS[0]} startIndex={0} />
-      <Group group={GROUPS[1]} startIndex={5} />
+      {FEATURES.map((item) => (
+        <Box
+          component={RouterLink}
+          key={item.to}
+          to={item.to}
+          onMouseEnter={() => prefetchRoute(item.to)}
+          onFocus={() => prefetchRoute(item.to)}
+          sx={{
+            display: "grid",
+            gridTemplateColumns: "32px minmax(0, 1fr)",
+            alignItems: "center",
+            columnGap: 1.1,
+            minHeight: 56,
+            p: 1,
+            border: 1,
+            borderColor: "divider",
+            borderRadius: "10px",
+            bgcolor: "background.paper",
+            color: "text.primary",
+            textDecoration: "none",
+            transition:
+              "border-color 140ms ease, background-color 140ms ease, transform 140ms ease",
+            "& .feature-icon": {
+              bgcolor: "var(--surface-secondary)",
+              color: "primary.main",
+              transition: "background-color 140ms ease, color 140ms ease",
+            },
+            "&:hover, &:focus-visible": {
+              borderColor: "primary.main",
+              bgcolor: "action.hover",
+            },
+            "&:hover .feature-icon, &:focus-visible .feature-icon": {
+              bgcolor: "primary.main",
+              color: "primary.contrastText",
+            },
+          }}
+        >
+          <Box
+            className="feature-icon"
+            aria-hidden="true"
+            sx={{
+              width: 32,
+              height: 32,
+              borderRadius: "8px",
+              display: "grid",
+              placeItems: "center",
+            }}
+          >
+            {item.icon}
+          </Box>
 
-      <Stack
-        direction={{ sm: "row", lg: "column" }}
-        spacing={{ sm: 2.5, lg: 1.25 }}
-        sx={{ gridColumn: { sm: "1 / -1", lg: "auto" }, minWidth: 0 }}
-      >
-        <Box sx={{ flex: { sm: 1 }, minWidth: 0 }}>
-          <Group group={GROUPS[2]} startIndex={11} />
+          <Box sx={{ minWidth: 0 }}>
+            <Typography
+              sx={{ fontSize: 12.5, fontWeight: 600, lineHeight: 1.25 }}
+              noWrap
+            >
+              {item.label}
+            </Typography>
+            <Typography
+              sx={{ fontSize: 10, color: "text.secondary", lineHeight: 1.3 }}
+              noWrap
+            >
+              {item.note}
+            </Typography>
+          </Box>
         </Box>
-        <Box sx={{ flex: { sm: 1 }, minWidth: 0 }}>
-          <Group group={GROUPS[3]} startIndex={13} />
-        </Box>
-      </Stack>
+      ))}
     </Box>
   </Box>
 );
