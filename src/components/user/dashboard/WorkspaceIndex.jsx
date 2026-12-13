@@ -215,7 +215,7 @@ export const WorkspaceIndex = () => (
               display: "inline-flex",
               alignItems: "center",
               gap: 0.4,
-              py: 0.75,
+              minHeight: 40,
               fontSize: 11.5,
               fontWeight: 600,
               color: "text.secondary",

@@ -73,7 +73,7 @@ export const LedgerStatement = ({
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: { xs: "1fr", lg: "minmax(0, 1.4fr) minmax(0, 0.6fr)" },
+          gridTemplateColumns: { xs: "1fr", lg: "minmax(0, 1.15fr) minmax(0, 0.85fr)" },
         }}
       >
         {/* ── The balance ── */}
