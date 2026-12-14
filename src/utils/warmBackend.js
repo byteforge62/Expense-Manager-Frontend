@@ -5,29 +5,13 @@
 // awake by the time the user submits the sign-in form. The call shows no
 // spinner and no toast: a failed wake-up must not reach the user.
 const WARM_PATH = "/api/health";
-const WARM_TIMEOUT_MS = 25000;
 
 export const warmBackend = () => {
   if (typeof fetch !== "function") {
     return;
   }
 
-  const controller =
-    typeof AbortController === "function" ? new AbortController() : null;
-  const timer = controller
-    ? setTimeout(() => controller.abort(), WARM_TIMEOUT_MS)
-    : null;
-
-  fetch(WARM_PATH, {
-    method: "GET",
-    cache: "no-store",
-    credentials: "omit",
-    signal: controller?.signal,
-  })
-    .catch(() => {})
-    .finally(() => {
-      if (timer) clearTimeout(timer);
-    });
+  fetch(WARM_PATH, { cache: "no-store", credentials: "omit" }).catch(() => {});
 };
 
 export default warmBackend;
