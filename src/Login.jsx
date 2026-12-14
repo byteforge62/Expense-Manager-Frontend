@@ -38,21 +38,8 @@ export const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
 
   const submitHandler = async (data) => {
-    let wakingUpToast = null;
-
-    const wakingUpTimer = setTimeout(() => {
-      wakingUpToast = notify.info(
-        "Server is waking up",
-        "A cold start can take up to a minute.",
-        undefined,
-        { duration: Infinity },
-      );
-    }, 10000);
-
     try {
       const res = await axiosInstance.post("/user/login", data);
-      clearTimeout(wakingUpTimer);
-      if (wakingUpToast) notify.dismiss(wakingUpToast);
 
       if (res.status === 200) {
         const responseData = res.data?.data || res.data;
@@ -92,9 +79,6 @@ export const Login = () => {
         }
       }
     } catch (error) {
-      clearTimeout(wakingUpTimer);
-      if (wakingUpToast) notify.dismiss(wakingUpToast);
-
       notify.apiError(error, "Login failed");
     }
   };

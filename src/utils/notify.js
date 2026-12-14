@@ -103,10 +103,10 @@ export const describeApiError = (error, fallbackContext = "", options = {}) => {
 
   if ((status && status >= 500) || isTimeout(error) || isNetworkFailure(error)) {
     return {
-      title: "Server is waking up",
-      description: "Cold start or a dropped connection. Try again in a moment.",
+      title: "Connection problem",
+      description: "The server did not answer. Please try again.",
       action: retry,
-      duration: 8000,
+      duration: 6000,
     };
   }
 

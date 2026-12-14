@@ -60,18 +60,18 @@ describe("describeApiError", () => {
     expect(mapped.description).toContain("4.5 MB");
   });
 
-  it("maps a cold start to a retry action", () => {
+  it("maps a server error to a retry action", () => {
     const retry = vi.fn();
     const mapped = describeApiError(httpError(504), "", { retry });
 
-    expect(mapped.title).toBe("Server is waking up");
+    expect(mapped.title).toBe("Connection problem");
     expect(mapped.action).toEqual({ label: "Retry", onClick: retry });
   });
 
   it("maps a dropped connection to the same retry message", () => {
     const mapped = describeApiError({ message: "Network Error" });
 
-    expect(mapped.title).toBe("Server is waking up");
+    expect(mapped.title).toBe("Connection problem");
   });
 
   it("reports offline before any status mapping", () => {

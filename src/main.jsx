@@ -15,10 +15,15 @@ import { ThemeProvider } from "./context/ThemeContext.jsx";
 
 import App from "./App.jsx";
 import { AppToaster } from "./components/common/AppToaster.jsx";
+import { warmBackend } from "./utils/warmBackend.js";
 
 import "./index.css";
 
 injectStore(store);
+
+// The API sleeps when idle. Wake it while the page paints, so the first real
+// request does not wait for a cold start.
+warmBackend();
 createRoot(document.getElementById("root")).render(
   <BrowserRouter>
     <Provider store={store}>
