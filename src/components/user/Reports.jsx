@@ -1,8 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import axiosInstance from "../utils/axiosInstance";
 import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import {
   FiAlertCircle,
-  FiArrowDown,
   FiCheck,
   FiDownload,
   FiEye,
@@ -10,6 +21,7 @@ import {
   FiFileText,
   FiInfo,
   FiRefreshCw,
+  FiShield,
 } from "react-icons/fi";
 import PageIntro from "./PageIntro";
 
@@ -58,7 +70,24 @@ const formatDay = (value) => {
   });
 };
 
-const PREVIEW_ROWS = 25;
+const formatPercent = (value, digits = 1) => {
+  const amount = Number(value);
+  return Number.isFinite(amount) ? `${amount.toFixed(digits)}%` : "N/A";
+};
+
+const riskTone = (level) => {
+  if (level === "low") return "var(--positive)";
+  if (level === "medium") return "var(--warning)";
+  if (level === "high") return "var(--negative)";
+  return "var(--text-muted)";
+};
+
+const factorTone = (level) => {
+  if (level === "high") return "var(--negative)";
+  if (level === "medium") return "var(--warning)";
+  if (level === "low") return "var(--positive)";
+  return "var(--primary)";
+};
 
 const pageCard = {
   borderRadius: "14px",
@@ -68,24 +97,26 @@ const pageCard = {
 };
 
 const includedItems = [
-  "Total income and total expenses",
-  "Balance (income minus expenses)",
-  "Detailed expense records with dates",
-  "A note when records pass the PDF limit",
+  "Totals, balance and savings rate",
+  "12-month income and expense graph",
+  "Balance trend and category mix",
+  "Health score, risk level and risk factors",
+  "Budget use, unpaid bills and recurring plans",
+  "Unusual activity, next steps and tips",
 ];
 
 const tips = [
   {
-    title: "Add records first",
-    body: "The report reads your saved income and expenses. Add missing entries before you preview.",
+    title: "Read the risk level first",
+    body: "The score and risk factors show where money is tight before you look at single records.",
+  },
+  {
+    title: "Use the graphs to spot change",
+    body: "Compare income with expenses over 12 months. The balance line shows if savings grow or fall.",
   },
   {
     title: "Preview, then download",
-    body: "Check the totals and latest records in the preview. The PDF uses the same data.",
-  },
-  {
-    title: "Totals cover every record",
-    body: "The PDF lists up to 1,000 recent expenses. Totals still include all of your records.",
+    body: "The preview and the PDF use the same analysed report, built from your latest records.",
   },
 ];
 
@@ -202,17 +233,33 @@ const Reports = () => {
     }
   };
 
-  const expenses = Array.isArray(preview?.expenses) ? preview.expenses : [];
-  const shownExpenses = expenses.slice(0, PREVIEW_ROWS);
-  const hiddenPreviewRows = Math.max(0, expenses.length - shownExpenses.length);
-  const totalCount = Number(preview?.expenseCount) || expenses.length;
-  const balanceNegative = Number(preview?.balance) < 0;
+  const summary = preview?.summary || {};
+  const health = preview?.health || {};
+  const monthly = Array.isArray(preview?.monthly) ? preview.monthly : [];
+  const categories = Array.isArray(preview?.categories) ? preview.categories : [];
+  const incomeSources = Array.isArray(preview?.incomeSources)
+    ? preview.incomeSources
+    : [];
+  const budgets = Array.isArray(preview?.budgets) ? preview.budgets : [];
+  const obligations = preview?.obligations || {};
+  const anomalies = Array.isArray(preview?.anomalies) ? preview.anomalies : [];
+  const recommendations = Array.isArray(preview?.recommendations)
+    ? preview.recommendations
+    : [];
+  const reportTips = Array.isArray(preview?.tips) ? preview.tips : [];
+  const records = preview?.records || {};
+  const latestRecords = Array.isArray(records.latest) ? records.latest : [];
+  const factors = Array.isArray(health.factors) ? health.factors : [];
+  const confidence = preview?.confidence || null;
+
+  const balanceNegative = Number(summary.balance) < 0;
+  const maxCategory = Math.max(1, ...categories.map((item) => Number(item.amount) || 0));
 
   return (
     <div className="space-y-5 pb-8 text-[var(--text-primary)]">
       <PageIntro
         title="Reports"
-        description="Download a PDF summary of your financial activity"
+        description="A full financial report with graphs, risk checks and tips"
         action={
           <button
             type="button"
@@ -223,7 +270,7 @@ const Reports = () => {
           >
             {previewLoading ? (
               <>
-                <FiRefreshCw size={14} className="animate-spin" /> Preparing…
+                <FiRefreshCw size={14} className="animate-spin" /> Analysing…
               </>
             ) : previewOpen ? (
               <>
@@ -238,7 +285,7 @@ const Reports = () => {
         }
       />
 
-      {/* ── Desk: what the file holds, its limits, and how to use it ── */}
+      {/* ── Desk: what the engine adds, and how to read it ── */}
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
         <section
           aria-labelledby="report-file-heading"
@@ -257,8 +304,9 @@ const Reports = () => {
                 Financial report
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                One PDF built from your saved income and expenses. Preview it
-                first, check the figures, then download.
+                Not a copy of your ledger. The report engine analyses your
+                records and builds one PDF with graphs, risk checks and clear
+                next steps.
               </p>
             </div>
           </div>
@@ -282,8 +330,9 @@ const Reports = () => {
           <div className="mt-4 flex items-start gap-2 rounded-[10px] border border-[color-mix(in_srgb,var(--primary)_18%,transparent)] bg-[color-mix(in_srgb,var(--primary)_5%,transparent)] px-3 py-2.5 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
             <FiInfo size={13} className="mt-0.5 flex-shrink-0 text-[var(--primary)]" />
             <span>
-              The report is private to your account. It has no charts or budget
-              sections, only the totals and expense records listed here.
+              The report is private to your account. It reads your income,
+              expenses, budgets, bills and recurring plans each time you
+              preview it.
             </span>
           </div>
         </section>
@@ -328,7 +377,7 @@ const Reports = () => {
         </section>
       </div>
 
-      {/* ── Live preview sheet ── */}
+      {/* ── Live report preview ── */}
       {previewOpen && (
         <section
           aria-label="Report preview"
@@ -341,13 +390,11 @@ const Reports = () => {
                 <FiFileText size={14} />
               </span>
               <div className="min-w-0">
-                <p className="truncate text-xs font-semibold">
-                  Report preview
-                </p>
+                <p className="truncate text-xs font-semibold">Report preview</p>
                 <p className="truncate text-[11px] text-[var(--text-secondary)]">
                   {preview?.generatedAt
-                    ? `Prepared ${formatDay(preview.generatedAt)}`
-                    : "The same data the PDF uses"}
+                    ? `Analysed ${formatDay(preview.generatedAt)}`
+                    : "The same report the PDF uses"}
                 </p>
               </div>
             </div>
@@ -398,33 +445,28 @@ const Reports = () => {
           {previewLoading && (
             <div className="space-y-3 p-4 sm:p-5" aria-live="polite">
               <p className="text-xs text-[var(--text-secondary)]">
-                Reading your records…
+                Analysing your income, spending, budgets and risk…
               </p>
-              <div className="grid gap-3 sm:grid-cols-3">
-                {[1, 2, 3].map((item) => (
+              <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                {[1, 2, 3, 4].map((item) => (
                   <div
                     key={item}
                     className="h-16 animate-pulse rounded-[12px] border border-[var(--border)] bg-[var(--surface-secondary)]"
                   />
                 ))}
               </div>
-              <div className="h-40 animate-pulse rounded-[12px] border border-[var(--border)] bg-[var(--surface-secondary)]" />
+              <div className="h-56 animate-pulse rounded-[12px] border border-[var(--border)] bg-[var(--surface-secondary)]" />
             </div>
           )}
 
           {!previewLoading && previewError && (
-            <div
-              role="alert"
-              className="flex flex-col items-start gap-3 p-4 sm:p-5"
-            >
+            <div role="alert" className="flex flex-col items-start gap-3 p-4 sm:p-5">
               <div className="flex items-start gap-2.5">
                 <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[9px] bg-[color-mix(in_srgb,var(--negative)_10%,transparent)] text-[var(--negative)]">
                   <FiAlertCircle size={15} />
                 </span>
                 <div>
-                  <p className="text-sm font-semibold">
-                    Report preview unavailable
-                  </p>
+                  <p className="text-sm font-semibold">Report preview unavailable</p>
                   <p className="mt-0.5 text-xs leading-relaxed text-[var(--text-secondary)]">
                     {previewError}
                   </p>
@@ -446,15 +488,18 @@ const Reports = () => {
           )}
 
           {!previewLoading && !previewError && preview && (
-            <div className="p-4 sm:p-5">
-              {/* Totals strip */}
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <div className="space-y-5 p-4 sm:p-5">
+              {/* Totals */}
+              <div className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2 lg:grid-cols-4">
                 <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface-secondary)] px-3.5 py-3">
                   <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
                     Total income
                   </p>
                   <p className="mt-1 font-[var(--font-display)] text-lg font-bold tabular-nums text-[var(--positive)]">
-                    {formatINR(preview.totalIncome)}
+                    {formatINR(summary.totalIncome)}
+                  </p>
+                  <p className="mt-0.5 text-[10.5px] text-[var(--text-muted)]">
+                    {Number(summary.incomeCount) || 0} records
                   </p>
                 </div>
                 <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface-secondary)] px-3.5 py-3">
@@ -462,7 +507,10 @@ const Reports = () => {
                     Total expenses
                   </p>
                   <p className="mt-1 font-[var(--font-display)] text-lg font-bold tabular-nums text-[var(--negative)]">
-                    {formatINR(preview.totalExpense)}
+                    {formatINR(summary.totalExpense)}
+                  </p>
+                  <p className="mt-0.5 text-[10.5px] text-[var(--text-muted)]">
+                    {Number(summary.expenseCount) || 0} records
                   </p>
                 </div>
                 <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface-secondary)] px-3.5 py-3">
@@ -472,73 +520,411 @@ const Reports = () => {
                   <p
                     className="mt-1 font-[var(--font-display)] text-lg font-bold tabular-nums"
                     style={{
-                      color: balanceNegative
-                        ? "var(--negative)"
-                        : "var(--text-primary)",
+                      color: balanceNegative ? "var(--negative)" : "var(--text-primary)",
                     }}
                   >
-                    {formatINR(preview.balance)}
+                    {formatINR(summary.balance)}
+                  </p>
+                  <p className="mt-0.5 text-[10.5px] text-[var(--text-muted)]">
+                    Income minus expenses
+                  </p>
+                </div>
+                <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface-secondary)] px-3.5 py-3">
+                  <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                    Savings rate
+                  </p>
+                  <p className="mt-1 font-[var(--font-display)] text-lg font-bold tabular-nums text-[var(--primary)]">
+                    {summary.savingsRate === null || summary.savingsRate === undefined
+                      ? "N/A"
+                      : formatPercent(summary.savingsRate)}
+                  </p>
+                  <p className="mt-0.5 text-[10.5px] text-[var(--text-muted)]">
+                    Avg spend {formatINR(summary.avgMonthlyExpense)} / month
                   </p>
                 </div>
               </div>
 
-              {/* Records */}
-              <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-[var(--font-display)] text-sm font-bold">
-                  Detailed expenses
-                </h3>
-                <p className="text-[11px] text-[var(--text-secondary)]">
-                  {expenses.length === 0
-                    ? "No expense records"
-                    : `Showing ${shownExpenses.length} of ${expenses.length} records${
-                        totalCount > expenses.length
-                          ? ` · ${totalCount} total in your ledger`
-                          : ""
-                      }`}
-                </p>
+              {/* Health and risk */}
+              <div className="grid gap-3 lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)]">
+                <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface-secondary)] p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                      Health and risk
+                    </p>
+                    <span
+                      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
+                      style={{
+                        color: riskTone(health.riskLevel),
+                        background: `color-mix(in srgb, ${riskTone(health.riskLevel)} 12%, transparent)`,
+                      }}
+                    >
+                      <FiShield size={10} /> {health.riskLevel || "unknown"} risk
+                    </span>
+                  </div>
+                  <div className="mt-3 flex items-baseline gap-1.5">
+                    <span className="font-[var(--font-display)] text-4xl font-bold tabular-nums">
+                      {Number.isFinite(Number(health.score)) ? Math.round(Number(health.score)) : "—"}
+                    </span>
+                    <span className="text-xs text-[var(--text-muted)]">/ 100</span>
+                  </div>
+                  <p className="mt-1.5 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                    {health.riskSummary || "Risk is based on your income, expenses and budgets."}
+                  </p>
+                  {Array.isArray(health.components) && health.components.length > 0 && (
+                    <div className="mt-3 space-y-1.5 border-t border-dashed border-[var(--border)] pt-3">
+                      {health.components.slice(0, 4).map((component) => (
+                        <div key={component.name} className="flex items-center justify-between gap-2 text-[11px]">
+                          <span className="truncate text-[var(--text-secondary)]">
+                            {component.name}
+                          </span>
+                          <span className="font-semibold tabular-nums">
+                            {Math.round(Number(component.score) || 0)}%
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="rounded-[12px] border border-[var(--border)] p-4">
+                  <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                    Risk factors
+                  </p>
+                  {factors.length === 0 ? (
+                    <p className="mt-2 text-xs text-[var(--text-secondary)]">
+                      No risk factors were found for this period.
+                    </p>
+                  ) : (
+                    <ul className="mt-2.5 space-y-2.5">
+                      {factors.map((factor) => (
+                        <li key={factor.title} className="flex items-start gap-2.5">
+                          <span
+                            className="mt-1 h-2 w-2 flex-shrink-0 rounded-full"
+                            style={{ background: factorTone(factor.level) }}
+                          />
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold">{factor.title}</p>
+                            {factor.detail && (
+                              <p className="mt-0.5 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                                {factor.detail}
+                              </p>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
               </div>
 
-              {expenses.length === 0 ? (
-                <p className="mt-2 rounded-[12px] border border-dashed border-[var(--border)] px-4 py-6 text-center text-xs text-[var(--text-secondary)]">
-                  Your ledger has income but no expenses yet. The PDF will list
-                  the totals only.
-                </p>
-              ) : (
-                <ul className="mt-2 divide-y divide-[var(--border)] rounded-[12px] border border-[var(--border)]">
-                  {shownExpenses.map((expense) => (
-                    <li
-                      key={expense.id}
-                      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-3 py-2.5 sm:grid-cols-[minmax(0,1fr)_110px_120px]"
-                    >
-                      <span className="truncate text-xs font-medium">
-                        {expense.description || "Expense"}
+              {/* Charts */}
+              <div className="grid gap-3 xl:grid-cols-2">
+                <div className="min-w-0 rounded-[12px] border border-[var(--border)] p-4">
+                  <p className="font-[var(--font-display)] text-sm font-bold">
+                    Monthly cash flow
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                    Income and expenses over the last 12 months
+                  </p>
+                  <div className="mt-3 h-56 w-full [&_.recharts-wrapper]:!w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={monthly} margin={{ top: 4, right: 4, left: -18, bottom: 0 }}>
+                        <CartesianGrid strokeDasharray="3 7" stroke="var(--border)" vertical={false} />
+                        <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--text-muted)" }} tickLine={false} axisLine={false} />
+                        <YAxis tick={{ fontSize: 10, fill: "var(--text-muted)" }} tickLine={false} axisLine={false} tickFormatter={(v) => (Math.abs(v) >= 1000 ? `${Math.round(v / 1000)}k` : v)} />
+                        <Tooltip formatter={(value) => formatINR(value)} contentStyle={{ fontSize: 11, borderRadius: 10 }} />
+                        <Legend wrapperStyle={{ fontSize: 11 }} />
+                        <Bar dataKey="income" name="Income" fill="var(--positive)" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="expense" name="Expenses" fill="var(--negative)" radius={[4, 4, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                <div className="min-w-0 rounded-[12px] border border-[var(--border)] p-4">
+                  <p className="font-[var(--font-display)] text-sm font-bold">
+                    Balance trend
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                    Running income minus expenses over 12 months
+                  </p>
+                  <div className="mt-3 h-56 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={monthly} margin={{ top: 4, right: 4, left: -18, bottom: 0 }}>
+                        <defs>
+                          <linearGradient id="reportBalanceFill" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.28} />
+                            <stop offset="95%" stopColor="var(--primary)" stopOpacity={0.02} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 7" stroke="var(--border)" vertical={false} />
+                        <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--text-muted)" }} tickLine={false} axisLine={false} />
+                        <YAxis tick={{ fontSize: 10, fill: "var(--text-muted)" }} tickLine={false} axisLine={false} tickFormatter={(v) => (Math.abs(v) >= 1000 ? `${Math.round(v / 1000)}k` : v)} />
+                        <Tooltip formatter={(value) => formatINR(value)} contentStyle={{ fontSize: 11, borderRadius: 10 }} />
+                        <Area type="monotone" dataKey="cumulative" name="Balance" stroke="var(--primary)" strokeWidth={2} fill="url(#reportBalanceFill)" />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid gap-3 xl:grid-cols-2">
+                <div className="min-w-0 rounded-[12px] border border-[var(--border)] p-4">
+                  <p className="font-[var(--font-display)] text-sm font-bold">
+                    Spending by category
+                  </p>
+                  {categories.length === 0 ? (
+                    <p className="mt-2 text-xs text-[var(--text-secondary)]">
+                      No categorised expenses are available.
+                    </p>
+                  ) : (
+                    <ul className="mt-3 space-y-2.5">
+                      {categories.map((category) => (
+                        <li key={category.name}>
+                          <div className="flex items-baseline justify-between gap-2 text-[11.5px]">
+                            <span className="truncate font-medium">{category.name}</span>
+                            <span className="flex-shrink-0 tabular-nums text-[var(--text-secondary)]">
+                              {formatINR(category.amount)} · {formatPercent(category.share, 1)}
+                            </span>
+                          </div>
+                          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[var(--surface-tertiary)]">
+                            <div
+                              className="h-full rounded-full bg-[var(--primary)]"
+                              style={{
+                                width: `${Math.max(3, ((Number(category.amount) || 0) / maxCategory) * 100)}%`,
+                              }}
+                            />
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {incomeSources.length > 0 && (
+                    <>
+                      <p className="mt-5 border-t border-dashed border-[var(--border)] pt-3 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                        Income sources
+                      </p>
+                      <ul className="mt-2 space-y-1.5">
+                        {incomeSources.slice(0, 4).map((source) => (
+                          <li key={source.name} className="flex items-baseline justify-between gap-2 text-[11.5px]">
+                            <span className="truncate font-medium">{source.name}</span>
+                            <span className="flex-shrink-0 tabular-nums text-[var(--text-secondary)]">
+                              {formatINR(source.amount)} · {formatPercent(source.share, 1)}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </div>
+
+                <div className="min-w-0 rounded-[12px] border border-[var(--border)] p-4">
+                  <p className="font-[var(--font-display)] text-sm font-bold">
+                    Budget use
+                  </p>
+                  {budgets.length === 0 ? (
+                    <p className="mt-2 text-xs text-[var(--text-secondary)]">
+                      No budgets are set for this period.
+                    </p>
+                  ) : (
+                    <ul className="mt-3 space-y-2.5">
+                      {budgets.slice(0, 6).map((budget) => {
+                        const tone =
+                          budget.status === "over"
+                            ? "var(--negative)"
+                            : budget.status === "watch"
+                              ? "var(--warning)"
+                              : "var(--positive)";
+                        return (
+                          <li key={budget.category}>
+                            <div className="flex items-baseline justify-between gap-2 text-[11.5px]">
+                              <span className="truncate font-medium">{budget.category}</span>
+                              <span className="flex-shrink-0 tabular-nums text-[var(--text-secondary)]">
+                                {formatINR(budget.spending)} / {formatINR(budget.budget)}
+                              </span>
+                            </div>
+                            <div className="mt-1 flex items-center gap-2">
+                              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--surface-tertiary)]">
+                                <div
+                                  className="h-full rounded-full"
+                                  style={{
+                                    width: `${Math.max(3, Math.min(100, Number(budget.utilizationPct) || 0))}%`,
+                                    background: tone,
+                                  }}
+                                />
+                              </div>
+                              <span className="w-11 text-right text-[10.5px] font-semibold tabular-nums" style={{ color: tone }}>
+                                {formatPercent(budget.utilizationPct, 0)}
+                              </span>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+
+                  <p className="mt-5 border-t border-dashed border-[var(--border)] pt-3 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                    Obligations
+                  </p>
+                  <div className="mt-2 grid grid-cols-2 gap-2 text-[11px]">
+                    <div className="rounded-[9px] bg-[var(--surface-secondary)] px-2.5 py-2">
+                      <span className="block text-[10px] text-[var(--text-muted)]">Unpaid bills</span>
+                      <span className="font-semibold tabular-nums">
+                        {Number(obligations.pendingBillsCount) || 0} · {formatINR(obligations.pendingBillsTotal)}
                       </span>
-                      <span className="order-3 col-start-1 text-[11px] text-[var(--text-muted)] sm:order-none sm:col-start-2 sm:text-right">
-                        {formatDay(expense.date)}
+                    </div>
+                    <div className="rounded-[9px] bg-[var(--surface-secondary)] px-2.5 py-2">
+                      <span className="block text-[10px] text-[var(--text-muted)]">Recurring / month</span>
+                      <span className="font-semibold tabular-nums text-[var(--negative)]">
+                        {formatINR(obligations.recurringMonthlyExpense)}
                       </span>
-                      <span className="text-right text-xs font-semibold tabular-nums">
-                        {formatINR(expense.amount)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Anomalies and recommendations */}
+              <div className="grid gap-3 xl:grid-cols-2">
+                <div className="min-w-0 rounded-[12px] border border-[var(--border)] p-4">
+                  <p className="font-[var(--font-display)] text-sm font-bold">
+                    Unusual activity
+                  </p>
+                  {anomalies.length === 0 ? (
+                    <p className="mt-2 text-xs text-[var(--text-secondary)]">
+                      No unusual spending was detected in this period.
+                    </p>
+                  ) : (
+                    <ul className="mt-2.5 space-y-2">
+                      {anomalies.map((anomaly, index) => (
+                        <li
+                          key={`${anomaly.title}-${index}`}
+                          className="rounded-[10px] border px-3 py-2.5"
+                          style={{
+                            borderColor:
+                              String(anomaly.severity).toLowerCase() === "high"
+                                ? "color-mix(in srgb, var(--negative) 26%, transparent)"
+                                : "color-mix(in srgb, var(--warning) 26%, transparent)",
+                            background:
+                              String(anomaly.severity).toLowerCase() === "high"
+                                ? "color-mix(in srgb, var(--negative) 6%, transparent)"
+                                : "color-mix(in srgb, var(--warning) 7%, transparent)",
+                          }}
+                        >
+                          <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <span className="text-xs font-semibold">{anomaly.title}</span>
+                            <span className="text-[11px] font-semibold tabular-nums">
+                              {formatINR(anomaly.amount)}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                            {anomaly.reason}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                <div className="min-w-0 rounded-[12px] border border-[var(--border)] p-4">
+                  <p className="font-[var(--font-display)] text-sm font-bold">
+                    Next steps
+                  </p>
+                  {recommendations.length === 0 ? (
+                    <p className="mt-2 text-xs text-[var(--text-secondary)]">
+                      No recommendations for this period.
+                    </p>
+                  ) : (
+                    <ul className="mt-2.5 space-y-2.5">
+                      {recommendations.map((item, index) => (
+                        <li key={`${item.title}-${index}`} className="rounded-[10px] bg-[var(--surface-secondary)] px-3 py-2.5">
+                          <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <span className="text-xs font-semibold">{item.title}</span>
+                            <span className="text-[10px] font-bold uppercase tracking-wide text-[var(--primary)]">
+                              {item.priority}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                            {item.description || item.nextStep}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
+
+              {/* Tips */}
+              {reportTips.length > 0 && (
+                <div className="rounded-[12px] border border-[color-mix(in_srgb,var(--primary)_18%,transparent)] bg-[color-mix(in_srgb,var(--primary)_4%,transparent)] p-4">
+                  <p className="font-[var(--font-display)] text-sm font-bold">
+                    Tips for you
+                  </p>
+                  <ul className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                    {reportTips.map((tip) => (
+                      <li key={tip} className="flex items-start gap-2 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                        <span className="mt-0.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--primary)_14%,transparent)] text-[var(--primary)]">
+                          <FiCheck size={10} strokeWidth={3} />
+                        </span>
+                        <span className="min-w-0">{tip}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
 
-              {(hiddenPreviewRows > 0 || totalCount > expenses.length) && (
-                <p className="mt-2.5 flex items-start gap-1.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">
-                  <FiArrowDown size={12} className="mt-0.5 flex-shrink-0" />
-                  <span>
-                    {hiddenPreviewRows > 0
-                      ? `The preview shows the newest ${shownExpenses.length} records. `
-                      : ""}
-                    The PDF lists up to {preview.detailLimit || 1000} recent
-                    expenses
-                    {totalCount > expenses.length
-                      ? ` of ${totalCount} in total`
-                      : ""}
-                    . Totals above cover every record.
+              {/* Records */}
+              <div>
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="font-[var(--font-display)] text-sm font-bold">
+                    Recent expense records
+                  </p>
+                  <p className="text-[11px] text-[var(--text-secondary)]">
+                    Showing {latestRecords.length} of {Number(records.count) || latestRecords.length} records
+                  </p>
+                </div>
+
+                {latestRecords.length === 0 ? (
+                  <p className="mt-2 rounded-[12px] border border-dashed border-[var(--border)] px-4 py-6 text-center text-xs text-[var(--text-secondary)]">
+                    No expense records yet. The report will show totals only.
+                  </p>
+                ) : (
+                  <ul className="mt-2 divide-y divide-[var(--border)] rounded-[12px] border border-[var(--border)]">
+                    {latestRecords.map((record) => (
+                      <li
+                        key={record.id}
+                        className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-3 py-2.5 sm:grid-cols-[minmax(0,1fr)_110px_120px]"
+                      >
+                        <span className="truncate text-xs font-medium">
+                          {record.description || "Expense"}
+                        </span>
+                        <span className="order-3 col-start-1 text-[11px] text-[var(--text-muted)] sm:order-none sm:col-start-2 sm:text-right">
+                          {formatDay(record.date)}
+                        </span>
+                        <span className="text-right text-xs font-semibold tabular-nums">
+                          {formatINR(record.amount)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {Number(records.count) > latestRecords.length && (
+                  <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                    The PDF lists the latest {Number(records.detailLimit) || 1000} records of{" "}
+                    {Number(records.count)}. Totals above cover every record.
+                  </p>
+                )}
+              </div>
+
+              {confidence && (
+                <div className="rounded-[12px] border border-dashed border-[var(--border)] px-4 py-3 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                  <span className="font-semibold text-[var(--text-primary)]">
+                    Data confidence: {confidence.level || "low"}
                   </span>
-                </p>
+                  {Array.isArray(confidence.limitations) && confidence.limitations.length > 0
+                    ? ` — ${confidence.limitations.join(" ")}`
+                    : " — enough history is available for these figures."}
+                </div>
               )}
             </div>
           )}
