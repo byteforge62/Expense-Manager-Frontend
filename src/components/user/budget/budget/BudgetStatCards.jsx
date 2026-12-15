@@ -12,7 +12,7 @@ const BudgetStatCards = ({
   totalRemaining,
   overBudgetCount,
 }) => (
-  <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--border)] shadow-[var(--shadow-panel)] sm:grid-cols-2 lg:grid-cols-4">
+  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
     {[
       {
         label: "Total Allocated",
@@ -50,15 +50,26 @@ const BudgetStatCards = ({
           ),
       },
     ].map((card) => (
-      <div key={card.label} className="min-w-0 bg-[var(--surface-primary)] p-5">
-        <div className="flex items-center gap-2">
-          <span style={{ color: card.color, display: "flex" }}>{card.icon}</span>
-          <p className="truncate text-[12.5px] font-medium text-[var(--text-muted)]">
+      <div
+        key={card.label}
+        className="min-w-0 rounded-[12px] border border-[var(--border)] bg-[var(--surface-primary)] p-4"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <p className="truncate text-[10.5px] font-semibold text-[var(--text-secondary)]">
             {card.label}
           </p>
+          <span
+            className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-[8px]"
+            style={{
+              color: card.color,
+              backgroundColor: `color-mix(in srgb, ${card.color} 12%, transparent)`,
+            }}
+          >
+            {card.icon}
+          </span>
         </div>
         <p
-          className="mt-2.5 truncate text-[1.6rem] font-bold leading-none tracking-tight"
+          className="mt-2 truncate font-[var(--font-display)] text-[1.35rem] font-bold leading-none tracking-tight"
           style={{
             color: card.valueColor,
             fontVariantNumeric: "tabular-nums",

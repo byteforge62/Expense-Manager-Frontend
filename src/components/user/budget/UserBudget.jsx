@@ -174,7 +174,7 @@ export const UserBudget = () => {
   }
 
   return (
-    <div className="space-y-6 text-[var(--text-primary)]">
+    <div className="space-y-5 text-[var(--text-primary)]">
       <BudgetHeader
         activeTab={activeTab}
         onTabChange={setActiveTab}

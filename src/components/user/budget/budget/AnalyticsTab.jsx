@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   PieChart,
@@ -12,151 +13,183 @@ import {
   CartesianGrid,
   Legend,
 } from "recharts";
-import { FiPieChart, FiTarget } from "react-icons/fi";
+import { FiPieChart, FiBarChart2 } from "react-icons/fi";
 import { ChartTooltip } from "./budgetUi";
 import { COLORS } from "./budgetConfig";
 
-const AnalyticsTab = ({ summary }) => (
-  <motion.div
-    key="analytics"
-    initial={{ opacity: 0, y: 12 }}
-    animate={{ opacity: 1, y: 0 }}
-    exit={{ opacity: 0, y: -8 }}
-    transition={{ duration: 0.25 }}
-    className="grid grid-cols-1 xl:grid-cols-2 gap-6"
-  >
-    <div className="rounded-2xl bg-[var(--surface-primary)] border border-[var(--border)] backdrop-blur-sm p-6 shadow-xl">
-      <div className="flex items-center gap-2 mb-6">
-        <div className="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center shadow-inner">
-          <FiPieChart size={14} className="text-cyan-500" />
-        </div>
-        <h3 className="text-sm font-bold text-[var(--text-primary)]">
-          Spending by Category
-        </h3>
-      </div>
-      {summary.length === 0 ? (
-        <div className="flex items-center justify-center h-56 text-[var(--text-muted)] text-sm font-medium">
-          No data available
-        </div>
-      ) : (
-        <>
-          <ResponsiveContainer width="100%" height={220}>
-            <PieChart>
-              <Pie
-                data={summary.map((s) => ({
-                  name: s.category,
-                  value: s.spent,
-                }))}
-                dataKey="value"
-                outerRadius={85}
-                innerRadius={55}
-                paddingAngle={4}
-                label={false}
-              >
-                {summary.map((_, i) => (
-                  <Cell
-                    key={i}
-                    fill={COLORS[i % COLORS.length]}
-                    strokeWidth={0}
-                  />
-                ))}
-              </Pie>
-              <Tooltip content={<ChartTooltip />} />
-            </PieChart>
-          </ResponsiveContainer>
-          <div className="flex flex-wrap gap-3 justify-center mt-4">
-            {summary.map((s, i) => (
-              <span
-                key={i}
-                className="flex items-center gap-2 text-[11px] font-bold text-[var(--text-muted)] tracking-wider"
-              >
-                <span
-                  className="w-2.5 h-2.5 rounded-full shadow-sm"
-                  style={{ background: COLORS[i % COLORS.length] }}
-                />
-                {s.category}
-              </span>
-            ))}
-          </div>
-        </>
-      )}
-    </div>
+const AnalyticsTab = ({ summary }) => {
+  const [metric, setMetric] = useState("amount");
 
-    <div className="rounded-2xl bg-[var(--surface-primary)] border border-[var(--border)] backdrop-blur-sm p-6 shadow-xl">
-      <div className="flex items-center gap-2 mb-6">
-        <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shadow-inner">
-          <FiTarget size={14} className="text-emerald-500" />
+  const spendData = summary.map((s) => ({
+    name: s.category,
+    value: s.spent,
+  }));
+
+  const barData =
+    metric === "amount"
+      ? summary.map((s) => ({
+          name: s.category,
+          allocated: s.allocated,
+          spent: s.spent,
+        }))
+      : summary.map((s) => ({
+          name: s.category,
+          allocated: 100,
+          spent:
+            s.allocated > 0 ? Math.round((s.spent / s.allocated) * 100) : 0,
+        }));
+
+  return (
+    <motion.div
+      key="analytics"
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.25 }}
+      className="grid grid-cols-1 gap-2.5 xl:grid-cols-2"
+    >
+      <div className="rounded-[14px] border border-[var(--border)] bg-[var(--surface-primary)] p-4 sm:p-5">
+        <div className="mb-4 flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+            <FiPieChart size={14} />
+          </div>
+          <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+            Spending by Category
+          </h3>
         </div>
-        <h3 className="text-sm font-bold text-[var(--text-primary)]">
-          Allocated vs Spent
-        </h3>
+        {summary.length === 0 ? (
+          <div className="flex h-56 items-center justify-center text-sm text-[var(--text-secondary)]">
+            No data available
+          </div>
+        ) : (
+          <>
+            <ResponsiveContainer width="100%" height={220}>
+              <PieChart>
+                <Pie
+                  data={spendData}
+                  dataKey="value"
+                  outerRadius={85}
+                  innerRadius={55}
+                  paddingAngle={4}
+                  label={false}
+                >
+                  {summary.map((_, i) => (
+                    <Cell
+                      key={i}
+                      fill={COLORS[i % COLORS.length]}
+                      strokeWidth={0}
+                    />
+                  ))}
+                </Pie>
+                <Tooltip content={<ChartTooltip />} />
+              </PieChart>
+            </ResponsiveContainer>
+            <div className="mt-4 flex flex-wrap justify-center gap-3">
+              {summary.map((s, i) => (
+                <span
+                  key={i}
+                  className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-secondary)]"
+                >
+                  <span
+                    className="h-2.5 w-2.5 flex-shrink-0 rounded-full"
+                    style={{ background: COLORS[i % COLORS.length] }}
+                  />
+                  {s.category}
+                </span>
+              ))}
+            </div>
+          </>
+        )}
       </div>
-      {summary.length === 0 ? (
-        <div className="flex items-center justify-center h-56 text-[var(--text-muted)] text-sm font-medium">
-          No data available
+
+      <div className="rounded-[14px] border border-[var(--border)] bg-[var(--surface-primary)] p-4 sm:p-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-[color-mix(in_srgb,var(--positive)_12%,transparent)] text-[var(--positive)]">
+              <FiBarChart2 size={14} />
+            </div>
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+              Allocated vs Spent
+            </h3>
+          </div>
+          {summary.length > 0 && (
+            <div className="flex items-center gap-0.5 rounded-[9px] border border-[var(--border)] bg-[var(--surface-secondary)] p-0.5">
+              {[
+                { id: "amount", label: "Amount" },
+                { id: "percent", label: "Utilization %" },
+              ].map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => setMetric(option.id)}
+                  aria-pressed={metric === option.id}
+                  className={`rounded-[7px] px-2 py-1 text-[10.5px] font-semibold transition-colors ${
+                    metric === option.id
+                      ? "bg-[var(--surface-primary)] text-[var(--primary)] shadow-[var(--shadow-panel)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
-      ) : (
-        <ResponsiveContainer width="100%" height={260}>
-          <BarChart
-            data={summary.map((s) => ({
-              name: s.category,
-              allocated: s.allocated,
-              spent: s.spent,
-            }))}
-            barSize={12}
-          >
-            <CartesianGrid
-              strokeDasharray="3 3"
-              stroke="var(--border)"
-              vertical={false}
-              opacity={0.3}
-            />
-            <XAxis
-              dataKey="name"
-              stroke="var(--border)"
-              tick={{
-                fill: "var(--text-muted)",
-                fontSize: 11,
-                fontWeight: 500,
-              }}
-              axisLine={false}
-              tickLine={false}
-            />
-            <YAxis
-              stroke="var(--border)"
-              tick={{
-                fill: "var(--text-muted)",
-                fontSize: 11,
-                fontWeight: 500,
-              }}
-              axisLine={false}
-              tickLine={false}
-              tickFormatter={(v) => `₹${(v / 1000).toFixed(0)}k`}
-            />
-            <Tooltip
-              content={<ChartTooltip />}
-              cursor={{ fill: "var(--surface-tertiary)", opacity: 0.1 }}
-            />
-            <Legend
-              wrapperStyle={{
-                fontSize: 11,
-                fontWeight: 700,
-                letterSpacing: "0.05em",
-                color: "var(--text-muted)",
-                paddingTop: 16,
-              }}
-            />
-            <Bar
-              dataKey="allocated"
-              fill="#10b981"
-              radius={[6, 6, 0, 0]}
-            />
-            <Bar dataKey="spent" fill="#ef4444" radius={[6, 6, 0, 0]} />
-          </BarChart>
-        </ResponsiveContainer>
-      )}
-    </div>
-  </motion.div>
-);
+        {summary.length === 0 ? (
+          <div className="flex h-56 items-center justify-center text-sm text-[var(--text-secondary)]">
+            No data available
+          </div>
+        ) : (
+          <ResponsiveContainer width="100%" height={260}>
+            <BarChart data={barData} barSize={12}>
+              <CartesianGrid
+                strokeDasharray="3 7"
+                stroke="var(--border-subtle)"
+                vertical={false}
+              />
+              <XAxis
+                dataKey="name"
+                stroke="var(--border)"
+                tick={{
+                  fill: "var(--text-secondary)",
+                  fontSize: 11,
+                }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <YAxis
+                stroke="var(--border)"
+                tick={{
+                  fill: "var(--text-secondary)",
+                  fontSize: 11,
+                }}
+                axisLine={false}
+                tickLine={false}
+                tickFormatter={(v) => (metric === "amount" ? `₹${v}` : `${v}%`)}
+              />
+              <Tooltip
+                content={<ChartTooltip />}
+                cursor={{ fill: "var(--surface-tertiary)", opacity: 0.5 }}
+              />
+              <Legend
+                wrapperStyle={{
+                  fontSize: 11,
+                  color: "var(--text-secondary)",
+                  paddingTop: 12,
+                }}
+              />
+              <Bar
+                dataKey="allocated"
+                fill="#6366f1"
+                radius={[6, 6, 0, 0]}
+              />
+              <Bar dataKey="spent" fill="#ef4444" radius={[6, 6, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        )}
+      </div>
+    </motion.div>
+  );
+};
 
 export default AnalyticsTab;

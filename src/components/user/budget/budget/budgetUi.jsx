@@ -2,11 +2,11 @@ import { motion } from "framer-motion";
 
 const Shimmer = ({ className = "" }) => (
   <div
-    className={`relative overflow-hidden bg-[var(--surface-tertiary)] rounded-xl ${className}`}
+    className={`relative overflow-hidden rounded-[10px] border border-[var(--border)] bg-[var(--surface-tertiary)] ${className}`}
   >
     <div
       className="absolute inset-0 -translate-x-full animate-[shimmer_1.4s_infinite]
-                    bg-gradient-to-r from-transparent via-[var(--surface-primary)]/10 to-transparent"
+                    bg-gradient-to-r from-transparent via-[var(--surface-primary)]/40 to-transparent"
     />
   </div>
 );
@@ -14,12 +14,18 @@ const Shimmer = ({ className = "" }) => (
 const ChartTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-[var(--surface-primary)] border border-[var(--border)] rounded-xl px-4 py-3 shadow-2xl backdrop-blur-md">
-      <p className="text-xs text-[var(--text-muted)] mb-2 font-medium">
-        {label}
-      </p>
+    <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-primary)] px-3 py-2 shadow-[var(--shadow-panel)]">
+      {label && (
+        <p className="mb-1 text-[10.5px] font-medium text-[var(--text-secondary)]">
+          {label}
+        </p>
+      )}
       {payload.map((p, i) => (
-        <p key={i} className="text-sm font-bold" style={{ color: p.color }}>
+        <p
+          key={i}
+          className="text-xs font-semibold tabular-nums"
+          style={{ color: p.color || "var(--text-primary)" }}
+        >
           {p.name}: ₹{p.value?.toLocaleString("en-IN")}
         </p>
       ))}
@@ -29,13 +35,15 @@ const ChartTooltip = ({ active, payload, label }) => {
 
 const BudgetProgress = ({ pct }) => {
   const color =
-    pct >= 90
+    pct >= 100
       ? "var(--negative)"
-      : pct >= 70
+      : pct >= 90
         ? "var(--warning)"
-        : "var(--positive)";
+        : pct >= 70
+          ? "var(--warning)"
+          : "var(--positive)";
   return (
-    <div className="h-2 rounded-full bg-[var(--surface-tertiary)] overflow-hidden">
+    <div className="h-2 overflow-hidden rounded-full bg-[var(--surface-tertiary)]">
       <motion.div
         data-testid="budget-progress"
         initial={{ width: 0 }}
@@ -50,20 +58,20 @@ const BudgetProgress = ({ pct }) => {
 
 const Field = ({ label, icon, error, children }) => (
   <div className="space-y-1.5">
-    <label className="block text-xs font-semibold text-[var(--text-muted)] tracking-wider ml-1">
+    <label className="ml-0.5 block text-[11px] font-semibold text-[var(--text-secondary)]">
       {label}
     </label>
-    <div className="relative">
+    <div className="group relative">
       {icon && (
-        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none z-10 transition-colors group-focus-within:text-emerald-500">
+        <span className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-[var(--text-muted)] transition-colors group-focus-within:text-[var(--primary)]">
           {icon}
         </span>
       )}
       {children}
     </div>
     {error && (
-      <p className="flex items-center gap-1.5 text-rose-500 text-[11px] font-medium animate-in fade-in slide-in-from-top-1 ml-1">
-        <span className="w-1.5 h-1.5 rounded-full bg-rose-500 flex-shrink-0" />
+      <p className="ml-0.5 flex items-center gap-1.5 text-[11px] font-medium text-[var(--negative)]">
+        <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[var(--negative)]" />
         {error}
       </p>
     )}

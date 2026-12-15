@@ -1,4 +1,18 @@
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import Box from "@mui/material/Box";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import Chip from "@mui/material/Chip";
+import Button from "@mui/material/Button";
 import axiosInstance from "../utils/axiosInstance";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { selectUserId } from "../../store/slices/authSlice";
@@ -7,68 +21,186 @@ import {
   selectAllRecurring,
   selectRecurringStatus,
 } from "../../store/slices/incomeSlice";
-import { motion, AnimatePresence } from "framer-motion";
 import {
-  FiRepeat,
+  FiCalendar,
+  FiClock,
   FiEdit2,
-  FiTrash2,
   FiPause,
   FiPlay,
   FiPlus,
-  FiX,
-  FiCalendar,
-  FiTag,
-  FiDollarSign,
-  FiClock,
   FiRefreshCw,
-  FiActivity,
+  FiRepeat,
+  FiTrash2,
+  FiX,
 } from "react-icons/fi";
 
-// Manages scheduled expense entries, including status and frequency updates
+const formatINR = (value, digits = 0) =>
+  `₹${Number(value || 0).toLocaleString("en-IN", {
+    maximumFractionDigits: digits,
+    minimumFractionDigits: 0,
+  })}`;
 
-const Shimmer = ({ className = "" }) => (
-  <div
-    className={`relative overflow-hidden bg-[var(--surface-tertiary)] rounded-xl ${className}`}
-  >
-    <div
-      className="absolute inset-0 -translate-x-full animate-[shimmer_1.4s_infinite]
-                    bg-gradient-to-r from-transparent via-[var(--surface-primary)]/10 to-transparent"
-    />
-  </div>
-);
+const monthlyEquivalent = (item) => {
+  const amount = Number(item.amount || 0);
+  if (item.frequency === "daily") return amount * 30;
+  if (item.frequency === "weekly") return amount * 4.33;
+  if (item.frequency === "yearly") return amount / 12;
+  return amount;
+};
 
-const Field = ({ label, icon, children }) => (
-  <div className="space-y-2">
-    <label className="block text-[11px] font-semibold text-[var(--text-muted)] tracking-[0.2em] ml-1">
+const FREQ_TONE = {
+  daily: "var(--negative)",
+  weekly: "var(--warning)",
+  monthly: "var(--primary)",
+  yearly: "var(--positive)",
+};
+
+const inputSx = {
+  width: "100%",
+  boxSizing: "border-box",
+  px: 1.5,
+  py: 1.05,
+  borderRadius: "10px",
+  border: 1,
+  borderColor: "divider",
+  bgcolor: "background.default",
+  color: "text.primary",
+  fontSize: 13,
+  outline: "none",
+  transition: "border-color 140ms ease, box-shadow 140ms ease",
+  "&:focus": {
+    borderColor: "primary.main",
+    boxShadow: "0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent)",
+  },
+};
+
+const Field = ({ id, label, children }) => (
+  <Stack spacing={0.6}>
+    <Box component="label" htmlFor={id} sx={{ fontSize: 11, fontWeight: 600, color: "text.secondary" }}>
       {label}
-    </label>
-    <div className="relative group">
-      {icon && (
-        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)] group-focus-within:text-cyan-500 transition-colors z-10 pointer-events-none">
-          {icon}
-        </span>
-      )}
-      {children}
-    </div>
-  </div>
+    </Box>
+    {children}
+  </Stack>
 );
 
-const inputCls =
-  "w-full pl-11 pr-4 py-3.5 rounded-2xl bg-[var(--surface-secondary)]/50 border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-muted)] text-sm focus:outline-none focus:border-cyan-500/50 focus:ring-4 focus:ring-cyan-500/5 transition-all duration-300";
-const selectCls =
-  "w-full pl-11 pr-4 py-3.5 rounded-2xl bg-[var(--surface-secondary)]/50 border border-[var(--border)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-cyan-500/50 focus:ring-4 focus:ring-cyan-500/5 transition-all duration-300 appearance-none cursor-pointer";
+const StatCard = ({ label, value, hint, tone, icon }) => (
+  <Box
+    sx={{
+      p: 1.5,
+      borderRadius: "12px",
+      border: 1,
+      borderColor: "divider",
+      bgcolor: "background.paper",
+    }}
+  >
+    <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
+      <Typography sx={{ fontSize: 10.5, fontWeight: 600, color: "text.secondary" }}>{label}</Typography>
+      <Box
+        aria-hidden="true"
+        sx={{
+          width: 26,
+          height: 26,
+          borderRadius: "8px",
+          display: "grid",
+          placeItems: "center",
+          color: tone,
+          bgcolor: `color-mix(in srgb, ${tone} 12%, transparent)`,
+        }}
+      >
+        {icon}
+      </Box>
+    </Stack>
+    <Typography
+      sx={{
+        mt: 0.75,
+        fontFamily: "var(--font-display)",
+        fontSize: "1.25rem",
+        fontWeight: 700,
+        letterSpacing: "-0.03em",
+        lineHeight: 1.15,
+        fontVariantNumeric: "tabular-nums",
+      }}
+    >
+      {value}
+    </Typography>
+    {hint && (
+      <Typography sx={{ mt: 0.35, fontSize: 10.5, color: "text.secondary" }} noWrap>
+        {hint}
+      </Typography>
+    )}
+  </Box>
+);
 
-const freqConfig = {
-  daily: { color: "text-rose-500", bg: "bg-rose-500/10 border-rose-500/20" },
-  weekly: {
-    color: "text-amber-500",
-    bg: "bg-amber-500/10 border-amber-500/20",
-  },
-  monthly: { color: "text-cyan-500", bg: "bg-cyan-500/10 border-cyan-500/20" },
-  yearly: {
-    color: "text-violet-500",
-    bg: "bg-violet-500/10 border-violet-500/20",
-  },
+const ChartTooltip = ({ active, payload, label }) => {
+  if (!active || !payload?.length) return null;
+  return (
+    <Box
+      sx={{
+        px: 1.5,
+        py: 1,
+        borderRadius: "10px",
+        border: 1,
+        borderColor: "divider",
+        bgcolor: "background.paper",
+        boxShadow: "var(--shadow-panel)",
+      }}
+    >
+      <Typography sx={{ fontSize: 10.5, color: "text.secondary" }}>{label}</Typography>
+      <Typography sx={{ fontSize: 12.5, fontWeight: 700, mt: 0.2 }}>
+        {formatINR(payload[0].value)}
+      </Typography>
+    </Box>
+  );
+};
+
+const advanceDate = (date, frequency) => {
+  const next = new Date(date);
+  if (frequency === "daily") next.setDate(next.getDate() + 1);
+  else if (frequency === "weekly") next.setDate(next.getDate() + 7);
+  else if (frequency === "yearly") next.setFullYear(next.getFullYear() + 1);
+  else next.setMonth(next.getMonth() + 1);
+  return next;
+};
+
+const buildProjection = (items, months) => {
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+  const buckets = [];
+  for (let i = 0; i < months; i += 1) {
+    const monthDate = new Date(start.getFullYear(), start.getMonth() + i, 1);
+    buckets.push({
+      key: `${monthDate.getFullYear()}-${monthDate.getMonth()}`,
+      name: monthDate.toLocaleDateString("en-IN", { month: "short" }),
+      total: 0,
+    });
+  }
+  const end = new Date(start.getFullYear(), start.getMonth() + months, 1);
+
+  items.forEach((item) => {
+    if (item.isActive === false || !item.nextDate) return;
+    const amount = Number(item.amount || 0);
+    let date = new Date(item.nextDate);
+    if (!Number.isFinite(date.getTime())) return;
+    // Skip occurrences that are far in the past to keep the loop small.
+    if (date < start) {
+      const freq = item.frequency || "monthly";
+      let guard = 0;
+      while (date < start && guard < 500) {
+        date = advanceDate(date, freq);
+        guard += 1;
+      }
+    }
+    let guard = 0;
+    while (date < end && guard < 800) {
+      const key = `${date.getFullYear()}-${date.getMonth()}`;
+      const bucket = buckets.find((entry) => entry.key === key);
+      if (bucket) bucket.total += amount;
+      date = advanceDate(date, item.frequency || "monthly");
+      guard += 1;
+    }
+  });
+
+  return buckets;
 };
 
 export const RecurringTransactions = () => {
@@ -76,9 +208,11 @@ export const RecurringTransactions = () => {
   const userId = useAppSelector(selectUserId);
   const recurringList = useAppSelector(selectAllRecurring);
   const loading = useAppSelector(selectRecurringStatus) === "loading";
-  
+
   const [submitting, setSubmitting] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [filter, setFilter] = useState("all");
+  const [months, setMonths] = useState(6);
   const [formData, setFormData] = useState({
     title: "",
     amount: "",
@@ -109,8 +243,7 @@ export const RecurringTransactions = () => {
     }
   };
 
-  const handleChange = (e) =>
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -141,7 +274,7 @@ export const RecurringTransactions = () => {
       amount: item.amount,
       category: item.category,
       frequency: item.frequency,
-      nextDate: item.nextDate.slice(0, 10),
+      nextDate: item.nextDate ? item.nextDate.slice(0, 10) : "",
     });
     setEditingId(item._id);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -162,384 +295,594 @@ export const RecurringTransactions = () => {
     fetchRecurringList();
   }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const activeCount = recurringList.filter((r) => r.isActive !== false).length;
-  const pausedCount = recurringList.filter((r) => r.isActive === false).length;
-  
-  // Normalize active schedules to an estimated monthly amount.
-  const monthlyTotal = recurringList
-    .filter((r) => r.isActive !== false)
-    .reduce((sum, r) => {
-      if (r.frequency === "monthly") return sum + r.amount;
-      if (r.frequency === "yearly") return sum + r.amount / 12;
-      if (r.frequency === "weekly") return sum + r.amount * 4.33;
-      if (r.frequency === "daily") return sum + r.amount * 30;
-      return sum;
-    }, 0);
+  const activeItems = useMemo(
+    () => recurringList.filter((item) => item.isActive !== false),
+    [recurringList],
+  );
+  const pausedCount = recurringList.length - activeItems.length;
+  const monthlyTotal = useMemo(
+    () => activeItems.reduce((sum, item) => sum + monthlyEquivalent(item), 0),
+    [activeItems],
+  );
+  const nextDue = useMemo(
+    () =>
+      [...activeItems]
+        .filter((item) => item.nextDate)
+        .sort((a, b) => new Date(a.nextDate) - new Date(b.nextDate))[0],
+    [activeItems],
+  );
+  const projection = useMemo(() => buildProjection(recurringList, months), [recurringList, months]);
 
-  const nextDue = recurringList
-    .filter((r) => r.isActive !== false && r.nextDate)
-    .sort((a, b) => new Date(a.nextDate) - new Date(b.nextDate))[0];
+  const visible = useMemo(
+    () =>
+      recurringList.filter((item) => {
+        if (filter === "active") return item.isActive !== false;
+        if (filter === "paused") return item.isActive === false;
+        return true;
+      }),
+    [recurringList, filter],
+  );
+
+  const filters = [
+    { id: "all", label: `All ${recurringList.length}` },
+    { id: "active", label: `Active ${activeItems.length}` },
+    { id: "paused", label: `Paused ${pausedCount}` },
+  ];
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="space-y-8 text-[var(--text-primary)] pb-10"
-    >
-      {/* ── HEADER ── */}
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-        <div>
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--text-primary)]">
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 2, color: "text.primary", pb: 4 }}>
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        justifyContent="space-between"
+        alignItems={{ xs: "flex-start", sm: "flex-end" }}
+        spacing={2}
+      >
+        <Box>
+          <Typography
+            sx={{
+              fontSize: 10.5,
+              fontWeight: 700,
+              letterSpacing: "0.12em",
+              textTransform: "uppercase",
+              color: "primary.main",
+            }}
+          >
+            Planning / Schedules
+          </Typography>
+          <Typography
+            component="h1"
+            sx={{
+              mt: 0.6,
+              fontFamily: "var(--font-display)",
+              fontSize: { xs: "1.5rem", sm: "1.75rem" },
+              fontWeight: 700,
+              letterSpacing: "-0.03em",
+            }}
+          >
             Recurring transactions
-          </h1>
-          <p className="mt-2 text-sm text-[var(--text-muted)]">
+          </Typography>
+          <Typography sx={{ mt: 0.5, fontSize: 12.5, color: "text.secondary" }}>
             Review upcoming scheduled expenses and update their status.
-          </p>
-        </div>
-        <div
-          className={`inline-flex items-center gap-3 px-4 py-2 rounded-2xl border text-[11px] font-semibold tracking-normal shadow-sm transition-all
-          ${activeCount > 0 ? "bg-cyan-500/10 border-cyan-500/20 text-cyan-500" : "bg-[var(--surface-primary)] border-[var(--border)] text-[var(--text-muted)]"}`}
-        >
-          <FiActivity
-            size={12}
-            className={activeCount > 0 ? "animate-pulse" : ""}
-          />
-          {activeCount} active · {pausedCount} paused
-        </div>
-      </div>
+          </Typography>
+        </Box>
 
-      {/* ── ANALYTICS GRID ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
-        {[
-          {
-            label: "Schedules",
-            value: recurringList.length,
-            suffix: "total",
-            color: "text-cyan-500",
-            bg: "bg-cyan-500/10",
-            border: "border-cyan-500/20",
-            glow: "bg-cyan-500",
-            icon: <FiRepeat size={18} />,
-          },
-          {
-            label: "Active",
-            value: activeCount,
-            suffix: "schedules",
-            color: "text-emerald-500",
-            bg: "bg-emerald-500/10",
-            border: "border-emerald-500/20",
-            glow: "bg-emerald-500",
-            icon: <FiPlay size={18} />,
-          },
-          {
-            label: "Monthly total",
-            value: `₹${Math.round(monthlyTotal).toLocaleString("en-IN")}`,
-            suffix: "estimated",
-            color: "text-rose-500",
-            bg: "bg-rose-500/10",
-            border: "border-rose-500/20",
-            glow: "bg-rose-500",
-            icon: <FiDollarSign size={18} />,
-          },
-          {
-            label: "Critical Marker",
-            value: nextDue
-              ? new Date(nextDue.nextDate).toLocaleDateString("en-IN", {
-                  day: "numeric",
-                  month: "short",
-                })
-              : "N/A",
-            suffix: nextDue?.title || "NO PENDING",
-            color: "text-amber-500",
-            bg: "bg-amber-500/10",
-            border: "border-amber-500/20",
-            glow: "bg-amber-500",
-            icon: <FiCalendar size={18} />,
-          },
-        ].map((card, idx) => (
-          <motion.div
-            key={idx}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: idx * 0.1 }}
-            className={`relative overflow-hidden rounded-[2rem] border p-6 bg-[var(--surface-primary)] ${card.border} shadow-xl backdrop-blur-md group hover:-translate-y-1 transition-all duration-300`}
+        <Chip
+          icon={<FiRepeat size={13} />}
+          label={`${activeItems.length} active · ${pausedCount} paused`}
+          sx={{
+            fontSize: 11.5,
+            fontWeight: 600,
+            bgcolor: activeItems.length > 0 ? "color-mix(in srgb, var(--primary) 10%, transparent)" : "background.paper",
+            color: activeItems.length > 0 ? "primary.main" : "text.secondary",
+            border: 1,
+            borderColor: activeItems.length > 0 ? "color-mix(in srgb, var(--primary) 22%, var(--divider))" : "divider",
+            "& .MuiChip-icon": { color: "inherit" },
+          }}
+        />
+      </Stack>
+
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", lg: "repeat(4, minmax(0, 1fr))" },
+          gap: 1.25,
+        }}
+      >
+        <StatCard
+          label="Schedules"
+          value={recurringList.length}
+          hint="All saved plans"
+          tone="var(--primary)"
+          icon={<FiRepeat size={14} />}
+        />
+        <StatCard
+          label="Active"
+          value={activeItems.length}
+          hint={`${pausedCount} paused`}
+          tone="var(--positive)"
+          icon={<FiPlay size={14} />}
+        />
+        <StatCard
+          label="Monthly estimate"
+          value={formatINR(monthlyTotal)}
+          hint="Normalised per month"
+          tone="var(--warning)"
+          icon={<FiCalendar size={14} />}
+        />
+        <StatCard
+          label="Next due"
+          value={
+            nextDue
+              ? new Date(nextDue.nextDate).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
+              : "—"
+          }
+          hint={nextDue?.title || "No active schedule"}
+          tone="var(--primary)"
+          icon={<FiClock size={14} />}
+        />
+      </Box>
+
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "minmax(0, 1fr)", xl: "minmax(0, 1.5fr) minmax(300px, 0.8fr)" },
+          gap: 2.5,
+          alignItems: "start",
+        }}
+      >
+        <Stack spacing={2} sx={{ minWidth: 0 }}>
+          {/* Interactive projection */}
+          <Box
+            sx={{
+              p: { xs: 1.5, sm: 2 },
+              borderRadius: "14px",
+              border: 1,
+              borderColor: "divider",
+              bgcolor: "background.paper",
+            }}
           >
-            <div className="relative">
-              <div
-                className={`w-11 h-11 rounded-2xl flex items-center justify-center mb-4 border shadow-inner ${card.bg} ${card.border}`}
-              >
-                <span className={card.color}>{card.icon}</span>
-              </div>
-              <p className="text-[11px] font-semibold text-[var(--text-muted)] tracking-[0.2em] mb-1">
-                {card.label}
-              </p>
-              <p
-                className={`text-2xl font-semibold tracking-tighter truncate ${card.color}`}
-              >
-                {card.value}
-              </p>
-              <p className="text-[10.5px] font-bold text-[var(--text-muted)] mt-1 tracking-normal opacity-60 truncate">
-                {card.suffix}
-              </p>
-            </div>
-          </motion.div>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        
-        {/* Construct Module (Form) */}
-        <div className="lg:col-span-5">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="rounded-[2.5rem] bg-[var(--surface-primary)] border border-[var(--border)] shadow-2xl overflow-hidden backdrop-blur-md sticky top-24"
-          >
-            <div className="flex items-center justify-between px-8 py-6 border-b border-[var(--border)] bg-[var(--surface-secondary)]/30">
-              <div className="flex items-center gap-4">
-                <div
-                  className={`w-11 h-11 rounded-2xl flex items-center justify-center border shadow-inner
-                  ${editingId ? "bg-amber-500/10 border-amber-500/20 text-amber-500" : "bg-cyan-500/10 border-cyan-500/20 text-cyan-500"}`}
+            <Stack
+              direction={{ xs: "column", sm: "row" }}
+              justifyContent="space-between"
+              alignItems={{ xs: "flex-start", sm: "center" }}
+              spacing={1.25}
+            >
+              <Box>
+                <Typography
+                  component="h2"
+                  sx={{ fontFamily: "var(--font-display)", fontSize: "0.95rem", fontWeight: 700 }}
                 >
-                  {editingId ? <FiEdit2 size={18} /> : <FiPlus size={18} />}
-                </div>
-                <div>
-                  <h2 className="text-sm font-semibold text-[var(--text-primary)] tracking-normal">
-                    {editingId ? "Modify Protocol" : "Initialize Flow"}
-                  </h2>
-                  <p className="text-[10.5px] font-bold text-[var(--text-muted)] tracking-[0.2em] mt-0.5">
-                    Vector Definition
-                  </p>
-                </div>
-              </div>
-              {editingId && (
-                <button
-                  onClick={handleCancelEdit}
-                  className="p-2 rounded-xl text-[var(--text-muted)] hover:text-rose-500 hover:bg-rose-500/10 transition-all active:scale-90"
-                >
-                  <FiX size={18} />
-                </button>
-              )}
-            </div>
+                  Upcoming schedule
+                </Typography>
+                <Typography sx={{ fontSize: 11, color: "text.secondary", mt: 0.15 }}>
+                  Estimated charge per month from active schedules
+                </Typography>
+              </Box>
 
-            <form onSubmit={handleSubmit} className="p-8 space-y-6">
-              <Field label="Protocol Title" icon={<FiRepeat size={14} />}>
-                <input
-                  type="text"
-                  name="title"
-                  value={formData.title}
-                  onChange={handleChange}
-                  placeholder="Subscription Alpha..."
-                  className={inputCls}
-                  required
-                />
-              </Field>
-
-              <div className="grid grid-cols-2 gap-4">
-                <Field label="Magnitude (₹)" icon={<FiDollarSign size={14} />}>
-                  <input
-                    type="number"
-                    name="amount"
-                    value={formData.amount}
-                    onChange={handleChange}
-                    placeholder="0.00"
-                    className={inputCls}
-                    required
-                  />
-                </Field>
-                <Field label="Temporal Cycle" icon={<FiRefreshCw size={14} />}>
-                  <select
-                    name="frequency"
-                    value={formData.frequency}
-                    onChange={handleChange}
-                    className={selectCls}
+              <Stack
+                direction="row"
+                spacing={0.5}
+                sx={{ p: 0.5, borderRadius: "10px", border: 1, borderColor: "divider", bgcolor: "background.default" }}
+              >
+                {[3, 6, 12].map((value) => (
+                  <Box
+                    component="button"
+                    type="button"
+                    key={value}
+                    onClick={() => setMonths(value)}
+                    aria-pressed={months === value}
+                    sx={{
+                      px: 1.1,
+                      py: 0.45,
+                      border: 0,
+                      borderRadius: "7px",
+                      cursor: "pointer",
+                      fontSize: 10.5,
+                      fontWeight: 600,
+                      bgcolor: months === value ? "background.paper" : "transparent",
+                      color: months === value ? "primary.main" : "text.secondary",
+                      boxShadow: months === value ? "var(--shadow-panel)" : "none",
+                    }}
                   >
-                    <option value="daily">Daily</option>
-                    <option value="weekly">Weekly</option>
-                    <option value="monthly">Monthly</option>
-                    <option value="yearly">Yearly</option>
-                  </select>
-                </Field>
-              </div>
-
-              <Field label="Sector Category" icon={<FiTag size={14} />}>
-                <input
-                  type="text"
-                  name="category"
-                  value={formData.category}
-                  onChange={handleChange}
-                  placeholder="Infrastructure..."
-                  className={inputCls}
-                />
-              </Field>
-
-              <Field label="Target Execution" icon={<FiCalendar size={14} />}>
-                <input
-                  type="date"
-                  name="nextDate"
-                  value={formData.nextDate}
-                  onChange={handleChange}
-                  className={inputCls}
-                  required
-                />
-              </Field>
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className={`w-full py-4 rounded-2xl font-semibold text-xs tracking-[0.2em] text-white transition-all duration-300 shadow-2xl active:scale-[0.98] disabled:opacity-50
-                ${editingId ? "bg-[var(--primary)] shadow-none" : "bg-[var(--primary)] shadow-cyan-500/30"}`}
-              >
-                {submitting ? (
-                  <FiRefreshCw size={16} className="animate-spin mx-auto" />
-                ) : editingId ? (
-                  "Save Modification"
-                ) : (
-                  "Deploy Protocol"
-                )}
-              </button>
-            </form>
-          </motion.div>
-        </div>
-
-        {/* Operation Ledger (List) */}
-        <div className="lg:col-span-7 space-y-6">
-          <div className="flex items-center justify-between px-2">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[var(--surface-primary)] border border-[var(--border)] flex items-center justify-center shadow-inner">
-                <FiRepeat size={16} className="text-cyan-500" />
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold text-[var(--text-primary)] tracking-normal">
-                  Scheduled expenses
-                </h2>
-                <p className="text-[11px] font-bold text-[var(--text-muted)] tracking-normal mt-0.5">
-                  Execution Registry
-                </p>
-              </div>
-            </div>
-            <span className="text-[10.5px] font-semibold text-cyan-500 bg-cyan-500/10 px-3 py-1.5 rounded-lg border border-cyan-500/20 tracking-[0.2em]">
-              {recurringList.length} TELEMETRIES
-            </span>
-          </div>
-
-          <div className="rounded-[2.5rem] bg-[var(--surface-primary)] border border-[var(--border)] shadow-2xl overflow-hidden backdrop-blur-md">
-            {loading ? (
-              <div className="p-8 space-y-4">
-                {[1, 2, 3].map((i) => (
-                  <Shimmer key={i} className="h-24 rounded-[2rem]" />
+                    {value}m
+                  </Box>
                 ))}
-              </div>
-            ) : recurringList.length === 0 ? (
-              <div className="flex flex-col items-center gap-4 py-24 text-center">
-                <div className="w-20 h-20 rounded-[2.5rem] bg-[var(--surface-secondary)] border border-[var(--border)] flex items-center justify-center shadow-inner">
-                  <FiRepeat
-                    size={40}
-                    className="text-[var(--text-muted)] opacity-20"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <p className="text-xs font-semibold text-[var(--text-primary)] tracking-normal">
-                    No active protocols
-                  </p>
-                  <p className="text-[11px] font-bold text-[var(--text-muted)] tracking-normal max-w-[200px]">
-                    Define your first recurring capital event in the
-                    constructor.
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <div className="divide-y divide-[var(--border)]">
-                <AnimatePresence>
-                  {recurringList.map((item, i) => {
-                    const freq =
-                      freqConfig[item.frequency] || freqConfig.monthly;
-                    const isActive = item.isActive !== false;
-                    const isEditing = editingId === item._id;
-                    return (
-                      <motion.div
-                        key={item._id}
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: 20 }}
-                        transition={{ delay: i * 0.05 }}
-                        className={`p-8 hover:bg-[var(--surface-secondary)]/50 transition-all group flex flex-col sm:flex-row items-center gap-6
-                          ${isEditing ? "bg-amber-500/5 ring-2 ring-inset ring-amber-500/20 shadow-inner" : ""}
-                          ${!isActive ? "opacity-60 grayscale" : ""}`}
-                      >
-                        {/* Status + Label */}
-                        <div className="flex-1 min-w-0 flex items-center gap-6 w-full">
-                          <div
-                            className={`w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 border shadow-inner transition-transform group-hover:scale-110
-                            ${isActive ? "bg-cyan-500/10 border-cyan-500/20 text-cyan-500" : "bg-[var(--surface-tertiary)] border-[var(--border)] text-[var(--text-muted)]"}`}
-                          >
-                            <FiRepeat size={24} />
-                          </div>
-                          <div className="min-w-0 space-y-2">
-                            <h4 className="text-base font-semibold text-[var(--text-primary)] tracking-tight truncate group-hover:text-cyan-500 transition-colors">
-                              {item.title}
-                            </h4>
-                            <div className="flex flex-wrap items-center gap-3">
-                              <span
-                                className={`text-[10.5px] font-semibold tracking-normal px-2.5 py-1.5 rounded-lg border ${freq.bg} ${freq.color}`}
-                              >
-                                {item.frequency}
-                              </span>
-                              <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-[var(--text-muted)] tracking-normal">
-                                <FiClock size={11} className="text-cyan-500" />
-                                {new Date(item.nextDate).toLocaleDateString(
-                                  "en-IN",
-                                  { day: "numeric", month: "long" },
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
+              </Stack>
+            </Stack>
 
-                        {/* Value + Actions */}
-                        <div className="flex flex-col sm:items-end gap-4 w-full sm:w-auto">
-                           <p className="text-2xl font-semibold tracking-tighter text-emerald-500 group-hover:scale-105 transition-transform origin-right">
-                            ₹{Number(item.amount).toLocaleString("en-IN")}
-                          </p>
-                          <div className="flex items-center gap-1.5 bg-[var(--surface-tertiary)]/50 p-1.5 rounded-2xl border border-[var(--border)] self-start sm:self-auto">
-                            <button
-                              onClick={() => handleEdit(item)}
-                              className="w-9 h-9 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:text-amber-500 hover:bg-amber-500/10 transition-all border border-transparent hover:border-amber-500/20"
-                            >
-                              <FiEdit2 size={16} />
-                            </button>
-                            <button
-                              onClick={() => toggleRecurring(item._id)}
-                              className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all border border-transparent
-                              ${
-                                isActive
-                                  ? "text-amber-500 hover:bg-amber-500/10 hover:border-amber-500/20"
-                                  : "text-emerald-500 hover:bg-emerald-500/10 hover:border-emerald-500/20"
-                              }`}
-                            >
-                              {isActive ? (
-                                <FiPause size={16} />
-                              ) : (
-                                <FiPlay size={16} />
-                              )}
-                            </button>
-                            <button
-                              onClick={() => deleteRecurring(item._id)}
-                              className="w-9 h-9 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:text-rose-500 hover:bg-rose-500/10 transition-all border border-transparent hover:border-rose-500/20"
-                            >
-                              <FiTrash2 size={16} />
-                            </button>
-                          </div>
-                        </div>
-                      </motion.div>
-                    );
-                  })}
-                </AnimatePresence>
-              </div>
+            <Box sx={{ mt: 1.25, height: 168 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={projection} margin={{ top: 8, right: 4, left: -12, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 7" stroke="var(--border-subtle)" vertical={false} />
+                  <XAxis
+                    dataKey="name"
+                    tick={{ fill: "var(--text-muted)", fontSize: 10 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    tick={{ fill: "var(--text-muted)", fontSize: 10 }}
+                    axisLine={false}
+                    tickLine={false}
+                    width={44}
+                    tickFormatter={(value) =>
+                      value >= 1000 ? `₹${Math.round(value / 1000)}k` : `₹${value}`
+                    }
+                  />
+                  <Tooltip
+                    content={<ChartTooltip />}
+                    cursor={{ fill: "var(--surface-tertiary)", opacity: 0.5 }}
+                  />
+                  <Bar dataKey="total" fill="var(--primary)" radius={[6, 6, 0, 0]} maxBarSize={30} isAnimationActive={false} />
+                </BarChart>
+              </ResponsiveContainer>
+            </Box>
+          </Box>
+
+          {/* List */}
+          <Box
+            sx={{
+              p: { xs: 1.5, sm: 2 },
+              borderRadius: "14px",
+              border: 1,
+              borderColor: "divider",
+              bgcolor: "background.paper",
+            }}
+          >
+            <Stack
+              direction={{ xs: "column", sm: "row" }}
+              justifyContent="space-between"
+              alignItems={{ xs: "flex-start", sm: "center" }}
+              spacing={1.25}
+            >
+              <Box>
+                <Typography
+                  component="h2"
+                  sx={{ fontFamily: "var(--font-display)", fontSize: "0.95rem", fontWeight: 700 }}
+                >
+                  Scheduled expenses
+                </Typography>
+                <Typography sx={{ fontSize: 11, color: "text.secondary", mt: 0.15 }}>
+                  Pause, edit or remove a schedule
+                </Typography>
+              </Box>
+
+              <Stack
+                direction="row"
+                spacing={0.5}
+                sx={{ p: 0.5, borderRadius: "10px", border: 1, borderColor: "divider", bgcolor: "background.default" }}
+              >
+                {filters.map((item) => (
+                  <Box
+                    component="button"
+                    type="button"
+                    key={item.id}
+                    onClick={() => setFilter(item.id)}
+                    aria-pressed={filter === item.id}
+                    sx={{
+                      px: 1.1,
+                      py: 0.45,
+                      border: 0,
+                      borderRadius: "7px",
+                      cursor: "pointer",
+                      fontSize: 10.5,
+                      fontWeight: 600,
+                      whiteSpace: "nowrap",
+                      bgcolor: filter === item.id ? "background.paper" : "transparent",
+                      color: filter === item.id ? "primary.main" : "text.secondary",
+                      boxShadow: filter === item.id ? "var(--shadow-panel)" : "none",
+                    }}
+                  >
+                    {item.label}
+                  </Box>
+                ))}
+              </Stack>
+            </Stack>
+
+            {loading ? (
+              <Stack spacing={1.25} sx={{ mt: 1.5 }}>
+                {[1, 2, 3].map((i) => (
+                  <Box
+                    key={i}
+                    className="animate-[shimmer_1.4s_infinite]"
+                    sx={{
+                      height: 58,
+                      borderRadius: "10px",
+                      bgcolor: "surface-tertiary",
+                      border: 1,
+                      borderColor: "divider",
+                    }}
+                  />
+                ))}
+              </Stack>
+            ) : visible.length === 0 ? (
+              <Stack alignItems="center" spacing={1.5} sx={{ py: 7, textAlign: "center" }}>
+                <Box
+                  aria-hidden="true"
+                  sx={{
+                    width: 56,
+                    height: 56,
+                    borderRadius: "16px",
+                    display: "grid",
+                    placeItems: "center",
+                    color: "text.secondary",
+                    bgcolor: "background.default",
+                    border: 1,
+                    borderColor: "divider",
+                  }}
+                >
+                  <FiRepeat size={24} />
+                </Box>
+                <Box>
+                  <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
+                    {recurringList.length === 0 ? "No recurring schedules yet" : "No schedules in this filter"}
+                  </Typography>
+                  <Typography sx={{ mt: 0.25, fontSize: 11.5, color: "text.secondary" }}>
+                    {recurringList.length === 0
+                      ? "Add a rent, subscription or bill to see it here."
+                      : "Pick another filter to see the rest."}
+                  </Typography>
+                </Box>
+              </Stack>
+            ) : (
+              <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, mt: 1.25 }}>
+                {visible.map((item) => {
+                  const isActive = item.isActive !== false;
+                  const isEditing = editingId === item._id;
+                  const tone = FREQ_TONE[item.frequency] || "var(--primary)";
+                  return (
+                    <Box
+                      component="li"
+                      key={item._id}
+                      sx={{
+                        display: "flex",
+                        flexDirection: { xs: "column", sm: "row" },
+                        alignItems: { xs: "stretch", sm: "center" },
+                        justifyContent: "space-between",
+                        gap: 1.5,
+                        py: 1.35,
+                        px: isEditing ? 1.25 : 0,
+                        borderTop: 1,
+                        borderColor: "divider",
+                        "&:first-of-type": { borderTop: 0 },
+                        borderRadius: isEditing ? "10px" : 0,
+                        bgcolor: isEditing ? "color-mix(in srgb, var(--warning) 8%, transparent)" : "transparent",
+                        opacity: isActive ? 1 : 0.65,
+                      }}
+                    >
+                      <Stack direction="row" alignItems="center" spacing={1.4} sx={{ minWidth: 0 }}>
+                        <Box
+                          aria-hidden="true"
+                          sx={{
+                            width: 38,
+                            height: 38,
+                            flexShrink: 0,
+                            borderRadius: "10px",
+                            display: "grid",
+                            placeItems: "center",
+                            color: isActive ? tone : "text.secondary",
+                            bgcolor: isActive
+                              ? `color-mix(in srgb, ${tone} 12%, transparent)`
+                              : "background.default",
+                            border: 1,
+                            borderColor: isActive
+                              ? `color-mix(in srgb, ${tone} 22%, transparent)`
+                              : "divider",
+                          }}
+                        >
+                          <FiRepeat size={16} />
+                        </Box>
+                        <Box sx={{ minWidth: 0 }}>
+                          <Typography sx={{ fontSize: 13, fontWeight: 600 }} noWrap>
+                            {item.title}
+                          </Typography>
+                          <Stack direction="row" alignItems="center" spacing={1} sx={{ mt: 0.25, flexWrap: "wrap" }}>
+                            <Chip
+                              size="small"
+                              label={item.frequency}
+                              sx={{
+                                height: 19,
+                                fontSize: 10,
+                                fontWeight: 600,
+                                textTransform: "capitalize",
+                                color: tone,
+                                bgcolor: `color-mix(in srgb, ${tone} 10%, transparent)`,
+                                border: 1,
+                                borderColor: `color-mix(in srgb, ${tone} 22%, transparent)`,
+                                "& .MuiChip-label": { px: 0.9 },
+                              }}
+                            />
+                            <Typography sx={{ fontSize: 10.5, color: "text.secondary" }}>
+                              Next {item.nextDate ? new Date(item.nextDate).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : "—"}
+                              {item.category ? ` · ${item.category}` : ""}
+                            </Typography>
+                          </Stack>
+                        </Box>
+                      </Stack>
+
+                      <Stack direction="row" alignItems="center" spacing={0.5} sx={{ justifyContent: "space-between", flexShrink: 0 }}>
+                        <Typography
+                          sx={{
+                            mr: 1,
+                            fontSize: "1rem",
+                            fontWeight: 700,
+                            fontVariantNumeric: "tabular-nums",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {formatINR(item.amount)}
+                        </Typography>
+                        <Button
+                          aria-label={`Edit ${item.title}`}
+                          onClick={() => handleEdit(item)}
+                          sx={{ minWidth: 0, p: 0.75, color: "text.secondary", "&:hover": { color: "primary.main", bgcolor: "action.hover" } }}
+                        >
+                          <FiEdit2 size={14} />
+                        </Button>
+                        <Button
+                          aria-label={isActive ? `Pause ${item.title}` : `Resume ${item.title}`}
+                          onClick={() => toggleRecurring(item._id)}
+                          sx={{
+                            minWidth: 0,
+                            p: 0.75,
+                            color: isActive ? "var(--warning)" : "var(--positive)",
+                            "&:hover": { bgcolor: "action.hover" },
+                          }}
+                        >
+                          {isActive ? <FiPause size={14} /> : <FiPlay size={14} />}
+                        </Button>
+                        <Button
+                          aria-label={`Delete ${item.title}`}
+                          onClick={() => deleteRecurring(item._id)}
+                          sx={{ minWidth: 0, p: 0.75, color: "text.secondary", "&:hover": { color: "var(--negative)", bgcolor: "action.hover" } }}
+                        >
+                          <FiTrash2 size={14} />
+                        </Button>
+                      </Stack>
+                    </Box>
+                  );
+                })}
+              </Box>
             )}
-          </div>
-        </div>
-      </div>
-    </motion.div>
+          </Box>
+        </Stack>
+
+        {/* Form */}
+        <Box
+          sx={{
+            p: { xs: 1.75, sm: 2 },
+            borderRadius: "14px",
+            border: 1,
+            borderColor: "divider",
+            bgcolor: "background.paper",
+            position: { xl: "sticky" },
+            top: { xl: 84 },
+          }}
+        >
+          <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1.25}>
+            <Stack direction="row" alignItems="center" spacing={1}>
+              <Box
+                aria-hidden="true"
+                sx={{
+                  width: 32,
+                  height: 32,
+                  borderRadius: "10px",
+                  display: "grid",
+                  placeItems: "center",
+                  color: editingId ? "var(--warning)" : "primary.main",
+                  bgcolor: editingId
+                    ? "color-mix(in srgb, var(--warning) 12%, transparent)"
+                    : "color-mix(in srgb, var(--primary) 12%, transparent)",
+                }}
+              >
+                {editingId ? <FiEdit2 size={15} /> : <FiPlus size={16} />}
+              </Box>
+              <Box>
+                <Typography component="h2" sx={{ fontFamily: "var(--font-display)", fontSize: "0.95rem", fontWeight: 700 }}>
+                  {editingId ? "Edit schedule" : "Add a schedule"}
+                </Typography>
+                <Typography sx={{ fontSize: 11, color: "text.secondary" }}>
+                  {editingId ? "Update the details and save" : "Rent, subscriptions and regular bills"}
+                </Typography>
+              </Box>
+            </Stack>
+            {editingId && (
+              <Button
+                aria-label="Cancel edit"
+                onClick={handleCancelEdit}
+                sx={{ minWidth: 0, p: 0.75, color: "text.secondary" }}
+              >
+                <FiX size={16} />
+              </Button>
+            )}
+          </Stack>
+
+          <Box component="form" onSubmit={handleSubmit} sx={{ display: "grid", gap: 1.5, mt: 2 }}>
+            <Field id="recurring-title" label="Title">
+              <Box
+                component="input"
+                id="recurring-title"
+                name="title"
+                type="text"
+                value={formData.title}
+                onChange={handleChange}
+                placeholder="e.g. Rent"
+                required
+                sx={inputSx}
+              />
+            </Field>
+
+            <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 1.25 }}>
+              <Field id="recurring-amount" label="Amount (₹)">
+                <Box
+                  component="input"
+                  id="recurring-amount"
+                  name="amount"
+                  type="number"
+                  value={formData.amount}
+                  onChange={handleChange}
+                  placeholder="0.00"
+                  required
+                  sx={inputSx}
+                />
+              </Field>
+              <Field id="recurring-frequency" label="Frequency">
+                <Box
+                  component="select"
+                  id="recurring-frequency"
+                  name="frequency"
+                  value={formData.frequency}
+                  onChange={handleChange}
+                  sx={{ ...inputSx, appearance: "none", cursor: "pointer" }}
+                >
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly">Monthly</option>
+                  <option value="yearly">Yearly</option>
+                </Box>
+              </Field>
+            </Box>
+
+            <Field id="recurring-category" label="Category">
+              <Box
+                component="input"
+                id="recurring-category"
+                name="category"
+                type="text"
+                value={formData.category}
+                onChange={handleChange}
+                placeholder="e.g. Housing"
+                sx={inputSx}
+              />
+            </Field>
+
+            <Field id="recurring-next-date" label="Next date">
+              <Box
+                component="input"
+                id="recurring-next-date"
+                name="nextDate"
+                type="date"
+                value={formData.nextDate}
+                onChange={handleChange}
+                required
+                sx={inputSx}
+              />
+            </Field>
+
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={submitting}
+              startIcon={submitting ? <FiRefreshCw size={15} className="animate-spin" /> : <FiPlus size={15} />}
+              sx={{ mt: 0.5, textTransform: "none", fontWeight: 600, borderRadius: "10px", boxShadow: "none" }}
+            >
+              {submitting ? "Saving..." : editingId ? "Save changes" : "Add schedule"}
+            </Button>
+          </Box>
+        </Box>
+      </Box>
+    </Box>
   );
 };
+
+export default RecurringTransactions;

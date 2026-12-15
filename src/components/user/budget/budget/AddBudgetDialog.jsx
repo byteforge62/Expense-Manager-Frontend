@@ -29,7 +29,7 @@ const AddBudgetDialog = ({
     fullWidth
     PaperProps={{
       sx: {
-        borderRadius: "16px",
+        borderRadius: "14px",
         bgcolor: "background.paper",
         backgroundImage: "none",
         border: 1,
@@ -39,16 +39,16 @@ const AddBudgetDialog = ({
       },
     }}
   >
-    <div className="flex items-center justify-between px-8 py-6 border-b border-[var(--border)] bg-[var(--surface-secondary)]/50">
-      <div className="flex items-center gap-4">
-        <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shadow-inner">
-          <FiTarget size={18} className="text-emerald-500" />
+    <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface-secondary)] px-6 py-4">
+      <div className="flex items-center gap-3">
+        <div className="flex h-10 w-10 items-center justify-center rounded-[11px] border border-[color-mix(in_srgb,var(--primary)_22%,transparent)] bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--primary)]">
+          <FiTarget size={18} />
         </div>
         <div>
-          <h2 className="text-lg font-bold text-[var(--text-primary)]">
+          <h2 className="font-[var(--font-display)] text-base font-bold text-[var(--text-primary)]">
             New Budget
           </h2>
-          <p className="text-[11px] font-semibold text-[var(--text-muted)] tracking-wider">
+          <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
             Set spending limits
           </p>
         </div>
@@ -61,8 +61,8 @@ const AddBudgetDialog = ({
         <FiX size={18} />
       </IconButton>
     </div>
-    <DialogContent sx={{ px: 4, py: 4 }}>
-      <form onSubmit={onSubmit} className="space-y-5">
+    <DialogContent sx={{ px: 3, py: 3 }}>
+      <form onSubmit={onSubmit} className="space-y-4">
         <Field label="Category" icon={<FiTag size={16} />}>
           <select
             value={form.categoryID}
@@ -108,11 +108,7 @@ const AddBudgetDialog = ({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-4 mt-4 rounded-2xl bg-[var(--primary)]
-                     font-bold text-sm text-white shadow-xl shadow-emerald-500/30
-                     hover:opacity-95 hover:-translate-y-1 transition-all duration-300
-                     disabled:opacity-50 disabled:cursor-not-allowed disabled:translate-y-0
-                     flex items-center justify-center gap-3"
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--primary)] py-3 text-xs font-semibold text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isSubmitting ? (
             <>
@@ -121,7 +117,7 @@ const AddBudgetDialog = ({
             </>
           ) : (
             <>
-              <FiPlus size={20} /> INITIALIZE BUDGET
+              <FiPlus size={16} /> INITIALIZE BUDGET
             </>
           )}
         </button>
