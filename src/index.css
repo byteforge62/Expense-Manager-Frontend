@@ -4,6 +4,7 @@
 html {
   min-width: 320px;
   color-scheme: light;
+  overflow-x: clip;
 }
 
 html.dark {
@@ -13,6 +14,19 @@ html.dark {
 body {
   min-width: 320px;
   min-height: 100vh;
+  overflow-x: clip;
   background: var(--background);
   color: var(--text-primary);
+}
+
+/* Wide tables, charts and long labels never push a page sideways. */
+img,
+svg,
+canvas,
+video {
+  max-width: 100%;
+}
+
+#root {
+  min-width: 0;
 }

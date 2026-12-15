@@ -319,7 +319,7 @@ export const UserDashboardLayout = () => {
                 gap: 2,
               }}
             >
-              <Stack direction="row" alignItems="center" spacing={1.5} sx={{ minWidth: 0 }}>
+              <Stack direction="row" alignItems="center" spacing={{ xs: 1, sm: 1.5 }} sx={{ minWidth: 0 }}>
                 <IconButton
                   aria-label="Open navigation"
                   edge="start"
@@ -333,12 +333,12 @@ export const UserDashboardLayout = () => {
                   component={RouterLink}
                   to="/private/userdashboard"
                   underline="none"
-                  sx={{ display: { xs: "flex", md: "none" }, alignItems: "center" }}
+                  sx={{ display: { xs: "none", sm: "flex", md: "none" }, alignItems: "center" }}
                 >
                   <Box component="img" src={fintrackMark} alt="" sx={{ width: 26, height: 26 }} />
                 </Link>
 
-                <Box sx={{ minWidth: 0 }}>
+                <Box sx={{ minWidth: 0, flex: 1 }}>
                   <Typography
                     component="p"
                     sx={{

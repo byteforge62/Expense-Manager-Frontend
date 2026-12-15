@@ -385,7 +385,14 @@ export const UserSettings = () => {
       <Box
         role="tablist"
         aria-label="Settings sections"
-        sx={{ display: "flex", gap: 0.5, borderBottom: 1, borderColor: "divider" }}
+        sx={{
+          display: "flex",
+          gap: 0.5,
+          maxWidth: "100%",
+          overflowX: "auto",
+          borderBottom: 1,
+          borderColor: "divider",
+        }}
       >
         {TABS.map((item) => (
           <Box
@@ -402,6 +409,8 @@ export const UserSettings = () => {
               px: 1.5,
               py: 1.25,
               mb: "-1px",
+              flexShrink: 0,
+              whiteSpace: "nowrap",
               fontSize: 13.5,
               fontWeight: 600,
               color: tab === item.id ? "text.primary" : "text.secondary",

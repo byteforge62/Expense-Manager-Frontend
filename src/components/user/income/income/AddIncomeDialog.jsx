@@ -39,7 +39,7 @@ const AddIncomeDialog = ({
       },
     }}
   >
-    <div className="flex items-center justify-between px-8 py-7 border-b border-[var(--border)] bg-[var(--surface-secondary)]/50">
+    <div className="flex items-center justify-between gap-3 px-5 py-4 sm:px-8 sm:py-7 border-b border-[var(--border)] bg-[var(--surface-secondary)]/50">
       <div className="flex items-center gap-4">
         <div className="w-11 h-11 rounded-[1rem] bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shadow-inner">
           <FiTrendingUp size={20} className="text-emerald-500" />
@@ -62,7 +62,7 @@ const AddIncomeDialog = ({
       </IconButton>
     </div>
 
-    <DialogContent sx={{ px: 4, py: 4 }}>
+    <DialogContent sx={{ px: { xs: 2.5, sm: 4 }, py: { xs: 3, sm: 4 } }}>
       <form
         onSubmit={onSubmit}
         className="space-y-6"

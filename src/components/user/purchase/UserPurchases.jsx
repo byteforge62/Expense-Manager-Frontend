@@ -350,7 +350,7 @@ export const UserPurchases = () => {
                 setFilters((current) => ({ ...current, search: event.target.value }))
               }
               placeholder="Search product, store or order ID"
-              className="min-w-[220px] flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+              className="w-full min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] sm:w-auto sm:min-w-[220px]"
             />
 
             <label className="sr-only" htmlFor="purchase-category">

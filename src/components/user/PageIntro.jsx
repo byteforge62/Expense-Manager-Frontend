@@ -25,8 +25,9 @@ export const PageIntro = ({ title, description, meta, action, sx }) => (
       display: "flex",
       alignItems: "center",
       flexWrap: "wrap",
-      justifyContent: "flex-end",
+      justifyContent: { xs: "flex-start", sm: "flex-end" },
       gap: 1,
+      "& > *": { maxWidth: "100%" },
       "&:empty": { display: "none" },
       ...sx,
     }}

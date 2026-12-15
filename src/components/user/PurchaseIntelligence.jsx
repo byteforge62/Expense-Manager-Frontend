@@ -211,7 +211,7 @@ export const PurchaseIntelligence = () => {
           <h2 className="mb-4 font-semibold">Track a product</h2>
           <form onSubmit={addProduct} className="grid gap-4">
             <label className="space-y-1 text-sm">Product name<input required minLength="2" maxLength="160" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-3 py-2" /></label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="space-y-1 text-sm">Current price<input required type="number" min="0.01" step="0.01" value={form.currentPrice} onChange={(event) => setForm({ ...form, currentPrice: event.target.value })} className="w-full min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-3 py-2" /></label>
               <label className="space-y-1 text-sm">Currency<input required minLength="3" maxLength="3" value={form.currency} onChange={(event) => setForm({ ...form, currency: event.target.value.toUpperCase() })} className="w-full min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-3 py-2" /></label>
             </div>

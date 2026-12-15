@@ -172,15 +172,10 @@ export default function FinancialIntelligencePage() {
     setError("");
 
     try {
-      const endDate = new Date();
-      const startDate = new Date();
-      startDate.setDate(endDate.getDate() - 89);
-
+      // Let the API use its default 90-day window. The query stays empty so
+      // no date format or proxy-added key can fail the request validation.
       const overview = await getFinancialIntelligenceOverview(
-        {
-          startDate: startDate.toISOString(),
-          endDate: endDate.toISOString(),
-        },
+        {},
         { signal: controller.signal },
       );
       if (requestId === requestIdRef.current) {
@@ -312,7 +307,7 @@ export default function FinancialIntelligencePage() {
 
   if (loading) {
     return (
-      <Box sx={{ p: { xs: 2, md: 4 }, display: "grid", gap: 3 }}>
+      <Box sx={{ display: "grid", gap: { xs: 2, md: 3 }, minWidth: 0 }}>
         <Card sx={{ borderRadius: 5, p: 3 }}>
           <Typography variant="h5" sx={{ fontWeight: 800 }}>Loading intelligence…</Typography>
         </Card>
@@ -322,7 +317,7 @@ export default function FinancialIntelligencePage() {
 
   if (error && !data) {
     return (
-      <Box sx={{ p: { xs: 2, md: 4 }, display: "grid", gap: 3 }}>
+      <Box sx={{ display: "grid", gap: { xs: 2, md: 3 }, minWidth: 0 }}>
         <ErrorState
           title="Financial intelligence unavailable"
           message={error}
@@ -335,7 +330,7 @@ export default function FinancialIntelligencePage() {
   }
 
   return (
-    <Box sx={{ p: { xs: 2, md: 4 }, display: "grid", gap: 3, maxWidth: 1400, mx: "auto" }}>
+    <Box sx={{ display: "grid", gap: { xs: 2, md: 3 }, maxWidth: 1400, mx: "auto", minWidth: 0 }}>
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
         <PageIntro
           icon={<FiActivity size={15} />}
@@ -349,7 +344,7 @@ export default function FinancialIntelligencePage() {
             ) : null
           }
           action={
-            <Stack direction="row" alignItems="center" spacing={1.5}>
+            <Stack direction="row" alignItems="center" spacing={1.5} sx={{ flexWrap: "wrap", justifyContent: "flex-end" }}>
               {overview.dataConfidence && (
                 <Stack direction="row" alignItems="center" spacing={0.75}>
                   <Typography variant="caption" color="text.secondary">Data confidence</Typography>
@@ -398,7 +393,7 @@ export default function FinancialIntelligencePage() {
         </InsightCard>
       )}
 
-      <Grid container spacing={2.5}>
+      <Grid container spacing={{ xs: 1.5, sm: 2.5 }}>
         {summaryCards.map(({ label, value, icon: Icon, tone }) => (
           <Grid size={{ xs: 12, sm: 6, lg: 3 }} key={label}>
             <MetricCard icon={Icon} label={label} value={value} tone={tone} />
@@ -406,12 +401,12 @@ export default function FinancialIntelligencePage() {
         ))}
       </Grid>
 
-      <Grid container spacing={2.5}>
+      <Grid container spacing={{ xs: 1.5, sm: 2.5 }}>
         <Grid size={{ xs: 12, lg: 4 }}>
           <Card sx={{ borderRadius: 5, border: "1px solid rgba(139,92,246,0.18)", boxShadow: "0 18px 45px rgba(139,92,246,0.08)", height: "100%" }}>
-            <CardContent sx={{ p: 3 }}>
+            <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
               <SectionHeader icon={FiActivity} title="Financial health" eyebrow="Health score" />
-              <Stack direction="row" spacing={3} alignItems="center" sx={{ mt: 1 }}>
+              <Stack direction={{ xs: "column", sm: "row" }} spacing={{ xs: 2, sm: 3 }} alignItems={{ xs: "flex-start", sm: "center" }} sx={{ mt: 1 }}>
                 <Box sx={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
                   <CircularProgress
                     variant="determinate"
@@ -487,10 +482,10 @@ export default function FinancialIntelligencePage() {
         </Grid>
       </Grid>
 
-      <Grid container spacing={2.5}>
+      <Grid container spacing={{ xs: 1.5, sm: 2.5 }}>
         <Grid size={{ xs: 12, md: 6 }}>
           <Card sx={{ borderRadius: 5, border: "1px solid rgba(148,163,184,0.15)", height: "100%" }}>
-            <CardContent sx={{ p: 3 }}>
+            <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
               <SectionHeader icon={FiBarChart2} title="Behavior analysis" eyebrow="Spending signals" />
               <Stack spacing={1.8}>
                 {behaviorObservations?.length ? (
@@ -543,10 +538,10 @@ export default function FinancialIntelligencePage() {
         </Grid>
       </Grid>
 
-      <Grid container spacing={2.5}>
+      <Grid container spacing={{ xs: 1.5, sm: 2.5 }}>
         <Grid size={{ xs: 12, md: 6 }}>
           <Card sx={{ borderRadius: 5, border: "1px solid rgba(148,163,184,0.15)", height: "100%" }}>
-            <CardContent sx={{ p: 3 }}>
+            <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
               <SectionHeader icon={FiSearch} title="Anomaly center" eyebrow="Risk watch" />
               {Number.isFinite(anomalySummary.count) && (
                 <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1.5 }}>
@@ -559,7 +554,7 @@ export default function FinancialIntelligencePage() {
                     const tones = getSeverityTone(anomaly.severity || anomaly.type);
                     return (
                       <Box key={`${anomaly?.type || "anomaly"}-${index}`} sx={{ p: 2, borderRadius: 1.5, border: "1px solid", borderColor: tones.border, bgcolor: tones.bg }}>
-                        <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={2}>
+                        <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={2} sx={{ flexWrap: "wrap", rowGap: 1 }}>
                           <Stack direction="row" spacing={1.2} alignItems="center">
                             <Avatar sx={{ bgcolor: tones.bg, color: tones.color, width: 30, height: 30 }}><FiSearch size={14} /></Avatar>
                             <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>{anomaly?.title || anomaly?.type || "Unusual activity"}</Typography>
@@ -592,13 +587,13 @@ export default function FinancialIntelligencePage() {
 
         <Grid size={{ xs: 12, md: 6 }}>
           <Card sx={{ borderRadius: 5, border: "1px solid rgba(148,163,184,0.15)", height: "100%" }}>
-            <CardContent sx={{ p: 3 }}>
+            <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
               <SectionHeader icon={FiTrendingUp} title="Recommendations" eyebrow="Next actions" />
               <Stack spacing={1.8}>
                 {recommendations?.length ? (
                   recommendations.map((item, index) => (
                     <Box key={`${item.id || item.title || "recommendation"}-${index}`} sx={{ p: 2.2, borderRadius: 1.5, border: "1px solid rgba(139,92,246,0.18)", bgcolor: "rgba(139,92,246,0.04)" }}>
-                      <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1.5}>
+                      <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1.5} sx={{ flexWrap: "wrap", rowGap: 1 }}>
                         <Stack direction="row" spacing={1} alignItems="center">
                           <Avatar sx={{ width: 28, height: 28, bgcolor: "rgba(57,133,255,0.12)", color: "#6366f1" }}><FiTrendingUp size={14} /></Avatar>
                           <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>{item.title || "Recommendation"}</Typography>
@@ -632,10 +627,10 @@ export default function FinancialIntelligencePage() {
         </Grid>
       </Grid>
 
-      <Grid container spacing={2.5}>
+      <Grid container spacing={{ xs: 1.5, sm: 2.5 }}>
         <Grid size={{ xs: 12, md: 7 }}>
           <Card sx={{ borderRadius: 5, border: "1px solid rgba(148,163,184,0.15)", height: "100%" }}>
-            <CardContent sx={{ p: 3 }}>
+            <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
               <SectionHeader icon={FiBarChart2} title="Adaptive rules" eyebrow="Policy engine" />
               <Stack spacing={1.8}>
                 {rules?.length ? rules.map((rule, index) => {
@@ -643,7 +638,7 @@ export default function FinancialIntelligencePage() {
                   const status = rule.status || "not-evaluated";
                   return (
                     <Box key={`${rule.ruleId || rule.id || "rule"}-${index}`} sx={{ p: 2.2, borderRadius: 1.5, border: "1px solid rgba(148,163,184,0.16)", bgcolor: "rgba(148,163,184,0.02)" }}>
-                      <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={2}>
+                      <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={2} sx={{ flexWrap: "wrap", rowGap: 1 }}>
                         <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>{rule.ruleId || rule.type || `Rule ${index + 1}`}</Typography>
                         <StatusBadge status={status} />
                       </Stack>
@@ -675,7 +670,7 @@ export default function FinancialIntelligencePage() {
 
         <Grid size={{ xs: 12, md: 5 }}>
           <Card sx={{ borderRadius: 5, border: "1px solid rgba(148,163,184,0.15)", height: "100%" }}>
-            <CardContent sx={{ p: 3 }}>
+            <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
               <SectionHeader icon={FiShield} title="Rule summary" eyebrow="Engine snapshot" />
               <Stack spacing={2}>
                 <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: "rgba(139,92,246,0.05)", border: "1px solid rgba(139,92,246,0.16)" }}>

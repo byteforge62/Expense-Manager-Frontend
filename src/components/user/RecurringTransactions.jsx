@@ -785,7 +785,7 @@ export const RecurringTransactions = () => {
               />
             </Field>
 
-            <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 1.25 }}>
+            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" }, gap: 1.25 }}>
               <Field id="recurring-amount" label="Amount (₹)">
                 <Box
                   component="input"

@@ -457,7 +457,7 @@ export const InvestmentPortfolio = () => {
         title="Investments"
         description="Stocks and funds you own, with market prices and goal planning"
         action={
-          <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
+          <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", justifyContent: "flex-end" }}>
             <Button
               variant="outlined"
               size="small"
@@ -903,7 +903,7 @@ export const InvestmentPortfolio = () => {
                   </Alert>
                 )}
 
-                <div className="grid grid-cols-3 gap-3 rounded-lg border border-[var(--border)] px-3 py-2">
+                <div className="grid grid-cols-2 gap-3 rounded-lg border border-[var(--border)] px-3 py-2 sm:grid-cols-3">
                   <Stat label="Units now" value={ledger ? ledger.units : "—"} />
                   <Stat
                     label="Average cost"

@@ -40,7 +40,7 @@ const AddExpenseDialog = ({
       },
     }}
   >
-    <div className="flex items-center justify-between px-8 py-6 border-b border-[var(--border)] bg-[var(--surface-secondary)]/50">
+    <div className="flex items-center justify-between gap-3 px-5 py-4 sm:px-8 sm:py-6 border-b border-[var(--border)] bg-[var(--surface-secondary)]/50">
       <div className="flex items-center gap-4">
         <div className="w-10 h-10 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center shadow-inner">
           <FiTrendingDown size={18} className="text-rose-500" />
@@ -63,7 +63,7 @@ const AddExpenseDialog = ({
       </IconButton>
     </div>
 
-    <DialogContent sx={{ px: 4, py: 4 }}>
+    <DialogContent sx={{ px: { xs: 2.5, sm: 4 }, py: { xs: 3, sm: 4 } }}>
       <form
         onSubmit={onSubmit}
         className="space-y-5"
