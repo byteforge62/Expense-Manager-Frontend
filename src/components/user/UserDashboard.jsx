@@ -31,7 +31,7 @@ import { DashboardHeader } from "./dashboard/DashboardHeader";
 import { WelcomeNotice } from "./dashboard/WelcomeNotice";
 import { LedgerStatement } from "./dashboard/LedgerStatement";
 import { InsightsPanel } from "./dashboard/InsightsPanel";
-import { AssistantChatCard } from "./dashboard/AssistantChatCard";
+import { FloatingAssistantButton } from "./dashboard/FloatingAssistantButton";
 import { AnalysisSheet } from "./dashboard/AnalyticsCharts";
 import { RecurringOperationsCard } from "./dashboard/RecurringOperationsCard";
 import { InsightsHistoryCard } from "./dashboard/InsightsHistoryCard";
@@ -427,21 +427,16 @@ export const UserDashboard = () => {
           />
         </Band>
 
-        <Stack
-          spacing={{ xs: 1.75, md: 2 }}
-          sx={{ gridColumn: { lg: "span 7" }, minWidth: 0 }}
-        >
-          <Band>
-            <InsightsHistoryCard
-              insights={allInsights}
-              isLoading={loadingHistory}
-              onRefresh={fetchAllInsights}
-            />
-          </Band>
-
-          <AssistantChatCard />
-        </Stack>
+        <Band sx={{ gridColumn: { lg: "span 7" }, minWidth: 0 }}>
+          <InsightsHistoryCard
+            insights={allInsights}
+            isLoading={loadingHistory}
+            onRefresh={fetchAllInsights}
+          />
+        </Band>
       </Box>
+
+      <FloatingAssistantButton />
     </Box>
   );
 };

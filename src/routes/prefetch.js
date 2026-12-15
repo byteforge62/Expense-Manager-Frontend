@@ -20,6 +20,7 @@ const loaders = {
   "/private/purchases": () => import("../components/user/purchase/UserPurchases"),
   "/private/financial-intelligence": () =>
     import("../components/user/FinancialIntelligencePage"),
+  "/private/assistant": () => import("../components/user/AIAssistantPage"),
   "/private/reports": () => import("../components/user/Reports"),
   "/private/settings": () => import("../components/user/UserSettings"),
   "/admin/admindashboard": () => import("../components/admin/AdminDashboard"),

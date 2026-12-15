@@ -1,10 +1,6 @@
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
-import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { Link as RouterLink } from "react-router-dom";
 import {
-  FiArrowUpRight,
   FiBarChart2,
   FiShield,
   FiTrendingUp,
@@ -32,44 +28,18 @@ export const InsightsPanel = ({
   fetchSavingOpportunities,
 }) => (
   <Box component="section" aria-labelledby="insights-heading">
-    <Stack
-      direction="row"
-      justifyContent="space-between"
-      alignItems="flex-start"
-      spacing={1}
+    <Typography
+      id="insights-heading"
+      component="h2"
+      sx={{
+        fontFamily: "var(--font-display)",
+        fontSize: "0.92rem",
+        fontWeight: 700,
+        letterSpacing: "-0.02em",
+      }}
     >
-      <Box sx={{ minWidth: 0 }}>
-        <Typography
-          id="insights-heading"
-          component="h2"
-          sx={{
-            fontFamily: "var(--font-display)",
-            fontSize: "0.92rem",
-            fontWeight: 700,
-            letterSpacing: "-0.02em",
-          }}
-        >
-          Insights &amp; planning
-        </Typography>
-      </Box>
-      <Button
-        component={RouterLink}
-        to="/private/financial-intelligence"
-        size="small"
-        endIcon={<FiArrowUpRight size={13} />}
-        sx={{
-          flexShrink: 0,
-          minHeight: 28,
-          px: 1,
-          fontSize: 11.5,
-          textTransform: "none",
-          fontWeight: 600,
-          whiteSpace: "nowrap",
-        }}
-      >
-        Explore intelligence
-      </Button>
-    </Stack>
+      Insights &amp; planning
+    </Typography>
 
     <Box
       component="ul"

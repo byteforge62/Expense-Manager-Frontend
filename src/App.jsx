@@ -26,6 +26,10 @@ const UserDashboard = lazyNamed(
 const FinancialIntelligencePage = lazy(
   () => import("./components/user/FinancialIntelligencePage"),
 );
+const AIAssistantPage = lazyNamed(
+  () => import("./components/user/AIAssistantPage"),
+  "AIAssistantPage",
+);
 const FinancialForecast = lazyNamed(
   () => import("./components/user/FinancialForecast"),
   "FinancialForecast",
@@ -192,6 +196,7 @@ function App() {
               path="financial-intelligence"
               element={<FinancialIntelligencePage />}
             />
+            <Route path="assistant" element={<AIAssistantPage />} />
             <Route path="account/:userId" element={<UserSettings />} />
           </Route>
         </Route>

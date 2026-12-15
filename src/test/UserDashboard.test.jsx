@@ -26,6 +26,7 @@ import budgetReducer from "../store/slices/budgetSlice";
 import incomeReducer from "../store/slices/incomeSlice";
 import expensesReducer from "../store/slices/expensesSlice";
 import { UserDashboard } from "../components/user/UserDashboard";
+import { AIAssistantPage } from "../components/user/AIAssistantPage";
 
 const budget = { _id: "bud-1", amount: 30000 };
 const income = {
@@ -65,6 +66,13 @@ const dashboardTree = (store) => (
 );
 
 const renderDashboard = () => render(dashboardTree(makeStore()));
+
+const renderAssistant = () =>
+  render(
+    <MemoryRouter>
+      <AIAssistantPage />
+    </MemoryRouter>,
+  );
 
 /** Default fixture: 50k income, 20k expenses, 30k budget, no recurring items. */
 const mockHappyPath = () => {
@@ -357,11 +365,9 @@ describe("UserDashboard", () => {
   }, 60000);
 
   test("sends a chat message and shows the assistant reply", async () => {
-    mockHappyPath();
     post.mockResolvedValue({ data: { data: { reply: "Your savings rate is 60%." } } });
 
-    renderDashboard();
-    await settle();
+    renderAssistant();
 
     const input = screen.getByPlaceholderText(/ask a question about your finances/i);
     expect(screen.getByText("No conversation yet")).toBeInTheDocument();
@@ -377,10 +383,8 @@ describe("UserDashboard", () => {
   });
 
   test("disables the composer while empty or pending and reports a failed send", async () => {
-    mockHappyPath();
     post.mockRejectedValue(new Error("Network Error"));
-    renderDashboard();
-    await settle();
+    renderAssistant();
 
     const chatCard = screen
       .getByText("Financial assistant")
@@ -548,16 +552,21 @@ describe("UserDashboard", () => {
     expect(get.mock.calls).toHaveLength(14);
   });
 
-  test("keeps the section header and intelligence link", async () => {
+  test("keeps the section header and the floating AI assistant button", async () => {
     mockHappyPath();
     renderDashboard();
     await settle();
 
     const insights = screen.getByText("Insights & planning");
     expect(insights).toBeInTheDocument();
+    // The duplicate "Explore intelligence" link is gone; the workspace tile
+    // and sidebar already link there.
     expect(
-      screen.getByRole("link", { name: /explore intelligence/i }),
-    ).toHaveAttribute("href", "/private/financial-intelligence");
+      screen.queryByRole("link", { name: /explore intelligence/i }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("link", { name: /open ai assistant/i }),
+    ).toHaveAttribute("href", "/private/assistant");
     expect(screen.getByRole("link", { name: /add income/i })).toHaveAttribute(
       "href",
       "/private/income",
