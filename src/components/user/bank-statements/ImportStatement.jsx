@@ -377,7 +377,7 @@ export const ImportStatement = () => {
               <FiUploadCloud size={16} />
             </span>
             <div>
-              <h1 className="font-[var(--font-display)] text-lg font-semibold tracking-tight">
+              <h1 className="font-[var(--font-display)] text-[0.95rem] font-bold tracking-tight">
                 Import statement
               </h1>
               <p className="mt-0.5 text-xs text-muted-foreground">

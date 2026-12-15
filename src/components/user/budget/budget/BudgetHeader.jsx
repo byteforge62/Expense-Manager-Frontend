@@ -1,32 +1,21 @@
-import { motion } from "framer-motion";
-import { FiPlus } from "react-icons/fi";
+import { FiPlus, FiTarget } from "react-icons/fi";
+import PageIntro from "../../PageIntro";
 
 const BudgetHeader = ({ activeTab, onTabChange, tabs, onAdd, children }) => (
   <>
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25 }}
-      className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
-    >
-      <div>
-        <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[var(--primary)]">
-          Planning / Limits
-        </p>
-        <h1 className="mt-1.5 font-[var(--font-display)] text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-[1.75rem]">
-          Budgets
-        </h1>
-        <p className="mt-1 text-[12.5px] text-[var(--text-secondary)]">
-          Set category limits and keep an eye on how much is left.
-        </p>
-      </div>
-      <button
-        onClick={onAdd}
-        className="inline-flex items-center gap-2 self-start rounded-[10px] bg-[var(--primary)] px-4 py-2.5 text-xs font-semibold text-[var(--primary-foreground)] transition-colors hover:opacity-90"
-      >
-        <FiPlus size={15} /> Add budget
-      </button>
-    </motion.div>
+    <PageIntro
+      icon={<FiTarget size={15} />}
+      title="Budgets"
+      description="Set category limits and keep an eye on how much is left."
+      action={
+        <button
+          onClick={onAdd}
+          className="inline-flex items-center gap-2 rounded-[10px] bg-[var(--primary)] px-4 py-2 text-xs font-semibold text-[var(--primary-foreground)] transition-colors hover:opacity-90"
+        >
+          <FiPlus size={15} /> Add budget
+        </button>
+      }
+    />
 
     {children}
 

@@ -17,6 +17,7 @@ import Button from "@mui/material/Button";
 import { FiAlertTriangle, FiCalendar, FiCheckCircle, FiClock, FiPlus, FiTrash2 } from "react-icons/fi";
 import axiosInstance from "../utils/axiosInstance";
 import billCalendar from "../../assets/illustrations/bill-calendar.svg";
+import PageIntro from "./PageIntro";
 
 const errorText = (error) =>
   error.response?.data?.message || error.message || "The request could not be completed.";
@@ -291,56 +292,29 @@ export const Bills = () => {
 
   return (
     <Box component="section" sx={{ display: "flex", flexDirection: "column", gap: 2, color: "text.primary" }}>
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "flex-end" }}
-        spacing={2}
-      >
-        <Box>
-          <Typography
+      <PageIntro
+        icon={<FiCalendar size={15} />}
+        title="Bills"
+        description="Due dates and payments, linked to your expenses"
+        action={
+          <Button
+            variant="contained"
+            href="#add-bill"
+            startIcon={<FiPlus size={15} />}
             sx={{
-              fontSize: 10.5,
-              fontWeight: 700,
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              color: "primary.main",
+              textTransform: "none",
+              fontWeight: 600,
+              borderRadius: "10px",
+              boxShadow: "none",
+              fontSize: 11.5,
+              py: 0.75,
+              px: 1.5,
             }}
           >
-            Planning / Payments
-          </Typography>
-          <Typography
-            component="h1"
-            sx={{
-              mt: 0.6,
-              fontFamily: "var(--font-display)",
-              fontSize: { xs: "1.5rem", sm: "1.75rem" },
-              fontWeight: 700,
-              letterSpacing: "-0.03em",
-            }}
-          >
-            Bills &amp; payments
-          </Typography>
-          <Typography sx={{ mt: 0.5, fontSize: 12.5, color: "text.secondary" }}>
-            Keep due dates visible and link paid bills to an existing expense.
-          </Typography>
-        </Box>
-
-        <Button
-          variant="contained"
-          href="#add-bill"
-          startIcon={<FiPlus size={15} />}
-          sx={{
-            textTransform: "none",
-            fontWeight: 600,
-            borderRadius: "10px",
-            boxShadow: "none",
-            alignSelf: { xs: "stretch", sm: "auto" },
-          }}
-        >
-          New bill
-        </Button>
-      </Stack>
+            New bill
+          </Button>
+        }
+      />
 
       {error && (
         <Box

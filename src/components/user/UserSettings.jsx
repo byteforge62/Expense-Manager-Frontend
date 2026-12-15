@@ -21,6 +21,7 @@ import {
 } from "react-icons/fi";
 
 import axiosInstance, { uploadMultipart } from "../utils/axiosInstance";
+import PageIntro from "./PageIntro";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 import { updateUser as updateAuthUser } from "../../store/slices/authSlice";
@@ -375,23 +376,11 @@ export const UserSettings = () => {
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 3, pb: 8 }}>
-      <Box>
-        <Typography
-          component="h1"
-          sx={{
-            fontFamily: "var(--font-display)",
-            fontSize: { xs: "1.5rem", sm: "1.75rem" },
-            fontWeight: 600,
-            letterSpacing: "-0.03em",
-          }}
-        >
-          Settings
-        </Typography>
-        <Typography sx={{ mt: 0.75, fontSize: 13.5, color: "text.secondary", maxWidth: 640 }}>
-          Manage your account details, appearance, alerts and password. Changes are
-          saved to your account, not just this browser.
-        </Typography>
-      </Box>
+      <PageIntro
+        icon={<FiUser size={15} />}
+        title="Settings"
+        description="Account details, appearance, alerts and password"
+      />
 
       <Box
         role="tablist"

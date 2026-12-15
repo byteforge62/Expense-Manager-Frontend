@@ -12,6 +12,7 @@ import {
   YAxis,
 } from "recharts";
 import axiosInstance from "../utils/axiosInstance";
+import PageIntro from "./PageIntro";
 
 const getErrorMessage = (error) =>
   error.response?.data?.message || error.message || "Unable to generate forecast.";
@@ -73,14 +74,16 @@ export const FinancialForecast = () => {
       animate={{ opacity: 1, y: 0 }}
       className="space-y-7 text-[var(--text-primary)]"
     >
-      <header className="flex flex-col justify-between gap-5 border-b border-[var(--border)] pb-6 sm:flex-row sm:items-end">
-        <div>
-          <p className="text-xs font-semibold tracking-[0.16em] text-[var(--accent-lavender)]">Planning / Liquidity</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">Cash-flow outlook</h1>
-          <p className="mt-2 max-w-2xl text-sm text-[var(--text-muted)]">Compare monthly cash positions using the backend’s expected, best and worst-case projections.</p>
-        </div>
-        <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]"><FiTrendingUp aria-hidden="true" />Based on recent history and known obligations</div>
-      </header>
+      <PageIntro
+        icon={<FiTrendingUp size={15} />}
+        title="Cash-flow outlook"
+        description="Monthly cash positions from expected, best and worst-case projections"
+        meta={
+          <span className="text-[11px] text-[var(--text-secondary)]">
+            Based on recent history and known obligations
+          </span>
+        }
+      />
 
       <form onSubmit={generateForecast} className="grid gap-4 border-b border-[var(--border)] pb-6 sm:grid-cols-[minmax(200px,1fr)_180px_auto] sm:items-end">
         <label className="space-y-2 text-sm font-medium">

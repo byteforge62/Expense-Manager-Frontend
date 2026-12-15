@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { FiPlus, FiRefreshCw, FiSearch, FiTrash2 } from "react-icons/fi";
+import { FiPlus, FiRefreshCw, FiSearch, FiShoppingBag, FiTrash2 } from "react-icons/fi";
+import PageIntro from "./PageIntro";
 import axiosInstance from "../utils/axiosInstance";
 import purchaseWatchlist from "../../assets/illustrations/purchase-watchlist.svg";
 
@@ -134,11 +135,11 @@ export const PurchaseIntelligence = () => {
 
   return (
     <section className="space-y-7 text-[var(--text-primary)]">
-      <header className="border-b border-[var(--border)] pb-5">
-        <p className="text-xs font-semibold tracking-[0.12em] text-[var(--accent-electric)]">Planning / Decisions</p>
-        <h1 className="mt-2 text-2xl font-bold">Purchase intelligence</h1>
-        <p className="mt-2 text-sm text-[var(--text-muted)]">Track prices and review affordability using cash you provide.</p>
-      </header>
+      <PageIntro
+        icon={<FiShoppingBag size={15} />}
+        title="Purchase intelligence"
+        description="Track prices and review affordability using cash you provide"
+      />
 
       {error && <p role="alert" className="rounded-xl border border-rose-500/20 bg-rose-500/5 p-4 text-sm text-rose-600">{error}</p>}
 

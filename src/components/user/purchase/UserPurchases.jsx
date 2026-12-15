@@ -12,10 +12,12 @@ import {
   FiExternalLink,
   FiImage,
   FiPlus,
+  FiShoppingBag,
   FiX,
 } from "react-icons/fi";
 
 import emptyActivity from "../../../assets/illustrations/empty-activity.svg";
+import PageIntro from "../PageIntro";
 import { PurchaseIntelligence } from "../PurchaseIntelligence";
 import { PurchaseSummary } from "./PurchaseSummary";
 import { PurchaseDialog } from "./PurchaseDialog";
@@ -245,23 +247,22 @@ export const UserPurchases = () => {
 
   return (
     <section className="space-y-6 text-[var(--text-primary)]">
-      <header className="flex flex-col gap-4 border-b border-[var(--border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-[-0.02em]">Purchases</h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-[var(--text-secondary)]">
-            Keep what you buy, where you bought it and what it cost in one place —
-            with an optional link to the matching expense.
-          </p>
-        </div>
-        <Button
-          variant="contained"
-          onClick={openCreate}
-          startIcon={<FiPlus size={16} />}
-          sx={{ textTransform: "none", fontWeight: 600, alignSelf: { xs: "flex-start", sm: "auto" } }}
-        >
-          Record purchase
-        </Button>
-      </header>
+      <PageIntro
+        icon={<FiShoppingBag size={15} />}
+        title="Purchases"
+        description="What you bought, where, and what it cost"
+        action={
+          <Button
+            variant="contained"
+            size="small"
+            onClick={openCreate}
+            startIcon={<FiPlus size={16} />}
+            sx={{ textTransform: "none", fontWeight: 600 }}
+          >
+            Record purchase
+          </Button>
+        }
+      />
 
       <StoreConnections
         onRecordsChanged={() => {

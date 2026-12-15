@@ -29,6 +29,7 @@ import {
   FiActivity,
 } from "react-icons/fi";
 import emptyActivity from "../../assets/illustrations/empty-activity.svg";
+import PageIntro from "./PageIntro";
 
 const TAB_TYPES = { All: null, Expenses: "Expense", Incomes: "Income" };
 
@@ -371,12 +372,11 @@ export const Transaction = () => {
     >
       {/* ── HEADER + DATE RANGE ── */}
       <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">Transactions</h1>
-          <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-            Income and expenses, grouped by date.
-          </p>
-        </div>
+        <PageIntro
+          icon={<FiCalendar size={15} />}
+          title="Transactions"
+          description="Income and expenses, grouped by date."
+        />
 
         <div className="flex flex-wrap items-center gap-1.5">
           <div

@@ -16,6 +16,7 @@ import {
   FiCalendar,
 } from "react-icons/fi";
 import reportPreview from "../../assets/illustrations/report-preview.svg";
+import PageIntro from "./PageIntro";
 
 // Handles the generation and download of financial documentation
 
@@ -106,21 +107,16 @@ export const Reports = () => {
       animate={{ opacity: 1, y: 0 }}
       className="space-y-8 text-[var(--text-primary)] pb-10"
     >
-      {/* ── HEADER ── */}
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-        <div>
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">
-            Reports
-          </h1>
-          <p className="mt-2 text-sm text-[var(--text-muted)]">
-            Download a PDF summary of your financial activity.
-          </p>
-        </div>
-        <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-primary)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)]">
-          <FiFileText size={12} />
-          PDF report
-        </div>
-      </div>
+      <PageIntro
+        icon={<FiFileText size={15} />}
+        title="Reports"
+        description="Download a PDF summary of your financial activity"
+        action={
+          <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-primary)] px-3 py-1.5 text-[11px] font-medium text-[var(--text-secondary)]">
+            <FiFileText size={12} /> PDF report
+          </span>
+        }
+      />
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -134,7 +130,7 @@ export const Reports = () => {
               <FiFileText size={27} />
             </div>
             <div className="space-y-3">
-              <h2 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+              <h2 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
                 Financial report
               </h2>
               <p className="max-w-lg text-sm leading-relaxed text-[var(--text-secondary)]">

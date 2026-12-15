@@ -22,6 +22,7 @@ import {
   FiTrendingUp,
 } from "react-icons/fi";
 
+import PageIntro from "../PageIntro";
 import {
   buildInvestmentPlan,
   createHolding,
@@ -451,35 +452,34 @@ export const InvestmentPortfolio = () => {
 
   return (
     <section className="space-y-5 text-[var(--text-primary)]">
-      <header className="flex flex-col gap-4 border-b border-[var(--border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-[-0.02em]">Investments</h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-[var(--text-secondary)]">
-            Track the stocks and mutual funds you own against live public market
-            data, then size a goal from your real cash flow. FinTrack never places
-            an order.
-          </p>
-        </div>
-        <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
-          <Button
-            variant="outlined"
-            onClick={() => load(true)}
-            disabled={refreshing || loading}
-            startIcon={<FiRefreshCw size={15} />}
-            sx={{ textTransform: "none", fontWeight: 600 }}
-          >
-            {refreshing ? "Refreshing…" : "Refresh prices"}
-          </Button>
-          <Button
-            variant="contained"
-            onClick={openDialog}
-            startIcon={<FiPlus size={16} />}
-            sx={{ textTransform: "none", fontWeight: 600 }}
-          >
-            Add holding
-          </Button>
-        </Stack>
-      </header>
+      <PageIntro
+        icon={<FiTrendingUp size={15} />}
+        title="Investments"
+        description="Stocks and funds you own, with market prices and goal planning"
+        action={
+          <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
+            <Button
+              variant="outlined"
+              size="small"
+              onClick={() => load(true)}
+              disabled={refreshing || loading}
+              startIcon={<FiRefreshCw size={15} />}
+              sx={{ textTransform: "none", fontWeight: 600 }}
+            >
+              {refreshing ? "Refreshing…" : "Refresh prices"}
+            </Button>
+            <Button
+              variant="contained"
+              size="small"
+              onClick={openDialog}
+              startIcon={<FiPlus size={16} />}
+              sx={{ textTransform: "none", fontWeight: 600 }}
+            >
+              Add holding
+            </Button>
+          </Stack>
+        }
+      />
 
       {error && (
         <Alert severity="error" onClose={() => setError("")}>

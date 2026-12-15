@@ -14,6 +14,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 
 import { FiPlus, FiUsers } from "react-icons/fi";
+import PageIntro from "../PageIntro";
 
 import { useAppSelector } from "../../../store/hooks";
 import { selectUserId } from "../../../store/slices/authSlice";
@@ -269,28 +270,22 @@ export const SplitGroupsPage = () => {
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-      <Stack direction="row" alignItems="flex-end" justifyContent="space-between" spacing={2}>
-        <Box>
-          <Typography
-            component="h1"
-            sx={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", fontWeight: 700, letterSpacing: "-0.03em" }}
+      <PageIntro
+        icon={<FiUsers size={15} />}
+        title="Split & Groups"
+        description="Share bills, then settle with the fewest payments"
+        action={
+          <Button
+            variant="contained"
+            size="small"
+            startIcon={<FiPlus size={15} />}
+            onClick={() => setDialogOpen(true)}
+            sx={{ textTransform: "none", fontWeight: 600 }}
           >
-            Split &amp; Groups
-          </Typography>
-          <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
-            Share bills, then settle with the fewest payments.
-          </Typography>
-        </Box>
-
-        <Button
-          variant="contained"
-          startIcon={<FiPlus size={15} />}
-          onClick={() => setDialogOpen(true)}
-          sx={{ textTransform: "none", fontWeight: 600 }}
-        >
-          New group
-        </Button>
-      </Stack>
+            New group
+          </Button>
+        }
+      />
 
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 1.5 }}>
         <Paper elevation={0} sx={{ p: 1.75, border: 1, borderColor: "divider", borderRadius: "12px" }}>

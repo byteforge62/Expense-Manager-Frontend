@@ -14,6 +14,7 @@ import Typography from "@mui/material/Typography";
 import Chip from "@mui/material/Chip";
 import Button from "@mui/material/Button";
 import axiosInstance from "../utils/axiosInstance";
+import PageIntro from "./PageIntro";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { selectUserId } from "../../store/slices/authSlice";
 import {
@@ -331,55 +332,27 @@ export const RecurringTransactions = () => {
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 2, color: "text.primary", pb: 4 }}>
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "flex-end" }}
-        spacing={2}
-      >
-        <Box>
-          <Typography
+      <PageIntro
+        icon={<FiRepeat size={15} />}
+        title="Recurring"
+        description="Scheduled expenses and their next charge"
+        meta={
+          <Chip
+            icon={<FiRepeat size={13} />}
+            label={`${activeItems.length} active · ${pausedCount} paused`}
             sx={{
-              fontSize: 10.5,
-              fontWeight: 700,
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              color: "primary.main",
+              height: 26,
+              fontSize: 11,
+              fontWeight: 600,
+              bgcolor: activeItems.length > 0 ? "color-mix(in srgb, var(--primary) 10%, transparent)" : "background.paper",
+              color: activeItems.length > 0 ? "primary.main" : "text.secondary",
+              border: 1,
+              borderColor: activeItems.length > 0 ? "color-mix(in srgb, var(--primary) 22%, var(--divider))" : "divider",
+              "& .MuiChip-icon": { color: "inherit" },
             }}
-          >
-            Planning / Schedules
-          </Typography>
-          <Typography
-            component="h1"
-            sx={{
-              mt: 0.6,
-              fontFamily: "var(--font-display)",
-              fontSize: { xs: "1.5rem", sm: "1.75rem" },
-              fontWeight: 700,
-              letterSpacing: "-0.03em",
-            }}
-          >
-            Recurring transactions
-          </Typography>
-          <Typography sx={{ mt: 0.5, fontSize: 12.5, color: "text.secondary" }}>
-            Review upcoming scheduled expenses and update their status.
-          </Typography>
-        </Box>
-
-        <Chip
-          icon={<FiRepeat size={13} />}
-          label={`${activeItems.length} active · ${pausedCount} paused`}
-          sx={{
-            fontSize: 11.5,
-            fontWeight: 600,
-            bgcolor: activeItems.length > 0 ? "color-mix(in srgb, var(--primary) 10%, transparent)" : "background.paper",
-            color: activeItems.length > 0 ? "primary.main" : "text.secondary",
-            border: 1,
-            borderColor: activeItems.length > 0 ? "color-mix(in srgb, var(--primary) 22%, var(--divider))" : "divider",
-            "& .MuiChip-icon": { color: "inherit" },
-          }}
-        />
-      </Stack>
+          />
+        }
+      />
 
       <Box
         sx={{

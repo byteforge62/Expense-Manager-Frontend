@@ -29,6 +29,7 @@ import {
   FiTrendingUp,
 } from "react-icons/fi";
 import Box from "@mui/material/Box";
+import PageIntro from "./PageIntro";
 import Avatar from "@mui/material/Avatar";
 import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
@@ -336,39 +337,39 @@ export default function FinancialIntelligencePage() {
   return (
     <Box sx={{ p: { xs: 2, md: 4 }, display: "grid", gap: 3, maxWidth: 1400, mx: "auto" }}>
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
-        <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" alignItems={{ xs: "flex-start", md: "center" }} spacing={2}>
-          <Box>
-            <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 800, letterSpacing: "0.12em", }}>
-              Financial intelligence
-            </Typography>
-            <Typography component="h1" variant="h4" sx={{ fontWeight: 600, letterSpacing: "-0.04em", mt: 0.5 }}>
-              Money signals and decisions
-            </Typography>
-            {overview.generatedAt && (
+        <PageIntro
+          icon={<FiActivity size={15} />}
+          title="Money signals and decisions"
+          description="Financial intelligence from your accounts"
+          meta={
+            overview.generatedAt ? (
               <Typography variant="caption" color="text.secondary">
                 Updated {formatDate(overview.generatedAt, { options: { dateStyle: "medium", timeStyle: "short" } })}
               </Typography>
-            )}
-          </Box>
-          <Stack direction="row" alignItems="center" spacing={1.5}>
-            {overview.dataConfidence && (
-              <Stack direction="row" alignItems="center" spacing={0.75}>
-                <Typography variant="caption" color="text.secondary">Data confidence</Typography>
-                <ConfidenceIndicator level={overview.dataConfidence.level} />
-              </Stack>
-            )}
-            <Button
-              variant="contained"
-              onClick={loadOverview}
-              disabled={refreshing}
-              aria-busy={refreshing}
-              startIcon={<FiRefreshCw size={16} />}
-              sx={{ borderRadius: 1.5, fontWeight: 700, px: 2.5 }}
-            >
-              {refreshing ? "Refreshing…" : "Refresh overview"}
-            </Button>
-          </Stack>
-        </Stack>
+            ) : null
+          }
+          action={
+            <Stack direction="row" alignItems="center" spacing={1.5}>
+              {overview.dataConfidence && (
+                <Stack direction="row" alignItems="center" spacing={0.75}>
+                  <Typography variant="caption" color="text.secondary">Data confidence</Typography>
+                  <ConfidenceIndicator level={overview.dataConfidence.level} />
+                </Stack>
+              )}
+              <Button
+                variant="contained"
+                size="small"
+                onClick={loadOverview}
+                disabled={refreshing}
+                aria-busy={refreshing}
+                startIcon={<FiRefreshCw size={15} />}
+                sx={{ borderRadius: 1.5, fontWeight: 600 }}
+              >
+                {refreshing ? "Refreshing…" : "Refresh overview"}
+              </Button>
+            </Stack>
+          }
+        />
       </motion.div>
 
       {error && (
