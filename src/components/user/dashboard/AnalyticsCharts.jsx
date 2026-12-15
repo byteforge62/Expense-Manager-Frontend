@@ -1,10 +1,13 @@
 import {
-  LineChart,
+  ComposedChart,
+  Area,
+  Bar,
   Line,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
+  ReferenceLine,
   PieChart,
   Pie,
   Cell,
@@ -90,64 +93,172 @@ const SectionHead = ({ title, subtitle, aside }) => (
 
 const axisTick = { fill: "var(--text-muted)", fontSize: 9.5, fontWeight: 500 };
 
-const TrendBlock = ({ data }) => (
-  <Box>
-    <SectionHead
-      title="Spending trend"
-      subtitle="Expenses over the last 30 days"
-      aside={
-        <Typography
-          sx={{ fontSize: 10, color: "text.secondary", whiteSpace: "nowrap" }}
-        >
-          Daily total
-        </Typography>
-      }
+// A dot only where money actually moved, so quiet days stay quiet.
+const TrendDot = ({ cx, cy, payload }) => {
+  if (!payload?.amount) return null;
+
+  return (
+    <circle
+      cx={cx}
+      cy={cy}
+      r={2.6}
+      fill="var(--card)"
+      stroke="var(--primary)"
+      strokeWidth={1.6}
     />
-    <Box sx={{ mt: 0.5, ml: -1 }}>
-      <ResponsiveContainer width="100%" height={54}>
-        <LineChart data={data} margin={{ top: 6, right: 8, left: -10, bottom: 0 }}>
-          <CartesianGrid
-            strokeDasharray="2 6"
-            stroke="var(--border-subtle)"
-            vertical={false}
-          />
-          <XAxis
-            dataKey="date"
-            tick={axisTick}
-            axisLine={false}
-            tickLine={false}
-            interval={4}
-            dy={6}
-          />
-          <YAxis
-            tick={axisTick}
-            axisLine={false}
-            tickLine={false}
-            tickFormatter={compactINR}
-            width={46}
-          />
-          <Tooltip
-            content={<ChartTooltip />}
-            cursor={{ stroke: "var(--border-medium)", strokeWidth: 1 }}
-          />
-          <Line
-            type="monotone"
-            dataKey="amount"
-            stroke="var(--primary)"
-            strokeWidth={2}
-            dot={false}
-            activeDot={{
-              r: 4,
-              fill: "var(--card)",
-              stroke: "var(--primary)",
-              strokeWidth: 2,
-            }}
-          />
-        </LineChart>
-      </ResponsiveContainer>
+  );
+};
+
+const TrendBlock = ({ data }) => {
+  const amounts = (data || []).map((day) => Number(day.amount) || 0);
+  const peak = amounts.length ? Math.max(...amounts) : 0;
+  const average = amounts.length
+    ? amounts.reduce((sum, value) => sum + value, 0) / amounts.length
+    : 0;
+  const hasSpend = peak > 0;
+
+  return (
+    <Box>
+      <SectionHead
+        title="Spending trend"
+        subtitle="Expenses over the last 30 days"
+        aside={
+          <Stack direction="row" alignItems="center" spacing={0.75}>
+            <Box
+              aria-hidden="true"
+              sx={{
+                width: 7,
+                height: 7,
+                borderRadius: "50%",
+                bgcolor: "var(--primary)",
+                boxShadow: "0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent)",
+              }}
+            />
+            <Typography
+              sx={{ fontSize: 10, color: "text.secondary", whiteSpace: "nowrap" }}
+            >
+              Daily total
+            </Typography>
+          </Stack>
+        }
+      />
+
+      <Box
+        sx={{
+          mt: 1,
+          ml: -1,
+          borderRadius: "12px",
+          background:
+            "linear-gradient(180deg, color-mix(in srgb, var(--primary) 6%, transparent) 0%, transparent 72%)",
+        }}
+      >
+        <ResponsiveContainer width="100%" height={128}>
+          <ComposedChart
+            data={data}
+            margin={{ top: 12, right: 10, left: -6, bottom: 0 }}
+          >
+            <defs>
+              <linearGradient id="spendingAreaFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.34} />
+                <stop offset="65%" stopColor="var(--chart-2)" stopOpacity={0.1} />
+                <stop offset="100%" stopColor="var(--primary)" stopOpacity={0} />
+              </linearGradient>
+              <linearGradient id="spendingBarFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="var(--chart-2)" stopOpacity={0.55} />
+                <stop offset="100%" stopColor="var(--primary)" stopOpacity={0.12} />
+              </linearGradient>
+            </defs>
+
+            <CartesianGrid
+              strokeDasharray="2 7"
+              stroke="var(--border-subtle)"
+              vertical={false}
+            />
+            <XAxis
+              dataKey="date"
+              tick={axisTick}
+              axisLine={false}
+              tickLine={false}
+              interval={4}
+              dy={6}
+            />
+            <YAxis
+              tick={axisTick}
+              axisLine={false}
+              tickLine={false}
+              tickFormatter={compactINR}
+              width={46}
+              tickCount={3}
+            />
+            <Tooltip
+              content={<ChartTooltip />}
+              cursor={{
+                stroke: "var(--border-medium)",
+                strokeDasharray: "3 3",
+                strokeWidth: 1,
+              }}
+            />
+
+            {hasSpend && average > 0 && (
+              <ReferenceLine
+                y={average}
+                stroke="var(--primary)"
+                strokeOpacity={0.35}
+                strokeDasharray="4 5"
+              />
+            )}
+
+            {/* Soft daily columns sit under the curve, like a light histogram */}
+            <Bar
+              dataKey="amount"
+              fill="url(#spendingBarFill)"
+              radius={[3, 3, 0, 0]}
+              maxBarSize={7}
+              isAnimationActive={false}
+            />
+
+            <Area
+              type="monotone"
+              dataKey="amount"
+              stroke="none"
+              fill="url(#spendingAreaFill)"
+              isAnimationActive={false}
+            />
+
+            <Line
+              type="monotone"
+              dataKey="amount"
+              stroke="var(--primary)"
+              strokeWidth={2.25}
+              dot={<TrendDot />}
+              activeDot={{
+                r: 4,
+                fill: "var(--card)",
+                stroke: "var(--primary)",
+                strokeWidth: 2,
+              }}
+            />
+          </ComposedChart>
+        </ResponsiveContainer>
+      </Box>
+
+      <Stack
+        direction="row"
+        justifyContent="space-between"
+        sx={{ mt: 0.25, px: 0.25 }}
+      >
+        <Typography sx={{ fontSize: 10, color: "text.secondary" }}>
+          {hasSpend
+            ? `Peak ${compactINR(peak)} · Avg ${compactINR(Math.round(average))}/day`
+            : "No spending recorded in this window"}
+        </Typography>
+        <Typography sx={{ fontSize: 10, color: "text.disabled" }}>
+          Dashed line marks the daily average
+        </Typography>
+      </Stack>
     </Box>
-  </Box>
-);
+  );
+};
 
 const CategoryBlock = ({ data }) => {
   const total = data.reduce((sum, item) => sum + Number(item.value || 0), 0);
@@ -285,12 +396,14 @@ const BalanceBlock = ({ totalIncome, totalExpenses }) => {
             value: totalIncome,
             share: incomeShare,
             color: "var(--positive)",
+            tint: "var(--positive)",
           },
           {
             label: "Expenses",
             value: totalExpenses,
             share: expenseShare,
             color: "var(--negative)",
+            tint: "var(--negative)",
           },
         ].map((row) => (
           <Box key={row.label} sx={{ flex: 1 }}>
@@ -315,7 +428,7 @@ const BalanceBlock = ({ totalIncome, totalExpenses }) => {
             </Stack>
             <Box
               sx={{
-                height: 3.5,
+                height: 6,
                 borderRadius: 99,
                 bgcolor: "var(--surface-tertiary)",
                 overflow: "hidden",
@@ -325,7 +438,9 @@ const BalanceBlock = ({ totalIncome, totalExpenses }) => {
                 sx={{
                   width: `${Math.max(row.share, row.value > 0 ? 3 : 0)}%`,
                   height: "100%",
-                  bgcolor: row.color,
+                  borderRadius: 99,
+                  background: `linear-gradient(90deg, color-mix(in srgb, ${row.tint} 65%, transparent) 0%, ${row.tint} 100%)`,
+                  boxShadow: `0 0 10px color-mix(in srgb, ${row.tint} 35%, transparent)`,
                 }}
               />
             </Box>
