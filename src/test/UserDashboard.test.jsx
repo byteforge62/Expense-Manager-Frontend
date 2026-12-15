@@ -192,7 +192,9 @@ describe("UserDashboard", () => {
 
     expect(await screen.findByText("Impact this month")).toBeInTheDocument();
     expect(screen.getByText("Recent purchases")).toBeInTheDocument();
-    expect(screen.getByText("USB Cable")).toBeInTheDocument();
+    // The latest purchase appears in both the purchase snapshot and the
+    // recent purchases panel.
+    expect(screen.getAllByText("USB Cable").length).toBeGreaterThan(0);
     expect(
       screen.getAllByText(/2 purchases · 3 items/).length,
     ).toBeGreaterThan(0);

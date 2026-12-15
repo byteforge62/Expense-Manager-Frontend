@@ -381,6 +381,8 @@ export const UserDashboard = () => {
               billsLoading={loadingPlanning}
               purchaseSummary={purchaseSummary}
               purchasesLoading={loadingPlanning}
+              recentPurchases={recentPurchases}
+              userId={userId}
               formatCurrency={formatCurrency}
               monthLabel={new Date().toLocaleDateString("en-IN", {
                 month: "long",
