@@ -103,6 +103,10 @@ const SystemLog = lazyNamed(
   () => import("./components/admin/SystemLog"),
   "SystemLog",
 );
+const HealthPings = lazyNamed(
+  () => import("./components/admin/HealthPings"),
+  "HealthPings",
+);
 const UserDetails = lazyNamed(
   () => import("./components/admin/UserDetails"),
   "UserDetails",
@@ -201,6 +205,7 @@ function App() {
             <Route path="manageusers" element={<ManageUsers />} />
             <Route path="reportadmins" element={<ReportAdmins />} />
             <Route path="systemlogs" element={<SystemLog />} />
+            <Route path="healthpings" element={<HealthPings />} />
             <Route path="user/:userId" element={<UserDetails />} />
             <Route path="account/:userId" element={<UserSettings />} />
           </Route>

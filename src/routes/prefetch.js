@@ -28,6 +28,7 @@ const loaders = {
   "/admin/manageusers": () => import("../components/admin/ManageUsers"),
   "/admin/reportadmins": () => import("../components/admin/ReportAdmins"),
   "/admin/systemlogs": () => import("../components/admin/SystemLog"),
+  "/admin/healthpings": () => import("../components/admin/HealthPings"),
 };
 
 const started = new Set();

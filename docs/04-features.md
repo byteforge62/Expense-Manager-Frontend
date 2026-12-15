@@ -157,6 +157,7 @@ Routes under `/admin` render inside `AdminDashboardLayout` with `AdminSidebar`.
 | `/admin/managecategories` | `ManageCategories.jsx` | Create/update/delete categories (`/categories`, `/category/:id`) |
 | `/admin/reportadmins` | `ReportAdmins.jsx` | Admin report view |
 | `/admin/systemlogs` | `SystemLog.jsx` | `GET /logs` with the `log` slice |
+| `/admin/healthpings` | `HealthPings.jsx` | `GET /ops/pings` (recent `/health` pings) |
 | `/admin/account/:userId` | `UserSettings.jsx` | Account settings for any user |
 
 All admin endpoints are guarded server-side by `requireRole("Admin")`; the client does

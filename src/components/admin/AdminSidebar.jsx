@@ -21,6 +21,7 @@ import {
   FiShield,
   FiFileText,
   FiActivity,
+  FiWifi,
   FiUser,
   FiX,
   FiChevronLeft,
@@ -48,6 +49,7 @@ export const AdminSidebar = ({ isOpen, toggleSidebar }) => {
     { label: "Access control", path: "/admin/accesscontrol", icon: <FiShield /> },
     { label: "Reports", path: "/admin/reportadmins", icon: <FiFileText /> },
     { label: "System logs", path: "/admin/systemlogs", icon: <FiActivity /> },
+    { label: "Health pings", path: "/admin/healthpings", icon: <FiWifi /> },
     { label: "My account", path: `/admin/account/${userId}`, icon: <FiUser /> },
   ];
 

@@ -25,6 +25,7 @@ const pageNames = {
   "/admin/accesscontrol": "Access control",
   "/admin/reportadmins": "Reports",
   "/admin/systemlogs": "System logs",
+  "/admin/healthpings": "Health pings",
 };
 
 export const AdminDashboardLayout = () => {
