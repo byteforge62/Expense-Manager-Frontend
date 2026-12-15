@@ -46,22 +46,28 @@ import ListItemText from "@mui/material/ListItemText";
 
 // Shared labels and paths for the desktop rail and the mobile drawer
 const navTabs = [
-  { label: "Overview", section: "Workspace", path: "/private/userdashboard", icon: <FiBarChart2 size={17} /> },
-  { label: "Income", section: "Money", path: "/private/income", icon: <FiTrendingUp size={17} /> },
-  { label: "Expenses", section: "Money", path: "/private/expenses", icon: <FiTrendingDown size={17} /> },
-  { label: "Transactions", section: "Money", path: "/private/transactions", icon: <FiList size={17} /> },
-  { label: "Import Statement", section: "Money", path: "/private/import", icon: <FiUpload size={17} /> },
-  { label: "Split & Groups", section: "Money", path: "/private/split-groups", icon: <FiUsers size={17} /> },
-  { label: "Recurring", section: "Planning", path: "/private/recurring", icon: <FiRepeat size={17} /> },
-  { label: "Budgets", section: "Planning", path: "/private/budget", icon: <FiTarget size={17} /> },
-  { label: "Bills", section: "Planning", path: "/private/bills", icon: <FiCalendar size={17} /> },
-  { label: "Forecast", section: "Planning", path: "/private/forecast", icon: <FiTrendingUp size={17} /> },
-  { label: "Investments", section: "Planning", path: "/private/investments", icon: <FiPieChart size={17} /> },
-  { label: "Purchases", section: "Planning", path: "/private/purchases", icon: <FiShoppingBag size={17} /> },
-  { label: "Intelligence", section: "Analysis", path: "/private/financial-intelligence", icon: <FiBarChart2 size={17} /> },
-  { label: "Reports", section: "Analysis", path: "/private/reports", icon: <FiFileText size={17} /> },
-  { label: "Settings", section: "Account", path: "/private/settings", icon: <FiSettings size={17} /> },
+  { label: "Overview", section: "Workspace", path: "/private/userdashboard", hint: "Your money at a glance", icon: <FiBarChart2 size={17} /> },
+  { label: "Income", section: "Money", path: "/private/income", hint: "Income sources, trends and recurring income", icon: <FiTrendingUp size={17} /> },
+  { label: "Expenses", section: "Money", path: "/private/expenses", hint: "Spending by category, date and amount", icon: <FiTrendingDown size={17} /> },
+  { label: "Transactions", section: "Money", path: "/private/transactions", hint: "Income and expenses, grouped by date", icon: <FiList size={17} /> },
+  { label: "Import Statement", section: "Money", path: "/private/import", hint: "Add a statement, then review the rows", icon: <FiUpload size={17} /> },
+  { label: "Split & Groups", section: "Money", path: "/private/split-groups", hint: "Share bills and settle with fewer payments", icon: <FiUsers size={17} /> },
+  { label: "Recurring", section: "Planning", path: "/private/recurring", hint: "Scheduled expenses and their next charge", icon: <FiRepeat size={17} /> },
+  { label: "Budgets", section: "Planning", path: "/private/budget", hint: "Category limits and what is left", icon: <FiTarget size={17} /> },
+  { label: "Bills", section: "Planning", path: "/private/bills", hint: "Due dates and payments, linked to expenses", icon: <FiCalendar size={17} /> },
+  { label: "Forecast", section: "Planning", path: "/private/forecast", hint: "Monthly cash outlook from your history", icon: <FiTrendingUp size={17} /> },
+  { label: "Investments", section: "Planning", path: "/private/investments", hint: "Holdings, market prices and goals", icon: <FiPieChart size={17} /> },
+  { label: "Purchases", section: "Planning", path: "/private/purchases", hint: "What you bought, where, and what it cost", icon: <FiShoppingBag size={17} /> },
+  { label: "Intelligence", section: "Analysis", path: "/private/financial-intelligence", hint: "Signals and decisions from your accounts", icon: <FiBarChart2 size={17} /> },
+  { label: "Reports", section: "Analysis", path: "/private/reports", hint: "PDF summary of your financial activity", icon: <FiFileText size={17} /> },
+  { label: "Settings", section: "Account", path: "/private/settings", hint: "Account details, appearance, alerts and password", icon: <FiSettings size={17} /> },
 ];
+
+// Routes without a sidebar entry still get a purpose line in the topbar.
+const extraHints = {
+  "/private/assistant": { title: "AI assistant", hint: "Ask about a category, a budget or the month so far" },
+  "/private/purchases/intelligence": { title: "Purchase intelligence", hint: "Track prices and check what you can afford" },
+};
 
 const RAIL_WIDTH = 244;
 
@@ -267,7 +273,9 @@ export const UserDashboardLayout = () => {
   );
 
   const activeTab = navTabs.find((tab) => tab.path === location.pathname);
-  const pageTitle = activeTab?.label || (location.pathname.includes("/account/") ? "Account" : "FinTrack");
+  const extra = extraHints[location.pathname];
+  const pageTitle = activeTab?.label || extra?.title || (location.pathname.includes("/account/") ? "Account" : "FinTrack");
+  const pageHint = activeTab?.hint || extra?.hint || (location.pathname.includes("/account/") ? "Account details, appearance, alerts and password" : "");
 
   return (
     <Box sx={{ display: "flex", minHeight: "100vh", bgcolor: "background.default", color: "text.primary" }}>
@@ -330,12 +338,12 @@ export const UserDashboardLayout = () => {
                   <Box component="img" src={fintrackMark} alt="" sx={{ width: 26, height: 26 }} />
                 </Link>
 
-                <Stack direction="row" alignItems="baseline" spacing={1.25} sx={{ minWidth: 0 }}>
+                <Box sx={{ minWidth: 0 }}>
                   <Typography
                     component="p"
                     sx={{
                       fontFamily: "var(--font-display)",
-                      fontSize: "1.1rem",
+                      fontSize: "1.05rem",
                       fontWeight: 600,
                       letterSpacing: "-0.025em",
                       lineHeight: 1.2,
@@ -344,13 +352,20 @@ export const UserDashboardLayout = () => {
                   >
                     {pageTitle}
                   </Typography>
-                  <Typography
-                    sx={{ display: { xs: "none", sm: "block" }, fontSize: 12, color: "text.secondary" }}
-                    noWrap
-                  >
-                    {activeTab?.section || "Account"}
-                  </Typography>
-                </Stack>
+                  {pageHint && (
+                    <Typography
+                      sx={{
+                        display: { xs: "none", sm: "block" },
+                        fontSize: 11.5,
+                        lineHeight: 1.35,
+                        color: "text.secondary",
+                      }}
+                      noWrap
+                    >
+                      {pageHint}
+                    </Typography>
+                  )}
+                </Box>
               </Stack>
 
               <Stack direction="row" spacing={0.75} alignItems="center">

@@ -3,10 +3,10 @@ import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { Link as RouterLink } from "react-router-dom";
-import { FiBarChart2, FiPlus } from "react-icons/fi";
+import { FiPlus } from "react-icons/fi";
 import PageIntro from "../PageIntro";
 
-/* ── Statement masthead: title, date, month progress and create actions ── */
+/* ── Statement masthead: actions, date and month progress ── */
 
 export const DashboardHeader = () => {
   const today = new Date();
@@ -19,16 +19,10 @@ export const DashboardHeader = () => {
   const monthProgress = Math.min(100, (dayOfMonth / daysInMonth) * 100);
 
   return (
-    <Box component="header">
+    <Box component="div">
       <PageIntro
-        icon={<FiBarChart2 size={15} />}
         title="Overview"
-        description={`${today.toLocaleDateString("en-IN", {
-          weekday: "long",
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-        })} · A clear view of your money`}
+        description="A clear view of your money"
         action={
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
             <Button
@@ -64,12 +58,23 @@ export const DashboardHeader = () => {
       />
 
       {/* Month progress belongs to the statement, not to a decorative card. */}
-      <Stack
-        direction="row"
-        alignItems="center"
-        spacing={1.25}
-        sx={{ mt: 0.6 }}
-      >
+      <Stack direction="row" alignItems="center" spacing={1.25} sx={{ mt: 0.6 }}>
+        <Typography
+          sx={{
+            display: { xs: "none", sm: "block" },
+            fontSize: 11,
+            color: "text.secondary",
+            fontVariantNumeric: "tabular-nums",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {today.toLocaleDateString("en-IN", {
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          })}
+        </Typography>
         <Box
           aria-hidden
           sx={{

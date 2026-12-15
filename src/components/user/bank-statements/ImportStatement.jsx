@@ -5,7 +5,6 @@ import {
   FiInbox,
   FiKey,
   FiUnlock,
-  FiUploadCloud,
 } from "react-icons/fi";
 
 import { useSearchParams } from "react-router-dom";
@@ -372,20 +371,11 @@ export const ImportStatement = () => {
     <div className="space-y-3 text-card-foreground">
       <header className="overflow-hidden rounded-xl border border-border bg-card">
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/20">
-              <FiUploadCloud size={16} />
-            </span>
-            <div>
-              <h1 className="font-[var(--font-display)] text-[0.95rem] font-bold tracking-tight">
-                Import statement
-              </h1>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                Choose the account, add the statement, then review the rows
-                before they reach your ledger.
-              </p>
-            </div>
-          </div>
+          <h1 className="sr-only">Import statement</h1>
+          <p className="sr-only">
+            Choose the account, add the statement, then review the rows before
+            they reach your ledger.
+          </p>
 
           {result && (
             <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-medium text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">

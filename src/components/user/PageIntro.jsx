@@ -1,97 +1,49 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 
+const srOnly = {
+  position: "absolute",
+  width: 1,
+  height: 1,
+  p: 0,
+  m: -1,
+  overflow: "hidden",
+  clip: "rect(0 0 0 0)",
+  whiteSpace: "nowrap",
+  border: 0,
+};
+
 /**
- * Compact page bar: a small icon, the page name and a one-line purpose.
- * It replaces oversized hero headings with a quiet label of what the page is for.
+ * The topbar already names the page, so this no longer draws a title row.
+ * It keeps the page name and purpose for screen readers and lays out only
+ * the page's meta and primary actions in a quiet right-aligned strip.
  */
-export const PageIntro = ({ icon, title, description, meta, action, sx }) => (
+export const PageIntro = ({ title, description, meta, action, sx }) => (
   <Box
     component="header"
     sx={{
       display: "flex",
       alignItems: "center",
       flexWrap: "wrap",
-      gap: 1.25,
+      justifyContent: "flex-end",
+      gap: 1,
+      "&:empty": { display: "none" },
       ...sx,
     }}
   >
-    {icon && (
-      <Box
-        aria-hidden="true"
-        sx={{
-          width: 30,
-          height: 30,
-          flexShrink: 0,
-          borderRadius: "9px",
-          display: "grid",
-          placeItems: "center",
-          color: "primary.main",
-          bgcolor: "color-mix(in srgb, var(--primary) 10%, transparent)",
-          border: 1,
-          borderColor: "color-mix(in srgb, var(--primary) 20%, transparent)",
-        }}
-      >
-        {icon}
-      </Box>
-    )}
-
-    <Box
-      sx={{
-        minWidth: 0,
-        display: "flex",
-        flexWrap: "wrap",
-        alignItems: "baseline",
-        columnGap: 0.9,
-        rowGap: 0.15,
-      }}
-    >
-      <Typography
-        component="h1"
-        sx={{
-          fontFamily: "var(--font-display)",
-          fontSize: "0.95rem",
-          fontWeight: 700,
-          letterSpacing: "-0.01em",
-          lineHeight: 1.25,
-          color: "text.primary",
-        }}
-      >
+    <Box sx={srOnly}>
+      <Typography component="h1" sx={{ m: 0, fontSize: "inherit" }}>
         {title}
       </Typography>
       {description && (
-        <>
-          <Box
-            component="span"
-            aria-hidden="true"
-            sx={{ color: "text.muted", fontSize: 12, lineHeight: 1.25 }}
-          >
-            ·
-          </Box>
-          <Typography
-            component="p"
-            sx={{ m: 0, fontSize: 11.5, lineHeight: 1.4, color: "text.secondary" }}
-          >
-            {description}
-          </Typography>
-        </>
+        <Typography component="p" sx={{ m: 0, fontSize: "inherit" }}>
+          {description}
+        </Typography>
       )}
     </Box>
 
-    {(meta || action) && (
-      <Box
-        sx={{
-          ml: "auto",
-          display: "flex",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: 1,
-        }}
-      >
-        {meta}
-        {action}
-      </Box>
-    )}
+    {meta}
+    {action}
   </Box>
 );
 
