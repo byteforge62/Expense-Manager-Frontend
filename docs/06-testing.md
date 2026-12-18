@@ -53,6 +53,17 @@ npx vitest run -t "shows the error"           # one test name
 | `financialIntelligenceAdapter.test.js` | API → view-model mapping |
 | `financialIntelligenceFormatting.test.js` | Currency/percent/date formatting |
 | `systemlog.test.jsx` | Admin log table and filters |
+| `importStatementUpload.test.jsx` | Import page upload, parse preview, confirm batches, vault prompts |
+| `accountPicker.test.jsx` | Saved account picker and refresh after account changes |
+| `importedStatements.test.jsx` | Imported rows list, filters and per-account totals |
+| `gmailImport.test.jsx` | Gmail switch states, connect/disconnect, mail list and attachment import |
+| `statementApi.test.js` | Statement endpoint calls and error messages |
+| `splitGroups.test.jsx` | Group list, group detail, add expense and settle-up flows |
+| `NotificationBell.test.jsx`, `notificationSlice.test.js` | Notification centre, unread count, mark-read, preferences |
+| `notify.test.js` | Toast helper and error-to-message mapping |
+
+There is no frontend test file for `Reports.jsx`; its preview and download were verified by
+lint and production build, not by a component test.
 
 ## 4. Patterns used in the suites
 

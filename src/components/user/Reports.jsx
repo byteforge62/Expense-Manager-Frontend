@@ -89,6 +89,13 @@ const factorTone = (level) => {
   return "var(--primary)";
 };
 
+const goalTone = (status) => {
+  if (status === "on-track") return "var(--positive)";
+  if (status === "behind") return "var(--warning)";
+  if (status === "at-risk") return "var(--negative)";
+  return "var(--text-muted)";
+};
+
 const pageCard = {
   borderRadius: "14px",
   border: 1,
@@ -99,10 +106,10 @@ const pageCard = {
 const includedItems = [
   "Totals, balance and savings rate",
   "12-month income and expense graph",
-  "Balance trend and category mix",
-  "Health score, risk level and risk factors",
-  "Budget use, unpaid bills and recurring plans",
-  "Unusual activity, next steps and tips",
+  "Health score plus a detailed risk register with actions",
+  "Market risk from your investment portfolio and indices",
+  "Goal progress with tips to improve each target",
+  "Budget use, unpaid bills, unusual activity and next steps",
 ];
 
 const tips = [
@@ -250,6 +257,13 @@ const Reports = () => {
   const records = preview?.records || {};
   const latestRecords = Array.isArray(records.latest) ? records.latest : [];
   const factors = Array.isArray(health.factors) ? health.factors : [];
+  const riskRegister = Array.isArray(preview?.riskRegister)
+    ? preview.riskRegister
+    : [];
+  const marketRisk = preview?.marketRisk || null;
+  const marketPortfolio = marketRisk?.portfolio || {};
+  const marketIndices = Array.isArray(marketRisk?.indices) ? marketRisk.indices : [];
+  const goals = Array.isArray(preview?.goals) ? preview.goals : [];
   const confidence = preview?.confidence || null;
 
   const balanceNegative = Number(summary.balance) < 0;
@@ -617,6 +631,60 @@ const Reports = () => {
                 </div>
               </div>
 
+              {/* Detailed risk register */}
+              {riskRegister.length > 0 && (
+                <div className="min-w-0 rounded-[12px] border border-[var(--border)] p-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="font-[var(--font-display)] text-sm font-bold">
+                      Detailed risk register
+                    </p>
+                    <span className="text-[11px] text-[var(--text-secondary)]">
+                      {riskRegister.length} finding{riskRegister.length === 1 ? "" : "s"} with evidence and actions
+                    </span>
+                  </div>
+                  <ul className="mt-3 grid gap-2.5 lg:grid-cols-2">
+                    {riskRegister.map((risk) => (
+                      <li
+                        key={risk.id || risk.title}
+                        className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-secondary)] px-3 py-2.5"
+                      >
+                        <div className="flex items-start gap-2.5">
+                          <span
+                            className="mt-1 h-2 w-2 flex-shrink-0 rounded-full"
+                            style={{ background: factorTone(risk.level) }}
+                          />
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-baseline justify-between gap-2">
+                              <p className="text-xs font-semibold">{risk.title}</p>
+                              <span
+                                className="text-[10px] font-bold uppercase tracking-wide"
+                                style={{ color: factorTone(risk.level) }}
+                              >
+                                {risk.level}
+                              </span>
+                            </div>
+                            {risk.evidence && (
+                              <p className="mt-1 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                                {risk.evidence}
+                              </p>
+                            )}
+                            {risk.impact && (
+                              <p className="mt-1 text-[11px] font-medium">{risk.impact}</p>
+                            )}
+                            {risk.action && (
+                              <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                                <span className="font-semibold text-[var(--text-primary)]">Action: </span>
+                                {risk.action}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               {/* Charts */}
               <div className="grid gap-3 xl:grid-cols-2">
                 <div className="min-w-0 rounded-[12px] border border-[var(--border)] p-4">
@@ -853,6 +921,245 @@ const Reports = () => {
                   )}
                 </div>
               </div>
+
+              {/* Market risk and goals */}
+              {(marketRisk || goals.length > 0) && (
+                <div className="grid gap-3 xl:grid-cols-2">
+                  {marketRisk && (
+                    <div className="min-w-0 rounded-[12px] border border-[var(--border)] p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="font-[var(--font-display)] text-sm font-bold">
+                          Market risk
+                        </p>
+                        <span
+                          className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
+                          style={{
+                            color: riskTone(marketRisk.level),
+                            background: `color-mix(in srgb, ${riskTone(marketRisk.level)} 12%, transparent)`,
+                          }}
+                        >
+                          <FiShield size={10} /> {marketRisk.level || "unknown"} market risk
+                        </span>
+                      </div>
+                      <p className="mt-2 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                        {marketRisk.summary}
+                      </p>
+
+                      {marketRisk.available && (
+                        <>
+                          <div className="mt-3 grid grid-cols-2 gap-2 text-[11px]">
+                            <div className="rounded-[9px] bg-[var(--surface-secondary)] px-2.5 py-2">
+                              <span className="block text-[10px] text-[var(--text-muted)]">Priced market value</span>
+                              <span className="font-semibold tabular-nums">
+                                {formatINR(marketPortfolio.currentValue)}
+                              </span>
+                            </div>
+                            <div className="rounded-[9px] bg-[var(--surface-secondary)] px-2.5 py-2">
+                              <span className="block text-[10px] text-[var(--text-muted)]">Priced cost</span>
+                              <span className="font-semibold tabular-nums">
+                                {formatINR(marketPortfolio.pricedInvested)}
+                              </span>
+                            </div>
+                            <div className="rounded-[9px] bg-[var(--surface-secondary)] px-2.5 py-2">
+                              <span className="block text-[10px] text-[var(--text-muted)]">Unrealized P/L</span>
+                              <span
+                                className="font-semibold tabular-nums"
+                                style={{
+                                  color:
+                                    Number(marketPortfolio.pnl) < 0
+                                      ? "var(--negative)"
+                                      : "var(--positive)",
+                                }}
+                              >
+                                {formatINR(marketPortfolio.pnl)}
+                                {marketPortfolio.pnlPercent === null ||
+                                marketPortfolio.pnlPercent === undefined
+                                  ? ""
+                                  : ` (${formatPercent(marketPortfolio.pnlPercent)})`}
+                              </span>
+                            </div>
+                            <div className="rounded-[9px] bg-[var(--surface-secondary)] px-2.5 py-2">
+                              <span className="block text-[10px] text-[var(--text-muted)]">Day change</span>
+                              <span
+                                className="font-semibold tabular-nums"
+                                style={{
+                                  color:
+                                    Number(marketPortfolio.dayChange) < 0
+                                      ? "var(--negative)"
+                                      : "var(--positive)",
+                                }}
+                              >
+                                {formatINR(marketPortfolio.dayChange)}
+                                {marketPortfolio.dayChangePercent === null ||
+                                marketPortfolio.dayChangePercent === undefined
+                                  ? ""
+                                  : ` (${formatPercent(marketPortfolio.dayChangePercent)})`}
+                              </span>
+                            </div>
+                          </div>
+
+                          {marketIndices.filter((index) => index.available).length > 0 && (
+                            <div className="mt-3 flex flex-wrap gap-2">
+                              {marketIndices
+                                .filter((index) => index.available)
+                                .map((index) => (
+                                  <span
+                                    key={index.label}
+                                    className="rounded-full border border-[var(--border)] px-2.5 py-1 text-[10.5px] text-[var(--text-secondary)]"
+                                  >
+                                    {index.label}{" "}
+                                    <span className="font-semibold tabular-nums">
+                                      {index.price === null || index.price === undefined
+                                        ? "—"
+                                        : index.price.toLocaleString("en-IN")}
+                                    </span>{" "}
+                                    <span
+                                      style={{
+                                        color:
+                                          Number(index.changePercent) < 0
+                                            ? "var(--negative)"
+                                            : "var(--positive)",
+                                      }}
+                                    >
+                                      {index.changePercent === null ||
+                                      index.changePercent === undefined
+                                        ? "—"
+                                        : `${index.changePercent >= 0 ? "+" : ""}${formatPercent(index.changePercent)}`}
+                                    </span>
+                                  </span>
+                                ))}
+                            </div>
+                          )}
+
+                          {Array.isArray(marketRisk.factors) && marketRisk.factors.length > 0 && (
+                            <ul className="mt-3 space-y-2">
+                              {marketRisk.factors.map((factor, index) => (
+                                <li
+                                  key={`${factor.title}-${index}`}
+                                  className="rounded-[10px] bg-[var(--surface-secondary)] px-3 py-2.5"
+                                >
+                                  <div className="flex items-baseline justify-between gap-2">
+                                    <p className="text-xs font-semibold">{factor.title}</p>
+                                    <span
+                                      className="text-[10px] font-bold uppercase tracking-wide"
+                                      style={{ color: factorTone(factor.level) }}
+                                    >
+                                      {factor.level}
+                                    </span>
+                                  </div>
+                                  {factor.detail && (
+                                    <p className="mt-1 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                                      {factor.detail}
+                                    </p>
+                                  )}
+                                  {factor.action && (
+                                    <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                                      <span className="font-semibold text-[var(--text-primary)]">Action: </span>
+                                      {factor.action}
+                                    </p>
+                                  )}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+
+                          {Array.isArray(marketRisk.tips) && marketRisk.tips.length > 0 && (
+                            <ul className="mt-3 space-y-1.5 border-t border-dashed border-[var(--border)] pt-3">
+                              {marketRisk.tips.map((tip, index) => (
+                                <li
+                                  key={index}
+                                  className="flex items-start gap-2 text-[11.5px] leading-relaxed text-[var(--text-secondary)]"
+                                >
+                                  <span className="text-[var(--primary)]">•</span>
+                                  <span>{tip}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+
+                          {Array.isArray(marketRisk.dataNotes) && marketRisk.dataNotes.length > 0 && (
+                            <p className="mt-3 border-t border-dashed border-[var(--border)] pt-2.5 text-[10.5px] leading-relaxed text-[var(--text-muted)]">
+                              {marketRisk.dataNotes.join(" ")}
+                            </p>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  )}
+
+                  {goals.length > 0 && (
+                    <div className="min-w-0 rounded-[12px] border border-[var(--border)] p-4">
+                      <p className="font-[var(--font-display)] text-sm font-bold">
+                        Goals and improvement tips
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                        Progress against planning targets built from your records
+                      </p>
+                      <ul className="mt-3 space-y-2.5">
+                        {goals.map((goal) => {
+                          const tone = goalTone(goal.status);
+                          const progress =
+                            goal.progressPct === null || goal.progressPct === undefined
+                              ? null
+                              : Math.max(0, Math.min(100, Number(goal.progressPct)));
+                          return (
+                            <li
+                              key={goal.id || goal.title}
+                              className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-secondary)] px-3 py-2.5"
+                            >
+                              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                <p className="text-xs font-semibold">{goal.title}</p>
+                                <span
+                                  className="text-[10px] font-bold uppercase tracking-wide"
+                                  style={{ color: tone }}
+                                >
+                                  {String(goal.status || "").replace(/-/g, " ")}
+                                </span>
+                              </div>
+                              <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                                Current:{" "}
+                                <span className="font-semibold text-[var(--text-primary)]">
+                                  {goal.current}
+                                </span>{" "}
+                                · Target: {goal.target}
+                              </p>
+                              {progress !== null && (
+                                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--surface-tertiary)]">
+                                  <div
+                                    className="h-full rounded-full"
+                                    style={{
+                                      width: `${Math.max(3, progress)}%`,
+                                      background: tone,
+                                    }}
+                                  />
+                                </div>
+                              )}
+                              {goal.detail && (
+                                <p className="mt-1.5 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                                  {goal.detail}
+                                </p>
+                              )}
+                              {Array.isArray(goal.tips) && goal.tips.length > 0 && (
+                                <ul className="mt-1.5 space-y-1">
+                                  {goal.tips.map((tip, index) => (
+                                    <li
+                                      key={index}
+                                      className="flex items-start gap-1.5 text-[11px] leading-relaxed text-[var(--text-secondary)]"
+                                    >
+                                      <span className="text-[var(--primary)]">•</span>
+                                      <span>{tip}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Tips */}
               {reportTips.length > 0 && (

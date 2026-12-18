@@ -2,7 +2,7 @@
 
 ## 1. Redux store
 
-`src/store/store.js` registers eleven slices. Selectors are defined next to each slice
+`src/store/store.js` registers twelve slices. Selectors are defined next to each slice
 and read primitives, so a component re-renders only for the field it displays.
 
 | Slice | Holds | Main consumers |
@@ -16,6 +16,7 @@ and read primitives, so a component re-renders only for the field it displays.
 | `user` | Profile and user-admin data | Settings, ManageUsers, UserDetails |
 | `log` | System log entries | SystemLog |
 | `adminReport` | Admin aggregates | AdminDashboard, ReportAdmins |
+| `notification` | Notification list, unread count, preferences | NotificationBell, Settings |
 | `demo` | Demo workspace seeding state | Demo controls |
 | `ui` | `loadingCount`, `isLoading` | Login and Signup submit buttons |
 

@@ -67,6 +67,8 @@ Expense-Manager-Frontend/
 | `Navbar.jsx`, `Footer.jsx` | Public chrome |
 | `Loaders.jsx` | `LoadingSpinner` for buttons and single cards |
 | `Skeletons.jsx` | `PageSkeleton`, `AuthSkeleton`, `TableSkeleton` |
+| `AppToaster.jsx` | Single sonner toast host |
+| `NotificationBell.jsx`, `NotificationRow.jsx`, `notificationMeta.js` | Notification centre bell, row rendering and category/priority metadata |
 
 #### `components/layouts/`
 
@@ -76,14 +78,18 @@ Expense-Manager-Frontend/
 
 | Area | Files |
 | --- | --- |
-| Dashboard | `UserDashboard.jsx` + `dashboard/` — `DashboardHeader`, `LedgerStatement`, `MoneyFlow`, `AnalyticsCharts`, `InsightCards`, `InsightsPanel`, `InsightsHistoryCard`, `RecentPurchases`, `RecurringOperationsCard`, `QuickActions`, `AssistantChatCard`, `AICard`, `WelcomeNotice`, `DashboardSkeleton` |
+| Dashboard | `UserDashboard.jsx` + `dashboard/` — `DashboardHeader`, `LedgerStatement`, `MoneyFlow`, `MetricSummaryCards`, `AnalyticsCharts`, `InsightCards`, `InsightsPanel`, `InsightsHistoryCard`, `RecentPurchases`, `RecurringOperationsCard`, `QuickActions`, `WorkspaceIndex`, `AssistantChatCard`, `FloatingAssistantButton`, `AICard`, `WelcomeNotice`, `DashboardSkeleton` |
 | Expenses | `expense/UserExpenses.jsx` + `expense/` — `AddExpenseDialog`, `ExpenseHeader`, `ExpenseStatCards`, `ExpenseRecordsTab`, `ExpenseAnalyticsTab`, `RecentExpensesPanel`, `expenseConfig`, `expenseUi` |
 | Income | `income/UserIncome.jsx` + `income/` — `AddIncomeDialog`, `IncomeHeader`, `SummaryTab`, `RecordsTab`, `RecurringTab`, `AnalyticsTab`, `incomeConfig`, `incomeUi` |
 | Budgets | `budget/UserBudget.jsx` + `budget/` — `BudgetHeader`, `BudgetStatCards`, `OverviewTab`, `ManageTab`, `AnalyticsTab`, `AIPlannerTab`, `AddBudgetDialog`, `ConfirmDeleteDialog`, `budgetConfig`, `budgetUi` |
 | Transactions | `Transaction.jsx` (ledger table, filters, row skeleton) |
+| Import Statement | `bank-statements/ImportStatement.jsx` — `UploadCard`, `GmailImportCard`, `PreviewTable`, `AccountPicker`, `ImportedStatements`, `statementApi`, `bankAccountsApi`, `gmailImportApi` |
+| Split & Groups | `split-groups/SplitGroupsPage.jsx` — `GroupDetail`, `AddSplitExpenseDialog`, `SettleUpDialog`, `splitGroupApi` |
 | Recurring | `RecurringTransactions.jsx` |
 | Bills | `Bills.jsx` |
-| Reports | `Reports.jsx` (generate and download reports) |
+| Reports | `Reports.jsx` (analysed preview with charts and risk, then PDF download) |
+| Assistant | `AIAssistantPage.jsx` |
+| Shared chrome | `PageIntro.jsx` (screen-reader heading + right-aligned actions strip; the top bar shows the page name and hint) |
 | Forecast | `FinancialForecast.jsx` |
 | Investments | `investments/InvestmentPortfolio.jsx`, `investmentsApi.js` |
 | Purchases | `purchase/UserPurchases.jsx`, `StoreConnections.jsx`, `PurchaseDialog.jsx`, `PurchaseDetailDialog.jsx`, `PurchaseSummary.jsx`, `purchasesApi.js`, `purchaseCsv.js`, `storeCatalog.js` |
@@ -96,7 +102,7 @@ Expense-Manager-Frontend/
 
 `AdminDashboard.jsx`, `AdminDashboardLayout.jsx`, `AdminSidebar.jsx`, `AccessControl.jsx`,
 `ManageCategories.jsx`, `ManageUsers.jsx`, `ReportAdmins.jsx`, `SystemLog.jsx`,
-`UserDetails.jsx`.
+`UserDetails.jsx`, `HealthPings.jsx` (recent `/health` pings from `/ops/pings`).
 
 #### `components/utils/`
 
@@ -110,6 +116,12 @@ Expense-Manager-Frontend/
 | `financialIntelligenceApi.js` | Intelli endpoints with `skipGlobalLoader` |
 | `financialIntelligenceAdapter.js` | Maps API payloads to view models |
 | `financialIntelligenceFormatting.js` | Currency/percentage/date formatting for insights |
+| `requestCache.js` | Short-lived per-user read cache with in-flight coalescing |
+
+#### `components/user/dashboard/` extras
+
+`FeatureArt.jsx` holds small dashboard illustrations and `dashboardExtrasCache.js` caches
+extra dashboard reads so remounts do not refetch.
 
 #### `components/landing/`
 

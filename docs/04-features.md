@@ -24,19 +24,22 @@ All routes below render inside `UserDashboardLayout` and require a session.
 
 `UserDashboard.jsx` is the fan-in point. It loads budget status, income and expenses from
 Redux and then fetches insights, forecast, savings, health, risk, history and planning
-with `skipGlobalLoader` so a single card failure never blanks the page.
+with `skipGlobalLoader` so a single card failure never blanks the page. The shortcut grid
+is a bento mosaic, and a floating assistant button opens the assistant.
 
 | Part | Purpose |
 | --- | --- |
 | `DashboardHeader` | Greeting, month context, quick actions |
 | `LedgerStatement` | Month-to-date income vs spending |
 | `MoneyFlow` | Bills and purchases contribution with their own skeletons |
+| `MetricSummaryCards` | Four headline numbers |
 | `AnalyticsCharts` | Category/trend charts |
 | `InsightCards` | AI-derived cards with per-card loading states |
 | `InsightsPanel` / `InsightsHistoryCard` | Current insight and its history |
 | `RecentPurchases` | Latest imported/manual purchases |
 | `RecurringOperationsCard` | Next recurring occurrences |
-| `AssistantChatCard` | Ask-the-assistant entry point (`POST /ai/ask`) |
+| `WorkspaceIndex` | Bento shortcut grid to workspace pages |
+| `AssistantChatCard` / `FloatingAssistantButton` | Ask the assistant (`POST /ai/ask`) and open `/private/assistant` |
 | `AICard` | Shared shell with refresh action |
 | `WelcomeNotice` | First-login guidance |
 | `DashboardSkeleton` | Full-page placeholder while initial data arrives |
@@ -69,7 +72,33 @@ skeleton while loading. It uses the `transaction` slice and `GET /transactions/m
 
 `RecurringTransactions.jsx` manages schedules: create (`POST /recurring`), list
 (`GET /recurring/me`), edit (`PUT /recurring/:id`), delete, toggle
-(`PATCH /recurring/toggle/:id`) and the upcoming list (`GET /recurring/upcoming`).
+(`PATCH /recurring/toggle/:id`) and the upcoming list (`GET /recurring/upcoming`). The page
+was rebuilt in the app theme with summary tiles and charts; its form stacks on phones.
+
+### Import Statement — `/private/import`
+
+`bank-statements/ImportStatement.jsx` arranges statement import into three steps:
+
+| Part | Purpose |
+| --- | --- |
+| `UploadCard` | Upload a CSV/PDF statement (≤ 5 MB), enter password/profile, parse (`POST /bank-statements/parse`) |
+| `GmailImportCard` | Connect Gmail read-only, list statement mails and import an attachment (`/mail-import/gmail/*`); shows connected, not-linked and could-not-check states |
+| `AccountPicker` | Choose or add a saved bank account (`/bank-accounts`) |
+| `PreviewTable` | Review parsed rows and totals before confirm |
+| `ImportedStatements` | Saved imported rows with filters (account, type, dates, search), per-account totals, and per-row/all-rows account assignment |
+| `statementApi.js`, `bankAccountsApi.js`, `gmailImportApi.js` | Endpoint wrappers and plain error messages |
+
+Confirming writes the selected rows into expenses/income through the normal services and
+refreshes the expense, income and category slices. Imported marks are written with the rows
+when the rows came from Gmail.
+
+### Split & Groups — `/private/split-groups`
+
+`split-groups/SplitGroupsPage.jsx` lists the user's groups and creates or joins one with an
+invite code. `GroupDetail.jsx` shows members, shared expenses, balances and suggested
+settle-up payments; `AddSplitExpenseDialog.jsx` splits an expense equally, by exact amounts
+or by percentages; `SettleUpDialog.jsx` records a payment (`POST /split-groups/:groupId/settle`).
+The payer can mirror their own share into personal expenses.
 
 ### Budgets — `/private/budget`
 
@@ -89,8 +118,17 @@ skeleton while loading. It uses the `transaction` slice and `GET /transactions/m
 
 ### Reports — `/private/reports`
 
-`Reports.jsx` requests a report (`GET /reports/me`) for a period and offers the generated
-file for download.
+`Reports.jsx` shows a server-analysed report before download. “Preview report” calls
+`GET /reports/me/preview` and renders totals, health score and risk, monthly cash-flow bars,
+balance trend, category and income-source bars, budget bars, obligations, anomalies, next
+steps, tips, the latest 50 records and a confidence note. “Download PDF” inside the preview
+calls `GET /reports/me` as a blob and saves the file; errors are parsed from the blob and
+shown as a plain message. Timers and object URLs are cleaned up on unmount.
+
+### Assistant — `/private/assistant`
+
+`AIAssistantPage.jsx` is the full-page assistant chat; the dashboard card and the floating
+button link to it.
 
 ### Forecast — `/private/forecast`
 
