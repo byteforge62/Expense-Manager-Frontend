@@ -90,7 +90,7 @@ const factorTone = (level) => {
 };
 
 const goalTone = (status) => {
-  if (status === "on-track") return "var(--positive)";
+  if (status === "on-track" || status === "achieved") return "var(--positive)";
   if (status === "behind") return "var(--warning)";
   if (status === "at-risk") return "var(--negative)";
   return "var(--text-muted)";
@@ -108,7 +108,8 @@ const includedItems = [
   "12-month income and expense graph",
   "Health score plus a detailed risk register with actions",
   "Market risk from your investment portfolio and indices",
-  "Goal progress with tips to improve each target",
+  "Cash-flow outlook with projected income, expenses and negative balance risks",
+  "Progress on your saved goals with tips to improve each target",
   "Budget use, unpaid bills, unusual activity and next steps",
 ];
 
@@ -261,6 +262,14 @@ const Reports = () => {
     ? preview.riskRegister
     : [];
   const marketRisk = preview?.marketRisk || null;
+  const cashFlowOutlook = preview?.cashFlowOutlook || null;
+  const outlookExpected = cashFlowOutlook?.expected || {};
+  const outlookMonthly = Array.isArray(cashFlowOutlook?.monthly)
+    ? cashFlowOutlook.monthly
+    : [];
+  const outlookRisks = Array.isArray(cashFlowOutlook?.risks)
+    ? cashFlowOutlook.risks
+    : [];
   const marketPortfolio = marketRisk?.portfolio || {};
   const marketIndices = Array.isArray(marketRisk?.indices) ? marketRisk.indices : [];
   const goals = Array.isArray(preview?.goals) ? preview.goals : [];
@@ -345,8 +354,8 @@ const Reports = () => {
             <FiInfo size={13} className="mt-0.5 flex-shrink-0 text-[var(--primary)]" />
             <span>
               The report is private to your account. It reads your income,
-              expenses, budgets, bills and recurring plans each time you
-              preview it.
+              expenses, budgets, bills, recurring plans and saved goals each
+              time you preview it.
             </span>
           </div>
         </section>
@@ -922,6 +931,172 @@ const Reports = () => {
                 </div>
               </div>
 
+              {/* Cash-flow outlook */}
+              {cashFlowOutlook && (
+                <div className="min-w-0 rounded-[12px] border border-[var(--border)] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-[var(--font-display)] text-sm font-bold">
+                      Cash-flow outlook
+                    </p>
+                    <span
+                      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
+                      style={{
+                        color: riskTone(cashFlowOutlook.level),
+                        background: `color-mix(in srgb, ${riskTone(cashFlowOutlook.level)} 12%, transparent)`,
+                      }}
+                    >
+                      <FiShield size={10} /> {cashFlowOutlook.level || "unknown"} outlook risk
+                    </span>
+                  </div>
+                  <p className="mt-2 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                    {cashFlowOutlook.summary}
+                  </p>
+
+                  {cashFlowOutlook.available && (
+                    <>
+                      <div className="mt-3 grid grid-cols-2 gap-2 text-[11px] sm:grid-cols-4">
+                        <div className="rounded-[9px] bg-[var(--surface-secondary)] px-2.5 py-2">
+                          <span className="block text-[10px] text-[var(--text-muted)]">
+                            Projected income
+                          </span>
+                          <span className="font-semibold tabular-nums">
+                            {formatINR(outlookExpected.totalIncome)}
+                          </span>
+                        </div>
+                        <div className="rounded-[9px] bg-[var(--surface-secondary)] px-2.5 py-2">
+                          <span className="block text-[10px] text-[var(--text-muted)]">
+                            Projected expenses
+                          </span>
+                          <span className="font-semibold tabular-nums">
+                            {formatINR(outlookExpected.totalExpenses)}
+                          </span>
+                        </div>
+                        <div className="rounded-[9px] bg-[var(--surface-secondary)] px-2.5 py-2">
+                          <span className="block text-[10px] text-[var(--text-muted)]">
+                            Net cash flow
+                          </span>
+                          <span
+                            className="font-semibold tabular-nums"
+                            style={{
+                              color:
+                                Number(outlookExpected.netCashFlow) < 0
+                                  ? "var(--negative)"
+                                  : "var(--positive)",
+                            }}
+                          >
+                            {formatINR(outlookExpected.netCashFlow)}
+                          </span>
+                        </div>
+                        <div className="rounded-[9px] bg-[var(--surface-secondary)] px-2.5 py-2">
+                          <span className="block text-[10px] text-[var(--text-muted)]">
+                            Closing flow
+                          </span>
+                          <span
+                            className="font-semibold tabular-nums"
+                            style={{
+                              color:
+                                Number(outlookExpected.closingBalance) < 0
+                                  ? "var(--negative)"
+                                  : "var(--positive)",
+                            }}
+                          >
+                            {formatINR(outlookExpected.closingBalance)}
+                          </span>
+                        </div>
+                      </div>
+
+                      {outlookMonthly.length > 0 && (
+                        <div className="mt-3 overflow-x-auto">
+                          <table className="w-full text-left text-[11px]">
+                            <thead>
+                              <tr className="border-b border-[var(--border)] text-[var(--text-muted)]">
+                                <th className="py-1.5">Month</th>
+                                <th className="py-1.5 text-right">Income</th>
+                                <th className="py-1.5 text-right">Expenses</th>
+                                <th className="py-1.5 text-right">Net</th>
+                                <th className="py-1.5 text-right">Closing flow</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {outlookMonthly.map((month) => (
+                                <tr
+                                  key={month.month || month.label}
+                                  className="border-b border-[var(--border)]/60"
+                                >
+                                  <td className="py-1.5">{month.label || month.month}</td>
+                                  <td className="py-1.5 text-right tabular-nums">
+                                    {formatINR(month.totalIncome)}
+                                  </td>
+                                  <td className="py-1.5 text-right tabular-nums">
+                                    {formatINR(month.totalExpenses)}
+                                  </td>
+                                  <td className="py-1.5 text-right tabular-nums">
+                                    {formatINR(month.netCashFlow)}
+                                  </td>
+                                  <td
+                                    className="py-1.5 text-right font-semibold tabular-nums"
+                                    style={{
+                                      color:
+                                        Number(month.closingBalance) < 0
+                                          ? "var(--negative)"
+                                          : "var(--text-primary)",
+                                    }}
+                                  >
+                                    {formatINR(month.closingBalance)}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+
+                      {outlookRisks.length > 0 && (
+                        <ul className="mt-3 space-y-1.5 border-t border-dashed border-[var(--border)] pt-3">
+                          {outlookRisks.map((risk, index) => (
+                            <li
+                              key={index}
+                              className="rounded-[10px] bg-[var(--surface-secondary)] px-3 py-2 text-[11px] leading-relaxed"
+                            >
+                              <span
+                                className="font-semibold"
+                                style={{ color: riskTone(risk.level) }}
+                              >
+                                {risk.title}
+                              </span>
+                              <span className="block text-[var(--text-secondary)]">
+                                {risk.detail} {risk.action}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+
+                      {Array.isArray(cashFlowOutlook.warnings) &&
+                        cashFlowOutlook.warnings.length > 0 && (
+                          <ul className="mt-3 space-y-1 border-t border-dashed border-[var(--border)] pt-2.5">
+                            {cashFlowOutlook.warnings.map((warning, index) => (
+                              <li
+                                key={index}
+                                className="text-[10.5px] leading-relaxed text-[var(--text-muted)]"
+                              >
+                                Forecast note: {warning}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+
+                      {Array.isArray(cashFlowOutlook.dataNotes) &&
+                        cashFlowOutlook.dataNotes.length > 0 && (
+                          <p className="mt-3 border-t border-dashed border-[var(--border)] pt-2.5 text-[10.5px] leading-relaxed text-[var(--text-muted)]">
+                            {cashFlowOutlook.dataNotes.join(" ")}
+                          </p>
+                        )}
+                    </>
+                  )}
+                </div>
+              )}
+
               {/* Market risk and goals */}
               {(marketRisk || goals.length > 0) && (
                 <div className="grid gap-3 xl:grid-cols-2">
@@ -1093,7 +1268,7 @@ const Reports = () => {
                         Goals and improvement tips
                       </p>
                       <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
-                        Progress against planning targets built from your records
+                        Progress against your saved goals, or planning targets when none are saved
                       </p>
                       <ul className="mt-3 space-y-2.5">
                         {goals.map((goal) => {

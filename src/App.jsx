@@ -62,6 +62,10 @@ const Reports = lazyNamed(
   () => import("./components/user/Reports"),
   "Reports",
 );
+const Goals = lazyNamed(
+  () => import("./components/user/goals/Goals"),
+  "Goals",
+);
 const Transaction = lazyNamed(
   () => import("./components/user/Transaction"),
   "Transaction",
@@ -183,6 +187,7 @@ function App() {
             <Route path="income" element={<UserIncome />} />
             <Route path="recurring" element={<RecurringTransactions />} />
             <Route path="reports" element={<Reports />} />
+            <Route path="goals" element={<Goals />} />
             <Route path="transactions" element={<Transaction />} />
             <Route path="import" element={<ImportStatement />} />
             <Route path="split-groups" element={<SplitGroupsPage />} />
